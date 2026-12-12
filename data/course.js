@@ -1,0 +1,150 @@
+/* =========================================================
+   コース全体の設計データ（章・レッスン・分野）
+   ---------------------------------------------------------
+   - file があるレッスンだけが「公開済み」になります。
+   - 章を作るたびに、ここに file を書き足します。
+   - color は「路線カラー」（章ごとの色）です。
+   ========================================================= */
+window.COURSE = {
+  title: "CCNA やさしい図解ラボ",
+  exam: "CCNA 200-301 v2.0（2027年2月3日から実施）",
+
+  /* 分野（クイズの正答率を分ける単位） */
+  domains: {
+    f:  { name: "ネットワークの基礎（土台）", short: "基礎" },
+    d1: { name: "1.0 ネットワーク基盤と接続（25%）", short: "1.0 基盤と接続" },
+    d2: { name: "2.0 スイッチングとネットワークアクセス（25%）", short: "2.0 スイッチング" },
+    d3: { name: "3.0 IPルーティング（20%）", short: "3.0 ルーティング" },
+    d4: { name: "4.0 ネットワークサービスとセキュリティ（20%）", short: "4.0 サービス/セキュリティ" },
+    d5: { name: "5.0 AIとネットワーク運用・管理（10%）", short: "5.0 AI/運用" }
+  },
+
+  chapters: [
+    {
+      no: 1, id: "ch01", color: "#e0533d", title: "ネットワークのはじまり",
+      desc: "ネットワークの全体像、機器の役割、OSI参照モデル、ケーブル、TCPとUDP、はじめてのコマンド操作。",
+      quizFile: "data/quiz/ch01.js",
+      test: "chapters/ch01/test.html",
+      lessons: [
+        { id: "1-1", title: "ネットワークって何？", file: "chapters/ch01/lesson01.html", min: 15 },
+        { id: "1-2", title: "ネットワーク機器の役割", file: "chapters/ch01/lesson02.html", min: 20 },
+        { id: "1-3", title: "OSI参照モデルとTCP/IPモデル", file: "chapters/ch01/lesson03.html", min: 20 },
+        { id: "1-4", title: "カプセル化 ― データの包み方", file: "chapters/ch01/lesson04.html", min: 15 },
+        { id: "1-5", title: "ケーブルとインターフェース", file: "chapters/ch01/lesson05.html", min: 20 },
+        { id: "1-6", title: "つなぎ方の形（トポロジー）", file: "chapters/ch01/lesson06.html", min: 15 },
+        { id: "1-7", title: "TCPとUDP ― 届け方の2つの流儀", file: "chapters/ch01/lesson07.html", min: 20 },
+        { id: "1-8", title: "はじめてのCLI（コマンド操作）", file: "chapters/ch01/lesson08.html", min: 20 }
+      ]
+    },
+    {
+      no: 2, id: "ch02", color: "#f0a500", title: "IPアドレスとサブネット",
+      desc: "2進数、IPv4、サブネット計算、IPv6とEUI-64。",
+      lessons: [
+        { id: "2-1", title: "2進数入門" },
+        { id: "2-2", title: "IPv4アドレスのしくみ" },
+        { id: "2-3", title: "プライベートアドレスとパブリックアドレス" },
+        { id: "2-4", title: "サブネットマスクとプレフィックス" },
+        { id: "2-5", title: "サブネット計算ドリル①" },
+        { id: "2-6", title: "サブネット計算ドリル②" },
+        { id: "2-7", title: "IPv6の基礎" },
+        { id: "2-8", title: "IPv6アドレスの種類とEUI-64" },
+        { id: "2-9", title: "CLI：インターフェースにIPを設定する" }
+      ]
+    },
+    {
+      no: 3, id: "ch03", color: "#2e9e6b", title: "スイッチ・無線・仮想化の基礎",
+      desc: "MACアドレス学習、ARP、無線LAN、仮想化、パソコン側の接続確認。",
+      lessons: [
+        { id: "3-1", title: "スイッチのしくみ（MACアドレス学習）" },
+        { id: "3-2", title: "ARP ― 宛先のMACアドレスを調べる" },
+        { id: "3-3", title: "無線LANの基礎（帯域とチャネル）" },
+        { id: "3-4", title: "無線の電波の性質と干渉" },
+        { id: "3-5", title: "仮想化（VM・ハイパーバイザー・コンテナ）" },
+        { id: "3-6", title: "PCの接続トラブルを調べる（Windows/Mac/Linux）" }
+      ]
+    },
+    {
+      no: 4, id: "ch04", color: "#1e88c8", title: "スイッチをつなぐ",
+      desc: "VLAN、トランク、EtherChannel、SVI、端末ごとのポート設定、CDP/LLDP。",
+      lessons: [
+        { id: "4-1", title: "VLAN ― 1台のスイッチを分ける" },
+        { id: "4-2", title: "トランク（802.1Q）" },
+        { id: "4-3", title: "SVIとVLAN間の通信" },
+        { id: "4-4", title: "EtherChannelとLACP" },
+        { id: "4-5", title: "端末に合わせたポート設定（PoE・IP電話・AP）" },
+        { id: "4-6", title: "CDPとLLDPで構成図を確かめる" }
+      ]
+    },
+    {
+      no: 5, id: "ch05", color: "#8e5bd6", title: "STPとトラブル調査",
+      desc: "ループ防止のRapid PVST+、ガード機能、showコマンド・ping・tracerouteによる調査。",
+      lessons: [
+        { id: "5-1", title: "ループとSTPの考え方" },
+        { id: "5-2", title: "Rapid PVST+（ルートブリッジとポートの役割）" },
+        { id: "5-3", title: "PortFastと各種ガード機能" },
+        { id: "5-4", title: "show・ping・tracerouteで原因を探す" },
+        { id: "5-5", title: "ログとパケットキャプチャの読み方" }
+      ]
+    },
+    {
+      no: 6, id: "ch06", color: "#d94f8a", title: "ルーティングの基本",
+      desc: "ルーティングテーブルの読み方、スタティックルート（IPv4/IPv6）。ここからPacket Tracer演習。",
+      lessons: [
+        { id: "6-1", title: "ルーティングとは" },
+        { id: "6-2", title: "ルーティングテーブルの読み方" },
+        { id: "6-3", title: "転送先の選び方（最長一致・AD・メトリック）" },
+        { id: "6-4", title: "スタティックルート（IPv4）" },
+        { id: "6-5", title: "スタティックルート（IPv6）とフローティング" },
+        { id: "6-6", title: "Packet Tracer演習：静的ルーティング" }
+      ]
+    },
+    {
+      no: 7, id: "ch07", color: "#0f9e9e", title: "OSPFと冗長化",
+      desc: "単一エリアOSPFv2/OSPFv3、DR/BDR、HSRP・VRRP。",
+      lessons: [
+        { id: "7-1", title: "OSPFの考え方" },
+        { id: "7-2", title: "ネイバーと隣接関係" },
+        { id: "7-3", title: "DR/BDRとルーターID" },
+        { id: "7-4", title: "OSPFv3（IPv6用）" },
+        { id: "7-5", title: "HSRPとVRRP" },
+        { id: "7-6", title: "Packet Tracer演習：OSPF" }
+      ]
+    },
+    {
+      no: 8, id: "ch08", color: "#b7791f", title: "ネットワークサービス",
+      desc: "DHCP、DNSレコード、NAT/PAT、SFTP/SCP、Syslog、SNMP。",
+      lessons: [
+        { id: "8-1", title: "DHCP（サーバー・クライアント・リレー）" },
+        { id: "8-2", title: "DNSとレコードの種類" },
+        { id: "8-3", title: "NATとPAT" },
+        { id: "8-4", title: "SFTP/SCPで設定ファイルを扱う" },
+        { id: "8-5", title: "Syslogとログの重要度" },
+        { id: "8-6", title: "SNMP" },
+        { id: "8-7", title: "Packet Tracer演習：DHCPとNAT" }
+      ]
+    },
+    {
+      no: 9, id: "ch09", color: "#3d5a80", title: "セキュリティ",
+      desc: "ローカルユーザーとAAA、VPN、ACL、スイッチのセキュリティ機能。",
+      lessons: [
+        { id: "9-1", title: "ユーザー認証とAAA（TACACS+/RADIUS）" },
+        { id: "9-2", title: "VPN（IPsec）" },
+        { id: "9-3", title: "ACL①（標準ACL）" },
+        { id: "9-4", title: "ACL②（拡張ACL・名前付きACL）" },
+        { id: "9-5", title: "スイッチのセキュリティ①（ポートセキュリティ・ストーム制御）" },
+        { id: "9-6", title: "スイッチのセキュリティ②（DHCPスヌーピング・DAI・RAガード）" },
+        { id: "9-7", title: "Packet Tracer演習：ACL" }
+      ]
+    },
+    {
+      no: 10, id: "ch10", color: "#6b8e23", title: "運用管理とAI",
+      desc: "管理方式の違い、Ansible、AIエージェント、生成AIへの指示の出し方。",
+      lessons: [
+        { id: "10-1", title: "ネットワーク管理の方式（機器・クラウド・コントローラー・IaC）" },
+        { id: "10-2", title: "Ansibleでコマンドを実行する" },
+        { id: "10-3", title: "AIエージェントとネットワーク運用" },
+        { id: "10-4", title: "生成AIへの指示（プロンプト）の組み立て方" }
+      ]
+    }
+  ]
+};

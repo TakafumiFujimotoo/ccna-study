@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-6 つなぎ方の形（トポロジー） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="1-6">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-6</span><span class="badge">⏱ 約15分</span></div>
+<h1>1-6 つなぎ方の形（トポロジー）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>スター型・メッシュ型など、基本的なつなぎ方の長所と短所を言える</li>
+    <li>会社のLANでよく使う「3階層」「2階層（コラプストコア）」の考え方がわかる</li>
+    <li>データセンターのスパイン・リーフ、SOHO、オンプレミスとクラウドの違いがわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>機器の役割がわかったら、次は「どうつなぐか」です。つなぎ方の形しだいで、故障への強さや、増設のしやすさが大きく変わります。今回は図を見比べるのが中心のレッスンです。</p></div>
+
+<h2>つなぎ方の形 ＝ トポロジー</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：鉄道の路線図</span>
+  <p>大きな駅から放射状に線路が延びる町もあれば、網の目のように線路が張りめぐらされた都会もあります。網の目なら、1本の線路が止まっても別のルートで目的地に行けますね。ネットワークの「つなぎ方の形」も同じ考え方です。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>トポロジー（Topology）</dt><dd>機器のつなぎ方の「形」。→ <a class="term" data-t="topology">用語</a></dd></dl>
+</div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 170" role="img" aria-label="スター型、フルメッシュ型、パーシャルメッシュ型の比較図" class="svg-text">
+  <g stroke="#94a3b8" stroke-width="2.5">
+    <line x1="60" y1="80" x2="60" y2="34"/><line x1="60" y1="80" x2="20" y2="104"/><line x1="60" y1="80" x2="100" y2="104"/><line x1="60" y1="80" x2="34" y2="130"/><line x1="60" y1="80" x2="86" y2="130"/>
+    <line x1="160" y1="40" x2="220" y2="40"/><line x1="160" y1="40" x2="140" y2="100"/><line x1="160" y1="40" x2="240" y2="100"/><line x1="160" y1="40" x2="190" y2="134"/>
+    <line x1="220" y1="40" x2="140" y2="100"/><line x1="220" y1="40" x2="240" y2="100"/><line x1="220" y1="40" x2="190" y2="134"/>
+    <line x1="140" y1="100" x2="240" y2="100"/><line x1="140" y1="100" x2="190" y2="134"/><line x1="240" y1="100" x2="190" y2="134"/>
+    <line x1="290" y1="40" x2="340" y2="40"/><line x1="290" y1="40" x2="280" y2="100"/><line x1="340" y1="40" x2="350" y2="100"/><line x1="290" y1="40" x2="350" y2="100"/><line x1="280" y1="100" x2="315" y2="134"/>
+  </g>
+  <g fill="#fff" stroke="#e0533d" stroke-width="3">
+    <circle cx="60" cy="80" r="10" fill="#e0533d"/><circle cx="60" cy="34" r="8"/><circle cx="20" cy="104" r="8"/><circle cx="100" cy="104" r="8"/><circle cx="34" cy="130" r="8"/><circle cx="86" cy="130" r="8"/>
+    <circle cx="160" cy="40" r="8"/><circle cx="220" cy="40" r="8"/><circle cx="140" cy="100" r="8"/><circle cx="240" cy="100" r="8"/><circle cx="190" cy="134" r="8"/>
+    <circle cx="290" cy="40" r="8"/><circle cx="340" cy="40" r="8"/><circle cx="280" cy="100" r="8"/><circle cx="350" cy="100" r="8"/><circle cx="315" cy="134" r="8"/>
+  </g>
+  <text x="60" y="162" font-size="14" text-anchor="middle" font-weight="700">スター型</text>
+  <text x="190" y="162" font-size="14" text-anchor="middle" font-weight="700">フルメッシュ</text>
+  <text x="315" y="162" font-size="14" text-anchor="middle" font-weight="700">部分メッシュ</text>
+</svg>
+<figcaption>図：スター型（中心が1つ）、フルメッシュ（全部どうしをつなぐ）、部分メッシュ（大事な所だけ複数経路）</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+  <tr><th>形</th><th>長所</th><th>短所</th><th>よく使う場所</th></tr>
+  <tr><td><a class="term" data-t="star">スター型</a></td><td>配線がシンプル、増設しやすい</td><td>中心が壊れると全体が止まる</td><td>LAN（スイッチを中心に）</td></tr>
+  <tr><td><a class="term" data-t="mesh">フルメッシュ</a></td><td>どこかが切れても迂回できる</td><td>線の数が多く、費用がかかる</td><td>重要な拠点間</td></tr>
+  <tr><td>部分メッシュ</td><td>費用と信頼性のバランスがよい</td><td>設計に工夫が必要</td><td>WAN、ネットワークの中心部</td></tr>
+</table>
+</div>
+
+<div class="box formal">
+  <span class="box-label">正式な説明</span>
+  <p>n台をフルメッシュでつなぐのに必要な線の数は <b>n×(n−1)÷2</b> 本です。5台なら 5×4÷2＝10本、10台なら45本と、台数が増えると急に多くなります。WANでは、本社（ハブ）と各支社（スポーク）を星形につなぐ<b>ハブ＆スポーク</b>や、2拠点を1本で結ぶ<b>ポイントツーポイント</b>もよく使われます。</p>
+</div>
+
+<h2>会社のLANの設計 ― 階層モデル</h2>
+
+<p>建物全体や敷地内（キャンパス）のネットワークは、役割ごとに段（層）に分けて設計するのが定番です。下のボタンで図を切り替えて見比べましょう。</p>
+
+<div data-tabs class="card">
+  <div class="tabs">
+    <button type="button" class="on">3階層</button>
+    <button type="button">2階層（コラプストコア）</button>
+    <button type="button">スパイン・リーフ</button>
+    <button type="button">SOHO</button>
+  </div>
+
+  <div class="tab-panel on">
+    <svg viewBox="0 0 360 260" role="img" aria-label="3階層モデルの図" class="svg-text" style="max-width:560px;display:block;margin:auto">
+      <g stroke="#94a3b8" stroke-width="2.5">
+        <line x1="162" y1="38" x2="258" y2="38"/>
+        <line x1="118" y1="118" x2="162" y2="38"/><line x1="118" y1="118" x2="258" y2="38"/>
+        <line x1="182" y1="118" x2="162" y2="38"/><line x1="182" y1="118" x2="258" y2="38"/>
+        <line x1="246" y1="118" x2="162" y2="38"/><line x1="246" y1="118" x2="258" y2="38"/>
+        <line x1="310" y1="118" x2="162" y2="38"/><line x1="310" y1="118" x2="258" y2="38"/>
+        <line x1="118" y1="198" x2="118" y2="118"/><line x1="118" y1="198" x2="182" y2="118"/>
+        <line x1="182" y1="198" x2="118" y2="118"/><line x1="182" y1="198" x2="182" y2="118"/>
+        <line x1="246" y1="198" x2="246" y2="118"/><line x1="246" y1="198" x2="310" y2="118"/>
+        <line x1="310" y1="198" x2="246" y2="118"/><line x1="310" y1="198" x2="310" y2="118"/>
+      </g>
+      <use href="#ic-l3switch" x="140" y="16" width="44" height="44"/><use href="#ic-l3switch" x="236" y="16" width="44" height="44"/>
+      <use href="#ic-l3switch" x="96" y="96" width="44" height="44"/><use href="#ic-l3switch" x="160" y="96" width="44" height="44"/>
+      <use href="#ic-l3switch" x="224" y="96" width="44" height="44"/><use href="#ic-l3switch" x="288" y="96" width="44" height="44"/>
+      <use href="#ic-switch" x="96" y="176" width="44" height="44"/><use href="#ic-switch" x="160" y="176" width="44" height="44"/>
+      <use href="#ic-switch" x="224" y="176" width="44" height="44"/><use href="#ic-switch" x="288" y="176" width="44" height="44"/>
+      <g font-size="14" font-weight="700" fill="#1f3a6e">
+        <text x="4" y="43">コア</text>
+        <text x="4" y="116">ディストリ</text><text x="4" y="134">ビューション</text>
+        <text x="4" y="203">アクセス</text>
+      </g>
+      <text x="214" y="246" font-size="13" text-anchor="middle" fill="#5f6470">↓ PC・AP・IP電話などがつながる</text>
+    </svg>
+    <p><b>3階層モデル</b>は大規模なキャンパス向けです。</p>
+    <ul>
+      <li><a class="term" data-t="accesslayer">アクセス層</a>：PCやAPなどの端末が直接つながる。PoE給電や端末ごとのセキュリティを担当</li>
+      <li><a class="term" data-t="distlayer">ディストリビューション層</a>：アクセス層を束ね、ネットワーク間の転送やルールの適用を担当</li>
+      <li><a class="term" data-t="corelayer">コア層</a>：全体の「背骨」。大量のデータを止めずに高速に運ぶことに集中</li>
+    </ul>
+    <p>下の層の機器は、上の層の<b>2台</b>につなぐことで、片方が壊れても通信を続けられるようにしています。</p>
+  </div>
+
+  <div class="tab-panel">
+    <svg viewBox="0 0 360 200" role="img" aria-label="2階層モデル（コラプストコア）の図" class="svg-text" style="max-width:560px;display:block;margin:auto">
+      <g stroke="#94a3b8" stroke-width="2.5">
+        <line x1="150" y1="48" x2="230" y2="48"/>
+        <line x1="70" y1="148" x2="150" y2="48"/><line x1="70" y1="148" x2="230" y2="48"/>
+        <line x1="150" y1="148" x2="150" y2="48"/><line x1="150" y1="148" x2="230" y2="48"/>
+        <line x1="230" y1="148" x2="150" y2="48"/><line x1="230" y1="148" x2="230" y2="48"/>
+        <line x1="310" y1="148" x2="150" y2="48"/><line x1="310" y1="148" x2="230" y2="48"/>
+      </g>
+      <use href="#ic-l3switch" x="124" y="24" width="52" height="52"/><use href="#ic-l3switch" x="204" y="24" width="52" height="52"/>
+      <use href="#ic-switch" x="48" y="126" width="44" height="44"/><use href="#ic-switch" x="128" y="126" width="44" height="44"/>
+      <use href="#ic-switch" x="208" y="126" width="44" height="44"/><use href="#ic-switch" x="288" y="126" width="44" height="44"/>
+      <text x="190" y="16" font-size="14" font-weight="700" fill="#1f3a6e" text-anchor="middle">コア＋ディストリビューション（兼用）</text>
+      <text x="190" y="192" font-size="14" font-weight="700" fill="#1f3a6e" text-anchor="middle">アクセス</text>
+    </svg>
+    <p><a class="term" data-t="twotier">2階層モデル（コラプストコア／Collapsed Core）</a>は、コア層とディストリビューション層を<b>1つにまとめた</b>形です。「collapsed」は「折りたたんだ」という意味です。中規模の会社なら、これで十分なことが多く、機器の台数と費用を抑えられます。</p>
+  </div>
+
+  <div class="tab-panel">
+    <svg viewBox="0 0 360 220" role="img" aria-label="スパイン・リーフ構成の図" class="svg-text" style="max-width:560px;display:block;margin:auto">
+      <g stroke="#94a3b8" stroke-width="2.5">
+        <line x1="70" y1="128" x2="134" y2="44"/><line x1="70" y1="128" x2="226" y2="44"/>
+        <line x1="150" y1="128" x2="134" y2="44"/><line x1="150" y1="128" x2="226" y2="44"/>
+        <line x1="230" y1="128" x2="134" y2="44"/><line x1="230" y1="128" x2="226" y2="44"/>
+        <line x1="310" y1="128" x2="134" y2="44"/><line x1="310" y1="128" x2="226" y2="44"/>
+      </g>
+      <use href="#ic-l3switch" x="108" y="18" width="52" height="52"/><use href="#ic-l3switch" x="200" y="18" width="52" height="52"/>
+      <use href="#ic-switch" x="48" y="106" width="44" height="44"/><use href="#ic-switch" x="128" y="106" width="44" height="44"/>
+      <use href="#ic-switch" x="208" y="106" width="44" height="44"/><use href="#ic-switch" x="288" y="106" width="44" height="44"/>
+      <use href="#ic-server" x="52" y="158" width="36" height="36"/><use href="#ic-server" x="132" y="158" width="36" height="36"/>
+      <use href="#ic-server" x="212" y="158" width="36" height="36"/><use href="#ic-server" x="292" y="158" width="36" height="36"/>
+      <text x="4" y="50" font-size="14" font-weight="700" fill="#1f3a6e">スパイン</text>
+      <text x="4" y="98" font-size="14" font-weight="700" fill="#1f3a6e">リーフ</text>
+      <text x="180" y="214" font-size="13" text-anchor="middle" fill="#5f6470">サーバーはリーフにつながる</text>
+    </svg>
+    <p><a class="term" data-t="spineleaf">スパイン・リーフ（Spine-Leaf）</a>は、データセンターで使われる形です。</p>
+    <ul>
+      <li>すべての<b>リーフ（葉）</b>スイッチが、すべての<b>スパイン（背骨）</b>スイッチにつながる</li>
+      <li>リーフ同士、スパイン同士は直接つながない</li>
+      <li>どのサーバーからどのサーバーへも「リーフ→スパイン→リーフ」と<b>同じ段数</b>で届くので、通信の速さがそろう</li>
+      <li>足りなくなったら、スパインやリーフを<b>横に足していける</b></li>
+    </ul>
+  </div>
+
+  <div class="tab-panel">
+    <svg viewBox="0 0 360 200" role="img" aria-label="SOHOの構成図" class="svg-text" style="max-width:560px;display:block;margin:auto">
+      <use href="#ic-cloud" x="10" y="20" width="110" height="74"/>
+      <text x="64" y="62" font-size="14" text-anchor="middle" fill="#4338ca" font-weight="700">インターネット</text>
+      <line x1="118" y1="62" x2="160" y2="62" stroke="#94a3b8" stroke-width="2.5"/>
+      <rect x="160" y="34" width="72" height="56" rx="10" fill="#fff" stroke="#e0533d" stroke-width="3"/>
+      <text x="196" y="58" font-size="13" text-anchor="middle" font-weight="700">オールイン</text><text x="196" y="76" font-size="13" text-anchor="middle" font-weight="700">ワン機器</text>
+      <line x1="232" y1="62" x2="292" y2="40" stroke="#94a3b8" stroke-width="2.5"/>
+      <line x1="232" y1="70" x2="292" y2="104" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="4 4"/>
+      <line x1="196" y1="90" x2="196" y2="140" stroke="#94a3b8" stroke-width="2.5"/>
+      <use href="#ic-pc" x="292" y="18" width="44" height="44"/>
+      <use href="#ic-laptop" x="292" y="82" width="44" height="44"/>
+      <use href="#ic-server" x="176" y="136" width="40" height="40"/>
+      <text x="196" y="192" font-size="13" text-anchor="middle">プリンター・NASなど</text>
+    </svg>
+    <p><a class="term" data-t="soho">SOHO（Small Office / Home Office）</a>は、小さな事務所や自宅のネットワークです。ルーター・スイッチ・無線AP・ファイアウォールの機能を<b>1台にまとめた機器</b>（家庭用のWi-Fiルーターなど）を使うのが一般的です。</p>
+  </div>
+</div>
+
+<h2>オンプレミスとクラウド</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：自家用車とカーシェア</span>
+  <p>自家用車は、買うのにお金がかかり、車検や駐車場の管理も自分で行いますが、いつでも自由に使えます。カーシェアは、必要なときに必要な分だけ借りて、料金を払います。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>オンプレミス（On-Premises）</dt><dd>サーバーなどを自分の会社の建物内に置き、自分たちで管理すること（＝自家用車）。→ <a class="term" data-t="onprem">用語</a></dd>
+    <dt>クラウド（Cloud）</dt><dd>インターネット越しに、他社の設備をサービスとして借りて使うこと（＝カーシェア）。→ <a class="term" data-t="cloud">用語</a></dd>
+  </dl>
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>オンプレミス</th><th>クラウド</th></tr>
+  <tr><th>設備</th><td>自分で購入・設置</td><td>事業者の設備を借りる</td></tr>
+  <tr><th>費用</th><td>最初にまとまった費用</td><td>使った分だけ払う</td></tr>
+  <tr><th>増やす・減らす</th><td>機器の購入が必要で時間がかかる</td><td>画面操作ですぐ変えられる</td></tr>
+  <tr><th>自由度・管理</th><td>自由に作れるが、管理も自分</td><td>管理の多くを事業者に任せられる</td></tr>
+</table>
+</div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>3階層＝アクセス・ディストリビューション・コア。2階層＝コアとディストリビューションをまとめた「コラプストコア」</li>
+    <li>スパイン・リーフ＝全リーフが全スパインに接続。リーフ同士・スパイン同士はつながない</li>
+    <li>フルメッシュの線の数＝n(n−1)/2</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>トポロジー＝つなぎ方の形。スター型はシンプル、メッシュ型は故障に強い</li>
+    <li>会社のLANは、役割ごとに段を分けた階層モデルで設計する</li>
+    <li>データセンターはスパイン・リーフ、小規模ならSOHO向けの一体型機器</li>
+    <li>オンプレミス＝自分で持つ、クラウド＝借りて使う</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="1-6"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+</body>
+</html>

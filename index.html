@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCNA やさしい図解ラボ</title>
+<meta name="description" content="IT未経験からCCNA（200-301 v2.0）合格を目指す、図解とアニメーション中心のオリジナル学習サイト">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-root="" data-page="home">
+<main class="content"><div class="content-inner">
+
+<section class="hero">
+  <h1>CCNA やさしい図解ラボ</h1>
+  <p>IT未経験から CCNA（200-301 <b>v2.0</b>）合格を目指す、図解とアニメーション中心の教材です。<br>章は「路線」、レッスンは「駅」。自分のペースで1駅ずつ進みましょう。</p>
+  <div class="progress"><div id="home-bar" style="width:0%"></div></div>
+  <p id="home-progress-text" style="font-size:.9rem"></p>
+  <div class="btn-row"><a id="home-continue" class="btn primary" href="chapters/ch01/lesson01.html">▶ 第1章から始める</a>
+  <a class="btn" href="guide/how-to-use.html">🔰 はじめての方へ</a></div>
+</section>
+
+<div class="talk"><p>案内役のパケ丸です。わからない言葉は<b>点線の下線</b>をタップすると意味が出ます。まずは1日1駅（15〜20分）を目標に、のんびり進めましょう！</p></div>
+
+<div class="grid-2">
+  <a class="card" href="review.html" style="text-decoration:none;color:inherit">
+    <b>🔁 復習モード</b><br><span id="home-wrong" style="font-size:.9rem;color:#5f6470">間違えた問題だけを解き直せます</span></a>
+  <a class="card" href="progress.html" style="text-decoration:none;color:inherit">
+    <b>📊 成績・苦手分野</b><br><span style="font-size:.9rem;color:#5f6470">分野ごとの正答率と、集めた駅スタンプ</span></a>
+  <a class="card" href="glossary.html" style="text-decoration:none;color:inherit">
+    <b>📖 用語集</b><br><span style="font-size:.9rem;color:#5f6470">出てきた言葉をまとめて確認</span></a>
+  <a class="card" href="guide/exam-v2.html" style="text-decoration:none;color:inherit">
+    <b>📋 CCNA v2.0 の出題範囲</b><br><span style="font-size:.9rem;color:#5f6470">どの章が試験のどこに対応するか</span></a>
+</div>
+
+<h2>路線図（全10章）</h2>
+<div class="chapter-list" id="chapter-list"></div>
+
+</div></main>
+
+<script src="data/course.js"></script>
+<script src="data/glossary.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("app:ready", function () {
+  var esc = App.esc, p = App.overallProgress();
+  document.getElementById("home-bar").style.width = p.pct + "%";
+  document.getElementById("home-progress-text").textContent =
+    "全体の進み具合：" + p.done + " / " + p.total + " 駅（" + p.pct + "%）";
+  var wrong = Store.wrongIds().length;
+  document.getElementById("home-wrong").textContent = wrong ? "まだ正解していない問題が " + wrong + " 問あります" : "間違えた問題だけを解き直せます";
+
+  /* 続きから：最後に開いたレッスン、または最初の未完了レッスン */
+  var all = App.allLessons(), next = null;
+  for (var i = 0; i < all.length; i++) if (all[i].l.file && !Store.isComplete(all[i].l.id)) { next = all[i]; break; }
+  var btn = document.getElementById("home-continue");
+  if (next && p.done > 0) { btn.href = next.l.file; btn.textContent = "▶ 続きから：" + next.l.id + " " + next.l.title; }
+
+  var h = "";
+  COURSE.chapters.forEach(function (ch) {
+    var ready = ch.lessons.some(function (l) { return !!l.file; });
+    var done = ch.lessons.filter(function (l) { return Store.isComplete(l.id); }).length;
+    var route = "";
+    ch.lessons.forEach(function (l, i) {
+      if (i) route += "<b" + (ready ? "" : ' class="off"') + "></b>";
+      route += '<i class="' + (Store.isComplete(l.id) ? "done" : "") + (l.file ? "" : " off") + '" title="' + esc(l.id + " " + l.title) + '"></i>';
+    });
+    if (ch.test) route += "<b></b><i class=\"" + (Store.isComplete(ch.id + "-test") ? "done" : "") + "\" style=\"width:20px;height:20px;flex-basis:20px;border-radius:5px\" title=\"章末テスト\"></i>";
+    h += '<div class="chapter-card' + (ready ? "" : " locked") + '" style="--lc:' + ch.color + '">' +
+      '<h3><span class="line-badge">' + ch.no + "</span>" + esc(ch.title) +
+      (ready ? '<span class="badge ok">' + done + " / " + ch.lessons.length + " 駅</span>" : '<span class="badge">準備中</span>') + "</h3>" +
+      "<p>" + esc(ch.desc) + "</p>" +
+      '<div class="route">' + route + "</div>" +
+      (ready ? "<details><summary>駅（レッスン）の一覧</summary><ol>" +
+        ch.lessons.map(function (l) {
+          return "<li>" + (l.file ? '<a href="' + l.file + '">' + esc(l.title) + "</a>" : esc(l.title)) +
+            (Store.isComplete(l.id) ? ' <span class="done">✓</span>' : "") + (l.min ? ' <small style="color:#8a8578">約' + l.min + "分</small>" : "") + "</li>";
+        }).join("") +
+        (ch.test ? '<li style="list-style:none;margin-left:-1.2em"><a href="' + ch.test + '">📝 章末テスト（終着駅）</a>' + (Store.isComplete(ch.id + "-test") ? ' <span class="done">✓ 合格</span>' : "") + "</li>" : "") +
+        "</ol></details>" : "") +
+      "</div>";
+  });
+  document.getElementById("chapter-list").innerHTML = h;
+});
+</script>
+</body>
+</html>

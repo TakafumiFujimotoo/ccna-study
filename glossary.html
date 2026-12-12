@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用語集 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-root="" data-page="glossary">
+<main class="content"><div class="content-inner">
+<h1>📖 用語集</h1>
+<div class="talk"><p>レッスンに出てきた言葉をまとめています。言葉の一部（ひらがな・カタカナ・英語どれでも）で検索できます。</p></div>
+<input id="gl-q" class="gl-search" type="search" placeholder="例：ルーター、MAC、ぜんにじゅう" aria-label="用語を検索">
+<p id="gl-count" style="font-size:.85rem;color:#5f6470"></p>
+<nav class="gl-index" id="gl-index"></nav>
+<div id="gl-list"></div>
+</div></main>
+<script src="data/course.js"></script>
+<script src="data/glossary.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("app:ready", function () {
+  var G = window.GLOSSARY, esc = App.esc;
+  var ROWS = [["あ行","あいうえおぁぃぅぇぉゔ"],["か行","かきくけこがぎぐげご"],["さ行","さしすせそざじずぜぞ"],["た行","たちつてとだぢづでどっ"],
+              ["な行","なにぬねの"],["は行","はひふへほばびぶべぼぱぴぷぺぽ"],["ま行","まみむめも"],["や行","やゆよゃゅょ"],["ら行","らりるれろ"],["わ行","わをん"]];
+  function rowOf(r) {
+    var c = r.charAt(0);
+    if (/[A-Za-z0-9]/.test(c)) return "A–Z";
+    for (var i = 0; i < ROWS.length; i++) if (ROWS[i][1].indexOf(c) >= 0) return ROWS[i][0];
+    return "その他";
+  }
+  var ids = Object.keys(G).sort(function (a, b) { return G[a].reading.localeCompare(G[b].reading, "ja"); });
+  var order = ROWS.map(function (r) { return r[0]; }).concat(["A–Z", "その他"]);
+  function hira(s) { return s.replace(/[ァ-ン]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }).toLowerCase(); }
+  function render(q) {
+    q = hira(q.trim());
+    var groups = {}, n = 0;
+    ids.forEach(function (id) {
+      var g = G[id];
+      var hay = hira([g.term, g.en, g.reading, g.yomi || "", g.short, (g.alias || []).join(" ")].join(" "));
+      if (q && hay.indexOf(q) < 0) return;
+      var r = rowOf(g.reading);
+      (groups[r] = groups[r] || []).push(id); n++;
+    });
+    var idx = "", h = "";
+    order.forEach(function (r) {
+      if (!groups[r]) return;
+      idx += '<a href="#g-' + encodeURIComponent(r) + '">' + r + "</a>";
+      h += '<section class="gl-group"><h2 id="g-' + encodeURIComponent(r) + '">' + r + "</h2>";
+      groups[r].forEach(function (id) {
+        var g = G[id], info = g.ref ? App.findLesson(g.ref) : null;
+        h += '<div class="gl-item" id="t-' + id + '"><div><span class="gl-term">' + esc(g.term) + "</span>" +
+          (g.yomi ? '<span class="gl-en" style="color:#e0533d;font-weight:700">読み：' + esc(g.yomi) + "</span>" : "") +
+          '<span class="gl-en">' + esc(g.en || "") + "</span></div>" +
+          '<div class="gl-short">' + esc(g.short) + "</div>" +
+          '<div class="gl-desc">' + esc(g.desc || "") + "</div>" +
+          (info && info.l.file ? '<div class="gl-from">初登場：<a href="' + info.l.file + '">' + esc(info.l.id + " " + info.l.title) + "</a></div>" : "") +
+          "</div>";
+      });
+      h += "</section>";
+    });
+    document.getElementById("gl-index").innerHTML = idx;
+    document.getElementById("gl-list").innerHTML = h || "<p>見つかりませんでした。別の書き方でも試してみてください。</p>";
+    document.getElementById("gl-count").textContent = (q ? "検索結果：" : "登録語数：") + n + " 語";
+  }
+  var input = document.getElementById("gl-q");
+  input.addEventListener("input", function () { render(input.value); });
+  render("");
+  if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(function () { t.scrollIntoView({ block: "center" }); }, 50); }
+});
+</script>
+</body>
+</html>

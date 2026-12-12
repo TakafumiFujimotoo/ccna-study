@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-8 はじめてのCLI（コマンド操作） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="1-8">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-8</span><span class="badge">⏱ 約20分</span><span class="badge">CLIラボあり</span></div>
+<h1>1-8 はじめてのCLI（コマンド操作）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>ルーターやスイッチを「文字で」操作するCLIのモードと、その切り替え方がわかる</li>
+    <li>? や Tab キー、省略形などの便利な機能を使える</li>
+    <li>running-config と startup-config の違いがわかり、設定を保存できる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>いよいよ機器の操作です！ Ciscoのルーターやスイッチは、主に<b>キーボードで命令（コマンド）を打ち込んで</b>操作します。最後のラボで、本物そっくりの画面で実際に打ってみましょう。</p></div>
+
+<h2>CLIとIOS</h2>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>CLI（Command Line Interface）</dt><dd>文字（コマンド）を打ち込んで機器を操作する方法。→ <a class="term" data-t="cli">用語</a></dd>
+    <dt>IOS（Internetwork Operating System）</dt><dd>Ciscoのルーターやスイッチを動かしている基本ソフト。新しい機種ではIOS XE。※iPhoneのiOSとは別物。→ <a class="term" data-t="ios">用語</a></dd>
+    <dt>コンソール接続（Console）</dt><dd>機器の「コンソールポート」に専用ケーブルで直接つないで操作する方法。→ <a class="term" data-t="console">用語</a></dd>
+  </dl>
+</div>
+
+<p>買ったばかりの機器には、まだネットワークの設定がありません。そこで最初は、パソコンと機器をコンソールケーブル（USBやRJ-45の形）で直接つなぎ、パソコン側で<b>Tera Term</b>などの「端末ソフト」を使って操作します。設定が済めば、後の章で学ぶ<b>SSH</b>を使って、離れた場所からネットワーク経由で操作できるようになります。</p>
+
+<h2>モード ― 権限ごとに分かれた「部屋」</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：ビルのフロア</span>
+  <p>ビルに入ると、まず<b>ロビー</b>です。ここでは案内板を見ることしかできません。受付で鍵をもらうと<b>管理室</b>に入れて、ビル中の様子を確認できます。さらに奥の<b>工事室</b>に入ると、ビル全体の設備を変更できます。特定の部屋（例：3階の会議室）を工事したいときは、<b>その部屋</b>に移動して作業します。</p>
+</div>
+
+<p>CLIも同じように、できることが違う「モード」に分かれています。今どのモードにいるかは、<a class="term" data-t="prompt">プロンプト（Prompt）</a>の最後の記号でわかります。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 360 300" role="img" aria-label="CLIのモードの階段図" class="svg-text">
+  <defs><marker id="ah8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#e0533d"/></marker></defs>
+  <rect x="6" y="226" width="200" height="62" rx="10" fill="#e6ecf6" stroke="#1f3a6e" stroke-width="2"/>
+  <text x="16" y="250" font-size="14" font-weight="700">ユーザーEXECモード</text>
+  <text x="16" y="276" font-size="16" font-family="monospace" fill="#1f3a6e" font-weight="700">Router&gt;</text>
+  <rect x="56" y="152" width="200" height="62" rx="10" fill="#fff4dc" stroke="#b7791f" stroke-width="2"/>
+  <text x="66" y="176" font-size="14" font-weight="700">特権EXECモード</text>
+  <text x="66" y="202" font-size="16" font-family="monospace" fill="#b7791f" font-weight="700">Router#</text>
+  <rect x="106" y="78" width="244" height="62" rx="10" fill="#fdeee6" stroke="#e0533d" stroke-width="2"/>
+  <text x="116" y="102" font-size="14" font-weight="700">グローバル設定モード</text>
+  <text x="116" y="128" font-size="16" font-family="monospace" fill="#c2410c" font-weight="700">Router(config)#</text>
+  <rect x="106" y="6" width="244" height="62" rx="10" fill="#e5f4ea" stroke="#2e8b57" stroke-width="2"/>
+  <text x="116" y="30" font-size="14" font-weight="700">インターフェース設定モード</text>
+  <text x="116" y="56" font-size="15" font-family="monospace" fill="#2e8b57" font-weight="700">Router(config-if)#</text>
+  <g font-size="13" font-family="monospace" fill="#c2410c" font-weight="700">
+    <path d="M30 224 V194 H52" fill="none" stroke="#e0533d" stroke-width="2" marker-end="url(#ah8)"/><text x="4" y="212">enable</text>
+    <path d="M80 150 V112 H102" fill="none" stroke="#e0533d" stroke-width="2" marker-end="url(#ah8)"/><text x="14" y="132">configure</text><text x="14" y="146">terminal</text>
+    <path d="M90 76 V40 H102" fill="none" stroke="#e0533d" stroke-width="2" marker-end="url(#ah8)"/><text x="4" y="54">interface</text><text x="4" y="68">Gi0/1</text>
+  </g>
+</svg>
+<figcaption>図：モードは階段のように上っていきます。戻るときは <code>exit</code>（1段下りる）、<code>end</code>（特権EXECまで一気に戻る）、<code>disable</code>（特権→ユーザー）。</figcaption>
+</figure>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>ユーザーEXECモード（Router&gt;）</dt><dd>ログイン直後の、見ることしかできない低い権限のモード。→ <a class="term" data-t="userexec">用語</a></dd>
+    <dt>特権EXECモード（Router#）</dt><dd>すべての確認コマンドが使える管理者モード。<code>enable</code> で入る。→ <a class="term" data-t="privexec">用語</a></dd>
+    <dt>グローバル設定モード（Router(config)#）</dt><dd>機器全体の設定を変えるモード。<code>configure terminal</code> で入る。→ <a class="term" data-t="globalconfig">用語</a></dd>
+  </dl>
+</div>
+
+<div class="table-wrap">
+<table class="cmd-table">
+  <tr><th>コマンド</th><th>何をするか</th></tr>
+  <tr><td>enable</td><td>ユーザーEXEC → 特権EXECへ</td></tr>
+  <tr><td>disable</td><td>特権EXEC → ユーザーEXECへ</td></tr>
+  <tr><td>configure terminal</td><td>特権EXEC → グローバル設定へ（「端末から設定する」という意味）</td></tr>
+  <tr><td>interface GigabitEthernet0/1</td><td>グローバル設定 → そのインターフェースの設定モードへ</td></tr>
+  <tr><td>exit</td><td>1つ前のモードへ戻る</td></tr>
+  <tr><td>end</td><td>どの設定モードからでも、特権EXECへ一気に戻る（Ctrl+Z も同じ）</td></tr>
+</table>
+</div>
+
+<div class="box caution">
+  <span class="box-label">よくあるつまずき</span>
+  <p><code>show</code> コマンドは基本的に<b>特権EXECモード（#）</b>で使います。設定モード（config）#で <code>show</code> を打つとエラーになります。設定モードのまま確認したいときは、先頭に <code>do</code> を付けて <code>do show running-config</code> のように打ちます。</p>
+</div>
+
+<h2>知っておくと楽になる便利機能</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>機能</th><th>使い方</th></tr>
+  <tr><td><b>?（ヘルプ）</b></td><td><code>?</code> だけ打つと、そのモードで使えるコマンドの一覧。<code>show ?</code> のように単語の後に打つと、続けて入力できる単語の一覧が出る</td></tr>
+  <tr><td><b>省略形</b></td><td>ほかと区別できる長さまで省略できる。<code>show ip interface brief</code> → <code>sh ip int br</code>、<code>configure terminal</code> → <code>conf t</code></td></tr>
+  <tr><td><b>Tabキー</b></td><td>途中まで打ってTabを押すと、残りを補完してくれる</td></tr>
+  <tr><td><b>↑キー</b></td><td>前に打ったコマンドを呼び出せる</td></tr>
+  <tr><td><b>no</b></td><td>設定の前に <code>no</code> を付けると、その設定を取り消せる（例：<code>no shutdown</code>）</td></tr>
+</table>
+</div>
+
+<h3>よく見るエラーメッセージ</h3>
+<div class="table-wrap">
+<table>
+  <tr><th>表示</th><th>意味</th></tr>
+  <tr><td><code>% Invalid input detected at '^' marker.</code></td><td>スペルまちがい、またはそのモードでは使えないコマンド。<code>^</code> の位置がまちがっている場所</td></tr>
+  <tr><td><code>% Incomplete command.</code></td><td>コマンドの続きが足りない</td></tr>
+  <tr><td><code>% Ambiguous command: "s"</code></td><td>省略しすぎて、どのコマンドか区別できない</td></tr>
+</table>
+</div>
+
+<h2>2つの設定ファイル</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：ホワイトボードとノート</span>
+  <p>会議中はホワイトボードに書いて、すぐに書き直せます。でも、部屋の電気を消して帰ると、翌朝には消されてしまいます。残したい内容は、<b>ノートに書き写して</b>おく必要がありますね。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>running-config（ランニングコンフィグ）</dt><dd>いま動いている設定（＝ホワイトボード）。電源を切ると消える。→ <a class="term" data-t="runconfig">用語</a></dd>
+    <dt>startup-config（スタートアップコンフィグ）</dt><dd>起動時に読み込まれる、保存済みの設定（＝ノート）。<a class="term" data-t="nvram">NVRAM</a>に保存され、電源を切っても消えない。→ <a class="term" data-t="startconfig">用語</a></dd>
+  </dl>
+</div>
+
+<p>コマンドで設定を変えると、すぐに running-config に反映されます。しかし保存しないまま再起動すると、変更は消えてしまいます。<b>設定が終わったら、必ず保存</b>しましょう。</p>
+
+<div class="table-wrap">
+<table class="cmd-table">
+  <tr><th>コマンド</th><th>何をするか</th></tr>
+  <tr><td>show running-config</td><td>いま動いている設定を表示</td></tr>
+  <tr><td>show startup-config</td><td>保存済みの設定を表示</td></tr>
+  <tr><td>copy running-config startup-config</td><td>今の設定を保存する（「runをstartにコピー」）。古い書き方の <code>write memory</code> も同じ</td></tr>
+</table>
+</div>
+
+<h2>ラボ：ルーターを操作してみよう</h2>
+
+<p>新品のルーターにコンソールでつないだところから始めます。指示に従って、コマンドを1つずつ入力してください。正しく入力すると次に進み、下の欄にコマンドの意味が表示されます。わからないときは「💡 ヒント」や「👀 答えを見る」を使ってOKです。</p>
+
+<div id="cli-l18"></div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>プロンプトの記号でモードを見分ける（&gt;、#、(config)#、(config-if)#）</li>
+    <li>exit は1段戻る、end は特権EXECまで戻る</li>
+    <li>保存は copy running-config startup-config。保存しないと再起動で消える</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>CLIはモードに分かれ、enable → configure terminal → interface … と上っていく</li>
+    <li>? でヘルプ、省略形やTabで入力を楽にできる。no で設定を取り消す</li>
+    <li>running-config は今の設定、startup-config は保存済みの設定</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="1-8"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l18", {
+  prompt: "Router>",
+  banner: "ルーターにコンソール接続しました。\nPress RETURN to get started.",
+  tasks: [
+    { text: "特権EXECモードに入りましょう。", hint: "<code>enable</code>（省略形 <code>en</code>）",
+      cmd: "enable", prompt: "Router#",
+      explain: [["enable", "特権EXECモードに入る。プロンプトが「Router&gt;」から「Router#」に変わる"]] },
+    { text: "機器のソフトウェアやハードウェアの情報を表示しましょう。", hint: "<code>show version</code>（省略形 <code>sh ver</code>）",
+      cmd: "show version",
+      output: "Cisco IOS XE Software（学習用の簡略表示）\nRouter uptime is 0 hours, 3 minutes\nSystem image file is \"bootflash:packages.conf\"\n3 Gigabit Ethernet interfaces\n32768K bytes of non-volatile configuration memory.\nConfiguration register is 0x2102",
+      explain: [["show version", "OSのバージョン、起動してからの時間、インターフェースの数、メモリの量などを表示"]],
+      note: "「non-volatile configuration memory」が <b>NVRAM</b>（startup-config の保存場所）です。" },
+    { text: "インターフェースの一覧と状態を、1行ずつ簡潔に表示しましょう。", hint: "<code>show ip interface brief</code>（省略形 <code>sh ip int br</code>）",
+      cmd: "show ip interface brief",
+      output: "Interface            IP-Address  OK? Method Status                Protocol\nGigabitEthernet0/0   unassigned  YES unset  administratively down down\nGigabitEthernet0/1   unassigned  YES unset  administratively down down\nGigabitEthernet0/2   unassigned  YES unset  administratively down down",
+      explain: [["show", "表示する"], ["ip interface", "インターフェースのIPに関する情報"], ["brief", "「簡潔に」。1つのインターフェースを1行で表示"]],
+      note: "ルーターのインターフェースは、最初は <b>administratively down</b>（管理者が止めている状態）になっています。" },
+    { text: "設定を変えるため、グローバル設定モードに入りましょう。", hint: "<code>configure terminal</code>（省略形 <code>conf t</code>）",
+      cmd: "configure terminal", prompt: "Router(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure", "設定する"], ["terminal", "「端末（今のこの画面）から」入力する、という意味"]] },
+    { text: "ルーターの名前（ホスト名）を <b>R1</b> に変えましょう。", hint: "<code>hostname R1</code>（R1 は大文字で）",
+      cmd: "hostname R1", prompt: "R1(config)#",
+      explain: [["hostname", "機器の名前を設定するコマンド"], ["R1", "付けたい名前"]],
+      note: "プロンプトの名前がすぐに「R1」に変わりました。設定は入力した瞬間に running-config に反映されます。" },
+    { text: "GigabitEthernet0/1 の設定モードに入りましょう。", hint: "<code>interface GigabitEthernet0/1</code>（省略形 <code>int g0/1</code>）",
+      cmd: "interface GigabitEthernet0/1", prompt: "R1(config-if)#",
+      explain: [["interface", "インターフェースの設定モードに入る"], ["GigabitEthernet0/1", "設定したいインターフェースの名前"]],
+      note: "プロンプトが <b>(config-if)#</b> になりました。ここで打つ設定は、Gi0/1 だけに効きます。" },
+    { text: "このインターフェースに「To-SW1」という説明（メモ）を付けましょう。", hint: "<code>description To-SW1</code>",
+      cmd: "description To-SW1",
+      explain: [["description", "インターフェースに説明文（メモ）を付ける。通信には影響しない"], ["To-SW1", "メモの内容。ここでは「SW1へつながる」という意味"]] },
+    { text: "インターフェースを有効にしましょう（止めている状態を取り消します）。", hint: "<code>no shutdown</code>（省略形 <code>no shut</code>）",
+      cmd: "no shutdown",
+      output: "%LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to up",
+      explain: [["no", "後ろに続く設定を取り消す"], ["shutdown", "インターフェースを止める設定。no を付けたので「止めるのをやめる＝有効にする」"]],
+      note: "「changed state to up」と表示され、インターフェースが動き始めました。" },
+    { text: "特権EXECモードまで一気に戻りましょう。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#",
+      output: "%SYS-5-CONFIG_I: Configured from console by console",
+      explain: [["end", "どの設定モードからでも、特権EXECモードへ一気に戻る"]] },
+    { text: "いま動いている設定を表示して、変更が入っているか確認しましょう。", hint: "<code>show running-config</code>（省略形 <code>sh run</code>）",
+      cmd: "show running-config",
+      output: "Building configuration...\n!\nhostname R1\n!\ninterface GigabitEthernet0/0\n no ip address\n shutdown\n!\ninterface GigabitEthernet0/1\n description To-SW1\n no ip address\n!\ninterface GigabitEthernet0/2\n no ip address\n shutdown\n!\nend",
+      explain: [["show running-config", "いま動いている設定（running-config）を表示"]],
+      note: "hostname R1 と、Gi0/1 の description が入り、Gi0/1 だけ shutdown が消えているのを確認しましょう（設定の一部だけを表示しています）。" },
+    { text: "最後に、今の設定を保存しましょう。", hint: "<code>copy running-config startup-config</code>（省略形 <code>copy run start</code>）",
+      cmd: "copy running-config startup-config", alt: ["write memory"],
+      output: "Destination filename [startup-config]?\nBuilding configuration...\n[OK]",
+      explain: [["copy", "コピーする"], ["running-config", "コピー元：いま動いている設定"], ["startup-config", "コピー先：起動時に読み込む設定（NVRAM）"]],
+      note: "本物の機器では「Destination filename [startup-config]?」と聞かれるので、Enterキーを押して確定します。これで再起動しても設定が残ります。" }
+  ]
+});
+</script>
+</body>
+</html>

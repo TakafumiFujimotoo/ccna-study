@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-2 ネットワーク機器の役割 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="1-2">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-2</span><span class="badge">⏱ 約20分</span></div>
+<h1>1-2 ネットワーク機器の役割</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>スイッチ・ルーター・ファイアウォール・アクセスポイントなどの役割を言える</li>
+    <li>スイッチとルーターの違い（何を見て、どこまで運ぶか）を説明できる</li>
+    <li>MACアドレスとIPアドレスが「2種類の住所」であることをつかむ</li>
+  </ul>
+</div>
+
+<div class="talk"><p>ネットワークには、いろいろな機器が登場します。CCNAでは「この機器は何をする係か」がよく問われます。今回は<b>町の郵便・交通の仕組み</b>にたとえて、主な機器の役割を整理しましょう。</p></div>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：町の配達チーム</span>
+  <ul>
+    <li><b>家や会社</b>……手紙を出したり受け取ったりする人がいる場所（＝パソコンやスマホ）</li>
+    <li><b>マンションの管理人さん</b>……同じ建物の中なら、部屋番号を見て正しい部屋に届けてくれる（＝スイッチ）</li>
+    <li><b>町の郵便局</b>……ほかの町宛ての手紙を、住所を見て次の郵便局へ送り出す（＝ルーター）</li>
+    <li><b>建物の入口の警備員</b>……入ってよい人・ダメな人を見分ける（＝ファイアウォール）</li>
+  </ul>
+</div>
+
+<h2>ネットワークの「端っこ」にいる機器</h2>
+
+<p>まずは、私たちがふだん使う機器です。パソコン、スマホ、プリンター、IP電話（ネットワークにつなぐ電話機）、監視カメラなどがあります。これらをまとめて<a class="term" data-t="endpoint">エンドポイント（Endpoint）</a>と呼びます。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>エンドポイント（Endpoint）</dt><dd>ネットワークの「端っこ」にいる、人やモノが使う機器。</dd>
+    <dt>NIC（Network Interface Card／ニック）</dt><dd>機器をネットワークにつなぐための部品。パソコンのLANの差し込み口や、Wi-Fiの部品のこと。→ <a class="term" data-t="nic">用語</a></dd>
+  </dl>
+</div>
+
+<p>そして、エンドポイントのお願いに応えるのが<a class="term" data-t="server">サーバー（Server）</a>でした（1-1で学習）。Webサーバー、メールサーバー、ファイルサーバーなど、提供するサービスによって呼び名が変わります。</p>
+
+<h2>2種類の住所：MACアドレスとIPアドレス</h2>
+
+<p>機器の役割を学ぶ前に、ネットワークで使う<b>2種類の住所</b>を知っておくと理解がぐっと楽になります。</p>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：部屋番号と住所</span>
+  <p>マンションの中で荷物を配るなら「305号室」という<b>部屋番号</b>だけで十分です。でも、ほかの町に送るなら「○○県○○市…」という<b>住所</b>が必要ですね。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>MACアドレス（MAC Address）</dt><dd>機器（NIC）ごとに工場で付けられた番号。<b>同じLANの中</b>で相手を区別する「部屋番号」。例：00-1A-2B-3C-4D-5E → <a class="term" data-t="macaddr">用語</a></dd>
+    <dt>IPアドレス（IP Address）</dt><dd>ネットワークを<b>またいで</b>相手を特定するための「住所」。例：192.168.1.10 → <a class="term" data-t="ipaddr">用語</a></dd>
+  </dl>
+</div>
+
+<p>くわしくは第2章・第3章で学びます。ここでは「<b>スイッチはMACアドレス、ルーターはIPアドレスを見る</b>」とだけ覚えておけばOKです。</p>
+
+<h2>スイッチ ― LANの中の配達係</h2>
+
+<p><a class="term" data-t="switch">スイッチ（Switch）</a>は、たくさんのケーブルの差し込み口（<a class="term" data-t="port">ポート（Port）</a>）を持つ機器です。会社なら各フロアに置かれ、パソコンやプリンターがつながっています。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>スイッチ（Switch／L2スイッチ）</dt><dd>同じLANの中で、MACアドレスを見て、データを<b>宛先の相手にだけ</b>届ける機器。</dd>
+    <dt>ポート（Port）</dt><dd>機器にあるケーブルの差し込み口。※1-7で学ぶ「ポート番号」とは別物です。</dd>
+  </dl>
+</div>
+
+<h2>ルーター ― ネットワークとネットワークをつなぐ</h2>
+
+<p><a class="term" data-t="router">ルーター（Router）</a>は、異なるネットワークどうしの境目に置かれ、データを次にどこへ送ればよいか（経路）を判断します。家庭なら「家のLAN」と「インターネット」の境目にありますね。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>ルーター（Router）</dt><dd>IPアドレスを見て、別のネットワークへの<b>道順を選んで</b>送り出す機器。</dd>
+    <dt>L3スイッチ（Layer 3 Switch）</dt><dd>スイッチに、ルーターの「道順を選ぶ」機能も持たせた機器。会社のLANの中心でよく使う。→ <a class="term" data-t="l3switch">用語</a></dd>
+  </dl>
+</div>
+
+<p>スイッチとルーターの違いを、アニメーションで確認しましょう。</p>
+
+<div class="anim" id="anim-swrt">
+  <div class="anim-head">アニメーション：スイッチとルーターの仕事の違い</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 270" role="img" aria-label="スイッチとルーターの仕事の違いを示すアニメーション" class="svg-text">
+    <line x1="204" y1="34" x2="280" y2="34" stroke="#94a3b8" stroke-width="3"/>
+    <line x1="180" y1="58" x2="180" y2="118" stroke="#94a3b8" stroke-width="3"/>
+    <line x1="180" y1="150" x2="44" y2="200" stroke="#94a3b8" stroke-width="3"/>
+    <line x1="180" y1="150" x2="180" y2="200" stroke="#94a3b8" stroke-width="3"/>
+    <line x1="180" y1="150" x2="316" y2="200" stroke="#94a3b8" stroke-width="3"/>
+    <use href="#ic-cloud" x="270" y="6" width="86" height="58"/>
+    <text x="313" y="40" font-size="14" text-anchor="middle" fill="#4338ca" font-weight="700">外部</text>
+    <use href="#ic-router" x="156" y="10" width="48" height="48"/>
+    <text x="146" y="40" font-size="14" text-anchor="end">ルーター</text>
+    <use href="#ic-switch" x="148" y="104" width="64" height="64"/>
+    <text x="222" y="140" font-size="14">スイッチ</text>
+    <use href="#ic-pc" x="20" y="196" width="48" height="48"/>
+    <use href="#ic-pc" x="156" y="196" width="48" height="48"/>
+    <use href="#ic-pc" x="292" y="196" width="48" height="48"/>
+    <text x="44" y="262" font-size="15" text-anchor="middle" font-weight="700">PC-A</text>
+    <text x="180" y="262" font-size="15" text-anchor="middle" font-weight="700">PC-B</text>
+    <text x="316" y="262" font-size="15" text-anchor="middle" font-weight="700">PC-C</text>
+    <g id="a12-x"><text x="316" y="190" font-size="15" text-anchor="middle" fill="#c2410c" font-weight="700">届かない</text></g>
+    <g id="a12-p1"><rect x="16" y="172" width="56" height="22" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="44" y="188" font-size="13" text-anchor="middle" font-weight="700">宛先B</text></g>
+    <g id="a12-p2"><rect x="16" y="172" width="56" height="22" rx="4" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/><text x="44" y="188" font-size="13" text-anchor="middle" font-weight="700">宛先:外</text></g>
+  </svg>
+  </div>
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>スイッチ（L2スイッチ）</th><th>ルーター</th></tr>
+  <tr><th>運ぶ範囲</th><td>同じネットワーク（LAN）の中</td><td>ネットワークとネットワークの間</td></tr>
+  <tr><th>見る住所</th><td>MACアドレス（部屋番号）</td><td>IPアドレス（住所）</td></tr>
+  <tr><th>動く層</th><td>レイヤ2（L2）</td><td>レイヤ3（L3）</td></tr>
+  <tr><th>たとえ</th><td>マンションの管理人さん</td><td>町の郵便局</td></tr>
+</table>
+</div>
+<p style="font-size:.9rem;color:#5b6473">※「レイヤ2」「レイヤ3」は次のレッスン（1-3）で学びます。今は「スイッチは2、ルーターは3」と覚えておけば大丈夫です。</p>
+
+<h2>ファイアウォールとIPS ― 門番と警備員</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：ビルの入口</span>
+  <p>会社のビルの入口には、社員証を見て入館を許可する<b>門番</b>がいます。さらに、怪しい動きをする人をその場で止める<b>警備員</b>がいることもあります。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>ファイアウォール（Firewall）</dt><dd>決めたルールに従って、通してよい通信だけを通す「門番」。→ <a class="term" data-t="firewall">用語</a></dd>
+    <dt>IPS（Intrusion Prevention System／侵入防止システム）</dt><dd>攻撃らしい通信を見つけて、その場で止める「警備員」。→ <a class="term" data-t="ips">用語</a></dd>
+    <dt>次世代ファイアウォール（NGFW）</dt><dd>アプリの種類の見分けやIPSの機能まで1台にまとめた、高機能なファイアウォール。→ <a class="term" data-t="ngfw">用語</a></dd>
+  </dl>
+</div>
+
+<div class="box formal">
+  <span class="box-label">正式な説明</span>
+  <p>従来のファイアウォールは、IPアドレスやポート番号（1-7で学習）などをもとに通信を許可・拒否します。次世代ファイアウォール（NGFW）は、それに加えて<b>どのアプリケーションの通信か</b>を識別したり、IPS機能で既知の攻撃パターンを検知・遮断したりできます。</p>
+</div>
+
+<h2>無線の機器 ― アクセスポイントとWLC</h2>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>アクセスポイント（AP／Access Point）</dt><dd>スマホやノートPCと電波でやり取りし、有線のネットワークへ橋渡しする機器。→ <a class="term" data-t="ap">用語</a></dd>
+    <dt>WLC（Wireless LAN Controller／無線LANコントローラー）</dt><dd>たくさんのAPをまとめて設定・管理する「司令塔」。→ <a class="term" data-t="wlc">用語</a></dd>
+    <dt>PoE（Power over Ethernet）</dt><dd>LANケーブルで、データと一緒に電気も送る仕組み。→ <a class="term" data-t="poe">用語</a></dd>
+  </dl>
+</div>
+
+<p>APは天井に取り付けることが多く、近くにコンセントがないこともあります。そこで<b>PoE</b>の出番です。PoE対応のスイッチにLANケーブルでつなぐだけで、APに電気も届きます。IP電話や監視カメラも、PoEで給電されることがよくあります。</p>
+
+<h2>全部まとめると：小さな会社のネットワーク</h2>
+
+<figure class="figure">
+<svg viewBox="0 0 360 400" role="img" aria-label="インターネット、ルーター、ファイアウォール、スイッチ、各種機器をつないだ小さな会社のネットワーク図" class="svg-text">
+  <line x1="180" y1="56" x2="180" y2="250" stroke="#94a3b8" stroke-width="3"/>
+  <line x1="180" y1="270" x2="40" y2="330" stroke="#94a3b8" stroke-width="3"/>
+  <line x1="180" y1="270" x2="110" y2="330" stroke="#94a3b8" stroke-width="3"/>
+  <line x1="180" y1="270" x2="180" y2="330" stroke="#f59e0b" stroke-width="3"/>
+  <line x1="180" y1="270" x2="250" y2="330" stroke="#f59e0b" stroke-width="3"/>
+  <line x1="180" y1="270" x2="320" y2="330" stroke="#94a3b8" stroke-width="3"/>
+  <line x1="180" y1="262" x2="300" y2="214" stroke="#94a3b8" stroke-width="3"/>
+  <use href="#ic-cloud" x="118" y="0" width="124" height="70"/>
+  <text x="180" y="44" font-size="15" text-anchor="middle" fill="#4338ca" font-weight="700">インターネット</text>
+  <use href="#ic-router" x="156" y="76" width="48" height="48"/>
+  <text x="214" y="106" font-size="15">ルーター</text>
+  <use href="#ic-firewall" x="154" y="138" width="52" height="52"/>
+  <text x="214" y="170" font-size="15">ファイアウォール</text>
+  <use href="#ic-switch" x="146" y="228" width="68" height="68"/>
+  <text x="90" y="250" font-size="15" text-anchor="end">スイッチ</text>
+  <use href="#ic-wlc" x="282" y="184" width="60" height="60"/>
+  <text x="312" y="252" font-size="13" text-anchor="middle">WLC</text>
+  <use href="#ic-pc" x="18" y="326" width="44" height="44"/>
+  <use href="#ic-server" x="88" y="326" width="44" height="44"/>
+  <use href="#ic-ap" x="158" y="326" width="44" height="44"/>
+  <use href="#ic-ipphone" x="228" y="326" width="44" height="44"/>
+  <use href="#ic-camera" x="298" y="326" width="44" height="44"/>
+  <text x="40" y="388" font-size="13" text-anchor="middle">PC</text>
+  <text x="110" y="388" font-size="13" text-anchor="middle">サーバー</text>
+  <text x="180" y="388" font-size="13" text-anchor="middle">AP</text>
+  <text x="250" y="388" font-size="13" text-anchor="middle">IP電話</text>
+  <text x="320" y="388" font-size="13" text-anchor="middle">カメラ</text>
+</svg>
+<figcaption>図：小さな会社のネットワークの例。オレンジの線はPoEで電気も送っている接続です（APとIP電話）。WLCはAPを管理します。</figcaption>
+</figure>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>「同じLAN内の転送＝スイッチ（L2）」「ネットワーク間の転送＝ルーター（L3）」をしっかり区別する</li>
+    <li>APは無線と有線の橋渡し、WLCは多数のAPの一括管理</li>
+    <li>PoEはLANケーブルで給電する仕組み（AP、IP電話、カメラなど）</li>
+    <li>NGFWは、アプリの識別やIPSなど、従来のファイアウォールより多くの機能を持つ</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>エンドポイント＝人やモノが使う端末。サーバー＝サービスを提供する</li>
+    <li>スイッチ＝LANの中でMACアドレスを見て届ける／ルーター＝IPアドレスを見てネットワーク間の道を選ぶ</li>
+    <li>ファイアウォール＝門番、IPS＝攻撃を止める警備員、NGFW＝高機能な門番</li>
+    <li>AP＝無線の窓口、WLC＝APの司令塔、PoE＝ケーブルで給電</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="1-2"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script>
+Anim.mount("anim-swrt", {
+  init: { "a12-p1": { show: false }, "a12-p2": { show: false }, "a12-x": { show: false } },
+  steps: [
+    { cap: "PC-A、PC-B、PC-Cが1台の<b>スイッチ</b>につながっています。スイッチの上には<b>ルーター</b>があり、その先が外部（インターネット）です。" },
+    { cap: "PC-Aが<b>PC-B宛て</b>のデータを送ります。データには宛先（PC-BのMACアドレス）が書かれています。",
+      set: { "a12-p1": { show: true } } },
+    { cap: "データがスイッチに届きました。スイッチは<b>宛先のMACアドレス</b>を見て、PC-Bがどのポートにつながっているかを判断します。",
+      set: { "a12-p1": { x: 136, y: -49 } } },
+    { cap: "スイッチは<b>PC-Bのポートにだけ</b>データを送ります。PC-Cには届きません。これがスイッチの仕事です（同じLANの中の配達）。",
+      set: { "a12-p1": { x: 136, y: 0 }, "a12-x": { show: true } } },
+    { cap: "次に、PC-Aが<b>外部（インターネット）宛て</b>のデータを送ります。",
+      set: { "a12-p1": { show: false }, "a12-x": { show: false }, "a12-p2": { show: true } } },
+    { cap: "スイッチは「LANの外への出口はルーターのポート」と判断し、データを<b>ルーター</b>へ送ります。",
+      set: { "a12-p2": { x: 136, y: -49 } } },
+    { cap: "ルーターに届きました。ルーターは<b>宛先のIPアドレス</b>を見て、「このネットワーク宛てなら、あちらへ」と次の行き先を選びます。",
+      set: { "a12-p2": { x: 136, y: -149 } } },
+    { cap: "ルーターがデータを外部へ送り出しました。これがルーターの仕事です（<b>ネットワークとネットワークの間</b>の配達）。",
+      set: { "a12-p2": { x: 270, y: -150 } } }
+  ]
+});
+</script>
+</body>
+</html>

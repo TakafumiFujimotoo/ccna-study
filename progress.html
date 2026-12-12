@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成績・苦手分野 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-root="" data-page="progress">
+<main class="content"><div class="content-inner">
+<h1>📊 成績・苦手分野</h1>
+<div class="card" id="pg-overall"></div>
+<h2>分野別の正答率</h2>
+<div class="card" id="pg-domains"></div>
+<h2>駅スタンプ帳</h2>
+<div class="card"><div class="stamp-book" id="pg-stamps"></div></div>
+<h2>記録のバックアップ</h2>
+<div class="card">
+  <p style="margin-top:0">学習記録は<b>このブラウザの中</b>に保存されています（PCとスマホでは別々です）。別の端末に移したいときは、「書き出す」で表示された文字をコピーし、移したい端末のこのページで「読み込む」に貼り付けてください。</p>
+  <div class="btn-row"><button type="button" class="btn" id="pg-export">書き出す</button><button type="button" class="btn" id="pg-import">読み込む</button><button type="button" class="btn" id="pg-reset" style="margin-left:auto;color:#c2410c">記録をすべて消す</button></div>
+  <textarea id="pg-text" style="width:100%;height:90px;margin-top:10px;font-family:monospace;font-size:12px;display:none"></textarea>
+</div>
+</div></main>
+<script src="data/course.js"></script>
+<script src="data/glossary.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("app:ready", function () {
+  var esc = App.esc, d = Store.load(), p = App.overallProgress();
+  var tot = { a: 0, c: 0 }, by = {};
+  Object.keys(d.quiz).forEach(function (k) {
+    var r = d.quiz[k]; tot.a += r.a; tot.c += r.c;
+    by[r.d] = by[r.d] || { a: 0, c: 0, n: 0, w: 0 }; by[r.d].a += r.a; by[r.d].c += r.c; by[r.d].n++; if (r.last === false) by[r.d].w++;
+  });
+  document.getElementById("pg-overall").innerHTML =
+    "<b>完了した駅（レッスン）</b>：" + p.done + " / " + p.total + "（" + p.pct + "%）" +
+    '<div class="progress" style="margin:8px 0 12px"><div style="width:' + p.pct + '%"></div></div>' +
+    "<b>クイズの解答数</b>：" + tot.a + " 回　<b>正答率</b>：" + (tot.a ? Math.round(tot.c * 100 / tot.a) + "%" : "―") +
+    "　<b>まちがえたままの問題</b>：" + Store.wrongIds().length + " 問";
+  var h = "", weak = [];
+  Object.keys(COURSE.domains).forEach(function (k) {
+    var b = by[k], name = COURSE.domains[k].name;
+    if (!b) { h += '<div class="stat-row"><div>' + esc(name) + '</div><div class="bar"><div style="width:0"></div></div><div class="val" style="color:#aaa">未挑戦</div></div>'; return; }
+    var pct = Math.round(b.c * 100 / b.a);
+    if (pct < 70) weak.push(name);
+    h += '<div class="stat-row"><div>' + esc(name) + '</div><div class="bar"><div class="' + (pct < 70 ? "weak" : "") + '" style="width:' + pct + '%"></div></div><div class="val">' + pct + "%</div></div>";
+  });
+  h += '<p style="font-size:.9rem;margin-bottom:0">' + (weak.length ? "🔴 <b>苦手かも</b>：" + weak.map(esc).join("、") + "（正答率70%未満）。<a href=\"review.html\">復習モード</a>で解き直しましょう。" : "赤い棒（正答率70%未満）が出た分野は、苦手分野のサインです。") + "</p>";
+  document.getElementById("pg-domains").innerHTML = h;
+  var s = "";
+  COURSE.chapters.forEach(function (ch) {
+    ch.lessons.forEach(function (l) {
+      s += Store.isComplete(l.id) ? '<div style="--line-color:' + ch.color + '">' + App.stampHtml(l.id, l.title, d.completed[l.id]) + "</div>"
+        : '<div class="stamp empty" title="' + esc(l.title) + '"><div><div class="s-no">' + l.id + "</div></div></div>";
+    });
+  });
+  document.getElementById("pg-stamps").innerHTML = s;
+  var ta = document.getElementById("pg-text");
+  document.getElementById("pg-export").onclick = function () { ta.style.display = "block"; ta.value = Store.exportText(); ta.select(); };
+  document.getElementById("pg-import").onclick = function () {
+    if (ta.style.display !== "block") { ta.style.display = "block"; ta.value = ""; ta.placeholder = "ここに貼り付けて、もう一度「読み込む」を押してください"; return; }
+    try { Store.importText(ta.value); alert("読み込みました。"); location.reload(); } catch (e) { alert("読み込めませんでした：" + e.message); }
+  };
+  document.getElementById("pg-reset").onclick = function () {
+    if (confirm("学習記録（完了・クイズの結果）をすべて消します。よろしいですか？")) { Store.reset(); location.reload(); }
+  };
+});
+</script>
+</body>
+</html>

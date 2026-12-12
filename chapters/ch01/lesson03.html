@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-3 OSI参照モデルとTCP/IPモデル | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="1-3">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-3</span><span class="badge">⏱ 約20分</span></div>
+<h1>1-3 OSI参照モデルとTCP/IPモデル</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>通信の仕事を「層（レイヤ）」に分けて考える理由がわかる</li>
+    <li>OSI参照モデルの7つの層の名前と役割を、下から順に言える</li>
+    <li>TCP/IPモデルとの対応、各層でのデータの呼び名（PDU）がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>ネットワークの勉強でかならず出てくるのが「<b>レイヤ2</b>」「<b>L3</b>」のような言葉です。これは、通信の仕組みを<b>階（層）</b>に分けて整理した「地図」に基づく呼び方です。この地図を知っておくと、これから学ぶすべての内容が「どの階の話か」で整理できるようになります。</p></div>
+
+<h2>なぜ「層」に分けるの？</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：宅配便の会社</span>
+  <p>宅配便の会社では、仕事が部署ごとに分かれています。</p>
+  <ul>
+    <li><b>受付係</b>：お客さんから「この品物を送りたい」と依頼を受ける</li>
+    <li><b>梱包係</b>：品物を箱に詰め、壊れないようにする</li>
+    <li><b>伝票係</b>：箱に送り状（宛先・差出人）を貼る</li>
+    <li><b>配送センター</b>：宛先を見て、どのルートで運ぶか決める</li>
+    <li><b>ドライバー</b>：トラックで、次の営業所まで運ぶ</li>
+    <li><b>道路</b>：トラックが走る道そのもの</li>
+  </ul>
+  <p>ドライバーは箱の中身を知らなくても運べますし、トラックを新しくしても梱包係の仕事は変わりません。<b>それぞれの係が自分の仕事だけに集中できる</b>のが分業のよいところです。</p>
+</div>
+
+<p>ネットワークの通信も、このように仕事を分担しています。その分担の1段1段を<a class="term" data-t="layer">レイヤ（Layer／層）</a>と呼びます。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>レイヤ（Layer／層）</dt><dd>通信の仕事を役割ごとに積み重ねた「階」。L1、L2…のように番号で呼ぶ。</dd>
+  </dl>
+</div>
+
+<h2>OSI参照モデル ― 7階建ての地図</h2>
+
+<p>通信の役割を7つの層に整理したものが<a class="term" data-t="osi">OSI参照モデル（OSI Reference Model）</a>です。国際的な標準化団体（ISO）が作りました。下の層ほど「線や電気」に近く、上の層ほど「人が使うアプリ」に近くなります。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>OSI参照モデル</dt><dd>通信の仕組みを7つの層に分けて整理した「7階建ての地図」。</dd>
+  </dl>
+</div>
+
+<p>下のボタンを押すと、各層の説明に切り替わります。<b>L1（物理層）から順番に</b>見ていきましょう。</p>
+
+<div data-tabs class="card">
+  <div class="tabs">
+    <button type="button" class="on">L1 物理</button>
+    <button type="button">L2 データリンク</button>
+    <button type="button">L3 ネットワーク</button>
+    <button type="button">L4 トランスポート</button>
+    <button type="button">L5 セッション</button>
+    <button type="button">L6 プレゼン</button>
+    <button type="button">L7 アプリ</button>
+  </div>
+  <div class="tab-panel on">
+    <h3>L1　物理層（Physical Layer）</h3>
+    <p><b>役割：</b>0と1のデータを、電気信号・光・電波に変えて線の上を流す。ケーブルの種類、コネクタの形、電圧などを決める。</p>
+    <p><b>宅配便なら：</b>道路そのもの</p>
+    <p><b>例：</b>LANケーブル、光ファイバー、ハブ　／　<b>データの呼び名：</b>ビット</p>
+  </div>
+  <div class="tab-panel">
+    <h3>L2　データリンク層（Data Link Layer）</h3>
+    <p><b>役割：</b>同じネットワークの中で、<b>となりの機器まで</b>データを確実に届ける。MACアドレスで相手を区別し、データが壊れていないかも確かめる。</p>
+    <p><b>宅配便なら：</b>トラックで次の営業所まで運ぶドライバー</p>
+    <p><b>例：</b>イーサネット、MACアドレス、スイッチ　／　<b>データの呼び名：</b>フレーム</p>
+  </div>
+  <div class="tab-panel">
+    <h3>L3　ネットワーク層（Network Layer）</h3>
+    <p><b>役割：</b>ネットワークをまたいで、<b>最終的な宛先まで</b>の道順（経路）を選ぶ。IPアドレスで相手を特定する。</p>
+    <p><b>宅配便なら：</b>宛先を見てルートを決める配送センター</p>
+    <p><b>例：</b>IP（IPv4／IPv6）、ルーター　／　<b>データの呼び名：</b>パケット</p>
+  </div>
+  <div class="tab-panel">
+    <h3>L4　トランスポート層（Transport Layer）</h3>
+    <p><b>役割：</b>データを<b>確実に</b>（または素早く）届ける方法を決める。届いたかの確認や、どのアプリ宛てかの区別（ポート番号）を担当。</p>
+    <p><b>宅配便なら：</b>「配達完了の確認をするか」「どの部屋の誰宛てか」を管理する係</p>
+    <p><b>例：</b>TCP、UDP（1-7で学習）　／　<b>データの呼び名：</b>セグメント（UDPではデータグラム）</p>
+  </div>
+  <div class="tab-panel">
+    <h3>L5　セッション層（Session Layer）</h3>
+    <p><b>役割：</b>通信の始まりから終わりまでの「ひと続きのやり取り（セッション）」を管理する。</p>
+    <p><b>宅配便なら：</b>「この取引はここから、ここまで」と管理する係</p>
+    <p><b>例：</b>現在の多くのアプリでは、L5〜L7の機能はアプリ自身がまとめて担当している</p>
+  </div>
+  <div class="tab-panel">
+    <h3>L6　プレゼンテーション層（Presentation Layer）</h3>
+    <p><b>役割：</b>データの<b>表現形式</b>をそろえる。文字コード、画像の形式、圧縮、暗号化など。</p>
+    <p><b>宅配便なら：</b>品物を規格の箱に詰める梱包係</p>
+    <p><b>例：</b>JPEG（画像形式）、文字コード、暗号化の形式</p>
+  </div>
+  <div class="tab-panel">
+    <h3>L7　アプリケーション層（Application Layer）</h3>
+    <p><b>役割：</b>人が使うアプリに、通信のサービスを提供する。Webを見る、メールを送る、名前からアドレスを調べる、など。</p>
+    <p><b>宅配便なら：</b>お客さんの依頼を受ける受付係</p>
+    <p><b>例：</b>HTTP／HTTPS（Web）、DNS、SMTP（メール）、SSH　／　<b>データの呼び名：</b>データ</p>
+  </div>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>アプリケーション（Application）</dt><dd>人が使うソフト（ブラウザー、メールなど）。→ <a class="term" data-t="application">用語</a></dd>
+    <dt>イーサネット（Ethernet）</dt><dd>有線LANの代表的な規格。ケーブルや信号、データの形などを決めている（L1・L2）。→ <a class="term" data-t="ethernet">用語</a></dd>
+  </dl>
+</div>
+
+<div class="box analogy">
+  <span class="box-label">覚え方（ごろ合わせ）</span>
+  <p>上（L7）から順に頭文字をとって「<b>ア・プ・セ・ト・ネ・デ・ブ</b>」（アプリケーション、プレゼンテーション、セッション、トランスポート、ネットワーク、データリンク、物理）。<br>声に出して何度か言ってみましょう。</p>
+</div>
+
+<h2>TCP/IPモデル ― 実際に使われている4層</h2>
+
+<p>OSI参照モデルは「考え方の地図」です。実際のインターネットでは、もう少しシンプルな<a class="term" data-t="tcpipmodel">TCP/IPモデル</a>に沿ってプロトコルが作られています。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>TCP/IPモデル</dt><dd>実際のインターネットで使われている、4つの層の分け方。</dd></dl>
+</div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 340" role="img" aria-label="OSI参照モデル7層とTCP/IPモデル4層の対応図" class="svg-text">
+  <text x="90" y="20" font-size="15" font-weight="700" text-anchor="middle">OSI参照モデル</text>
+  <text x="270" y="20" font-size="15" font-weight="700" text-anchor="middle">TCP/IPモデル</text>
+  <g font-size="14">
+    <rect x="8" y="30" width="164" height="38" rx="6" fill="#ede9fe" stroke="#8b5cf6"/><text x="16" y="54">L7 アプリケーション</text>
+    <rect x="8" y="72" width="164" height="38" rx="6" fill="#ede9fe" stroke="#8b5cf6"/><text x="16" y="96">L6 プレゼンテーション</text>
+    <rect x="8" y="114" width="164" height="38" rx="6" fill="#ede9fe" stroke="#8b5cf6"/><text x="16" y="138">L5 セッション</text>
+    <rect x="8" y="156" width="164" height="38" rx="6" fill="#ffedd5" stroke="#f97316"/><text x="16" y="180">L4 トランスポート</text>
+    <rect x="8" y="198" width="164" height="38" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="16" y="222">L3 ネットワーク</text>
+    <rect x="8" y="240" width="164" height="38" rx="6" fill="#dcfce7" stroke="#22c55e"/><text x="16" y="264">L2 データリンク</text>
+    <rect x="8" y="282" width="164" height="38" rx="6" fill="#e2e8f0" stroke="#64748b"/><text x="16" y="306">L1 物理</text>
+    <rect x="188" y="30" width="164" height="122" rx="6" fill="#ede9fe" stroke="#8b5cf6"/><text x="270" y="96" text-anchor="middle">アプリケーション層</text>
+    <rect x="188" y="156" width="164" height="38" rx="6" fill="#ffedd5" stroke="#f97316"/><text x="270" y="180" text-anchor="middle">トランスポート層</text>
+    <rect x="188" y="198" width="164" height="38" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="270" y="222" text-anchor="middle">インターネット層</text>
+    <rect x="188" y="240" width="164" height="80" rx="6" fill="#dcfce7" stroke="#22c55e"/><text x="270" y="276" text-anchor="middle">ネットワーク</text><text x="270" y="294" text-anchor="middle">アクセス層</text>
+  </g>
+</svg>
+<figcaption>図：OSI参照モデル（左）とTCP/IPモデル（右）の対応。同じ色どうしが対応しています。</figcaption>
+</figure>
+
+<div class="box formal">
+  <span class="box-label">正式な説明</span>
+  <p>TCP/IPモデルは、<b>アプリケーション層</b>（OSIのL5〜L7）、<b>トランスポート層</b>（L4）、<b>インターネット層</b>（L3）、<b>ネットワークアクセス層</b>（L1〜L2、リンク層とも呼ぶ）の4層です。ネットワークアクセス層を「データリンク層」と「物理層」に分けて、<b>5層</b>で説明することもあります。</p>
+  <p>現場やCCNAの問題では、TCP/IPのプロトコルを話していても「<b>L2</b>」「<b>L3</b>」のように<b>OSI参照モデルの番号</b>で呼ぶのが一般的です。</p>
+</div>
+
+<h2>層ごとのデータの呼び名（PDU）</h2>
+
+<p>データは、どの層で扱っているかによって呼び名が変わります。この呼び名を<a class="term" data-t="pdu">PDU（Protocol Data Unit）</a>と言います。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>PDU（Protocol Data Unit）</dt><dd>各層でのデータのひとかたまりの呼び名。</dd>
+    <dt>セグメント（Segment）</dt><dd>L4でのデータのかたまり。→ <a class="term" data-t="segment">用語</a></dd>
+    <dt>パケット（Packet）</dt><dd>L3でのデータのかたまり（1-1で出てきた「小包」の正式な意味）。</dd>
+    <dt>フレーム（Frame）</dt><dd>L2でのデータのかたまり。→ <a class="term" data-t="frame">用語</a></dd>
+    <dt>ビット（Bit）</dt><dd>L1で流れる0と1の信号。→ <a class="term" data-t="bit">用語</a></dd>
+  </dl>
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th>層</th><th>データの呼び名</th><th>使う住所・番号</th><th>代表的な機器</th></tr>
+  <tr><td>L4 トランスポート</td><td>セグメント</td><td>ポート番号</td><td>―</td></tr>
+  <tr><td>L3 ネットワーク</td><td>パケット</td><td>IPアドレス</td><td>ルーター、L3スイッチ</td></tr>
+  <tr><td>L2 データリンク</td><td>フレーム</td><td>MACアドレス</td><td>スイッチ（L2スイッチ）</td></tr>
+  <tr><td>L1 物理</td><td>ビット</td><td>―</td><td>ハブ、ケーブル</td></tr>
+</table>
+</div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>7層の名前と順番（特にL1〜L4）と、PDUの名前（セグメント→パケット→フレーム→ビット）</li>
+    <li>「スイッチ＝L2・MACアドレス」「ルーター＝L3・IPアドレス」の対応</li>
+    <li>TCP/IPモデルの4層と、OSIとの対応</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>通信の仕事は層に分かれていて、各層は自分の仕事に集中できる</li>
+    <li>OSI参照モデルは7層：物理・データリンク・ネットワーク・トランスポート・セッション・プレゼンテーション・アプリケーション</li>
+    <li>TCP/IPモデルは4層：ネットワークアクセス・インターネット・トランスポート・アプリケーション</li>
+    <li>呼び名はL4セグメント、L3パケット、L2フレーム、L1ビット</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="1-3"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+</body>
+</html>

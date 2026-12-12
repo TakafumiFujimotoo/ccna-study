@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-7 TCPとUDP ― 届け方の2つの流儀 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="1-7">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-7</span><span class="badge">⏱ 約20分</span></div>
+<h1>1-7 TCPとUDP ― 届け方の2つの流儀</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>ポート番号の役割と、代表的なポート番号がわかる</li>
+    <li>TCPの3ウェイハンドシェイク、確認応答、再送の流れを説明できる</li>
+    <li>TCPとUDPの違いと、それぞれが使われる場面がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>L4（トランスポート層）の主役は<b>TCP</b>と<b>UDP</b>の2つです。後の章で学ぶACL（通信の許可・拒否のルール）やNATでも、ここで学ぶ<b>ポート番号</b>が何度も出てきます。しっかり押さえましょう。</p></div>
+
+<h2>ポート番号 ― 建物の中の「部屋番号」</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：マンションの部屋番号</span>
+  <p>IPアドレスで「どのマンション（機器）か」はわかります。でも、その中には何部屋もありますね。<b>何号室宛てか</b>がわからないと、荷物を正しい人に渡せません。</p>
+  <p>1台のパソコンの中でも、ブラウザー、メール、チャットなど、いくつものアプリが同時に通信しています。そこで、どのアプリ宛てかを区別する番号が必要になります。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>ポート番号（Port Number）</dt><dd>1台の機器の中で、どのアプリ宛てかを区別する番号（0〜65535）。→ <a class="term" data-t="portnum">用語</a></dd>
+    <dt>ウェルノウンポート（Well-known Port）</dt><dd>よく使うサービスに決められた0〜1023番の番号。→ <a class="term" data-t="wellknown">用語</a></dd>
+  </dl>
+</div>
+
+<div class="box formal">
+  <span class="box-label">正式な説明</span>
+  <p>サーバー側のアプリは、決まった番号（例：Webなら443番）で待ち受けています。クライアント側は、通信のたびに空いている大きな番号（一般に49152〜65535の範囲）を<b>送信元ポート</b>として使います。通信は「送信元IP・送信元ポート・宛先IP・宛先ポート・プロトコル」の組み合わせで区別されます。</p>
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th>サービス</th><th>ポート番号</th><th>TCP/UDP</th><th>ひとこと</th></tr>
+  <tr><td><a class="term" data-t="http">HTTP</a></td><td>80</td><td>TCP</td><td>Webページ（暗号化なし）</td></tr>
+  <tr><td>HTTPS</td><td>443</td><td>TCP</td><td>Webページ（暗号化あり）</td></tr>
+  <tr><td><a class="term" data-t="ssh">SSH</a></td><td>22</td><td>TCP</td><td>暗号化された遠隔ログイン（SFTP/SCPもこれを使う）</td></tr>
+  <tr><td>Telnet</td><td>23</td><td>TCP</td><td>暗号化なしの遠隔ログイン（今は非推奨）</td></tr>
+  <tr><td>FTP</td><td>20, 21</td><td>TCP</td><td>ファイル転送</td></tr>
+  <tr><td>SMTP</td><td>25</td><td>TCP</td><td>メール送信</td></tr>
+  <tr><td><a class="term" data-t="dns">DNS</a></td><td>53</td><td>UDP（TCPも使う）</td><td>名前→IPアドレスの変換</td></tr>
+  <tr><td>DHCP</td><td>67（サーバー）, 68（クライアント）</td><td>UDP</td><td>IPアドレスの自動割り当て</td></tr>
+  <tr><td>TFTP</td><td>69</td><td>UDP</td><td>簡易ファイル転送</td></tr>
+  <tr><td>SNMP</td><td>161, 162</td><td>UDP</td><td>機器の監視</td></tr>
+  <tr><td>Syslog</td><td>514</td><td>UDP</td><td>ログの送信</td></tr>
+</table>
+</div>
+<p style="font-size:.9rem;color:#5f6470">いきなり全部覚えなくて大丈夫です。章が進むたびに出てくるので、少しずつ覚えていきましょう。まずは 80・443・22・23・53 から。</p>
+
+<h2>TCP ― 確実に届ける「書留」</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：書留郵便</span>
+  <p>大事な書類は「書留」で送りますね。相手が受け取ったら記録が残り、届かなければ調べてもらえます。<a class="term" data-t="tcp">TCP（Transmission Control Protocol）</a>は、そんな<b>確実さ重視</b>の届け方です。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>TCP</dt><dd>確実に・順番どおりに届けることを重視するL4のプロトコル。</dd>
+    <dt>3ウェイハンドシェイク（Three-Way Handshake）</dt><dd>TCPで通信を始める前の、3回のあいさつ。→ <a class="term" data-t="handshake">用語</a></dd>
+    <dt>シーケンス番号（Sequence Number）</dt><dd>データの順番を表す通し番号。→ <a class="term" data-t="seqnum">用語</a></dd>
+    <dt>ACK（Acknowledgment／確認応答）</dt><dd>「ここまで受け取りました」という返事。→ <a class="term" data-t="ack">用語</a></dd>
+  </dl>
+</div>
+
+<div class="anim" id="anim-tcp">
+  <div class="anim-head">アニメーション：TCPのあいさつと再送</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 310" role="img" aria-label="TCPの3ウェイハンドシェイクと再送のアニメーション" class="svg-text">
+    <defs>
+      <marker id="ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#e0533d"/></marker>
+      <marker id="ah-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1e88c8"/></marker>
+    </defs>
+    <text x="40" y="20" font-size="15" font-weight="700" text-anchor="middle">PC</text>
+    <text x="320" y="20" font-size="15" font-weight="700" text-anchor="middle">サーバー</text>
+    <line x1="40" y1="28" x2="40" y2="304" stroke="#94a3b8" stroke-width="3"/>
+    <line x1="320" y1="28" x2="320" y2="304" stroke="#94a3b8" stroke-width="3"/>
+    <g font-size="13" font-weight="700" paint-order="stroke" stroke="#fffdf8" stroke-width="5" stroke-linejoin="round">
+      <g id="t-syn"><line x1="42" y1="44" x2="318" y2="70" stroke="#e0533d" stroke-width="2.5" marker-end="url(#ah-r)"/><text x="180" y="50" text-anchor="middle" fill="#c2410c">① SYN（つないでいい？）</text></g>
+      <g id="t-synack"><line x1="318" y1="80" x2="42" y2="106" stroke="#1e88c8" stroke-width="2.5" marker-end="url(#ah-b)"/><text x="180" y="86" text-anchor="middle" fill="#155e75">② SYN+ACK（いいよ。こちらも）</text></g>
+      <g id="t-ack"><line x1="42" y1="116" x2="318" y2="142" stroke="#e0533d" stroke-width="2.5" marker-end="url(#ah-r)"/><text x="180" y="122" text-anchor="middle" fill="#c2410c">③ ACK（了解！）</text></g>
+      <g id="t-est"><rect x="70" y="148" width="220" height="22" rx="11" fill="#e5f4ea" stroke="none"/><text x="180" y="164" text-anchor="middle" fill="#2e8b57" stroke="none">接続完了（コネクション確立）</text></g>
+      <g id="t-d1"><line x1="42" y1="178" x2="318" y2="200" stroke="#e0533d" stroke-width="2.5" marker-end="url(#ah-r)"/><text x="180" y="184" text-anchor="middle" fill="#c2410c">データ 1番〜100番</text></g>
+      <g id="t-a1"><line x1="318" y1="206" x2="42" y2="228" stroke="#1e88c8" stroke-width="2.5" marker-end="url(#ah-b)"/><text x="180" y="212" text-anchor="middle" fill="#155e75">ACK（次は101番をください）</text></g>
+      <g id="t-d2"><line x1="42" y1="236" x2="180" y2="248" stroke="#e0533d" stroke-width="2.5" stroke-dasharray="5 4"/><text x="200" y="254" fill="#c2410c" font-size="18">✕</text><text x="230" y="244" fill="#c2410c">101番〜 途中で消えた</text></g>
+      <g id="t-re"><line x1="42" y1="272" x2="318" y2="294" stroke="#e0533d" stroke-width="2.5" marker-end="url(#ah-r)"/><text x="180" y="278" text-anchor="middle" fill="#c2410c">返事がないので再送 101番〜</text></g>
+    </g>
+  </svg>
+  </div>
+</div>
+
+<div class="box formal">
+  <span class="box-label">正式な説明：TCPの主な機能</span>
+  <ul>
+    <li><b>コネクション型</b>：通信の前に3ウェイハンドシェイク（SYN → SYN+ACK → ACK）で接続を確立する。終わるときはFINで切断する</li>
+    <li><b>確認応答と再送</b>：受信側はACKで「次に欲しい番号」を伝える。一定時間ACKが来なければ、送信側は再送する</li>
+    <li><b>順序制御</b>：シーケンス番号で、届いた順番がバラバラでも正しく並べ直す</li>
+    <li><b>フロー制御（ウィンドウ制御）</b>：受信側が受け取れる量（ウィンドウサイズ）を伝え、送信側はその範囲で返事を待たずにまとめて送る</li>
+  </ul>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>ウィンドウ制御（Windowing）</dt><dd>返事を待たずにまとめて送ってよい量を調整する仕組み。→ <a class="term" data-t="window">用語</a></dd></dl>
+</div>
+
+<h2>UDP ― 手軽で速い「チラシ配り」</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：チラシのポスティング</span>
+  <p>チラシ配りでは、1枚1枚「届きましたか？」と確認したりしません。その分、すばやくたくさん配れます。<a class="term" data-t="udp">UDP（User Datagram Protocol）</a>は、確認をしない代わりに<b>速さと手軽さ</b>を重視する届け方です。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>UDP</dt><dd>接続の準備も確認もせず、速さと手軽さを重視するL4のプロトコル。</dd></dl>
+</div>
+
+<p>「確認しないなんて、困らないの？」と思うかもしれません。でも、<b>ビデオ通話や音声通話</b>では、少し前の音声を後から再送されても役に立ちませんね。多少欠けても、遅れずに届くほうが大切です。また、DNSのように「1往復の短い問い合わせ」なら、わざわざ接続の準備をするよりUDPで送ったほうが速く済みます。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>TCP</th><th>UDP</th></tr>
+  <tr><th>接続の準備</th><td>あり（3ウェイハンドシェイク）</td><td>なし（コネクションレス型）</td></tr>
+  <tr><th>確認応答・再送</th><td>あり</td><td>なし</td></tr>
+  <tr><th>順番の並べ直し</th><td>あり</td><td>なし</td></tr>
+  <tr><th>ヘッダーの大きさ</th><td>大きい（20バイト〜）</td><td>小さい（8バイト）</td></tr>
+  <tr><th>得意なこと</th><td>確実さが大事な通信</td><td>速さ・リアルタイム性が大事な通信</td></tr>
+  <tr><th>例</th><td>Web、メール、SSH、ファイル転送</td><td>音声・動画のリアルタイム通信、DNS、DHCP、SNMP、Syslog、TFTP</td></tr>
+</table>
+</div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>3ウェイハンドシェイクの順番：SYN → SYN+ACK → ACK</li>
+    <li>TCP＝コネクション型・信頼性あり、UDP＝コネクションレス型・軽くて速い</li>
+    <li>代表的なポート番号（HTTP 80、HTTPS 443、SSH 22、Telnet 23、DNS 53、DHCP 67/68）</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>ポート番号は機器の中の「部屋番号」。どのアプリ宛てかを区別する</li>
+    <li>TCPは書留：あいさつ（3ウェイハンドシェイク）、確認応答、再送、順序制御、ウィンドウ制御</li>
+    <li>UDPはチラシ配り：確認しない分、速くて軽い。音声・動画・DNSなどで使う</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="1-7"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script>
+(function () {
+  var h = { show: false }, s = { show: true };
+  Anim.mount("anim-tcp", {
+    init: { "t-syn": h, "t-synack": h, "t-ack": h, "t-est": h, "t-d1": h, "t-a1": h, "t-d2": h, "t-re": h },
+    steps: [
+      { cap: "PCがサーバーとTCPで通信を始めます。縦の線は時間の流れ（上から下へ）を表しています。" },
+      { cap: "① PCが<b>SYN</b>を送ります。「つないでいいですか？ ぼくの番号はここから始めます」というあいさつです。", set: { "t-syn": s } },
+      { cap: "② サーバーが<b>SYN+ACK</b>を返します。「いいですよ（ACK）。こちらの番号はここから（SYN）」という返事です。", set: { "t-synack": s } },
+      { cap: "③ PCが<b>ACK</b>を返します。「了解しました」。この3回のやり取りが<b>3ウェイハンドシェイク</b>です。", set: { "t-ack": s } },
+      { cap: "これで接続（コネクション）ができました。ここから本番のデータを送ります。", set: { "t-est": s } },
+      { cap: "PCがデータを送ります。データには<b>シーケンス番号</b>（ここでは1番〜100番）が付いています。", set: { "t-d1": s } },
+      { cap: "サーバーは「100番まで受け取ったので、<b>次は101番</b>をください」と<b>ACK</b>を返します。", set: { "t-a1": s } },
+      { cap: "続きのデータ（101番〜）を送りましたが、途中で<b>消えてしまいました</b>。サーバーには届いていません。", set: { "t-d2": { show: true, hl: true } } },
+      { cap: "PCは、いくら待ってもACKが来ないので「届かなかった」と判断し、<b>同じデータを再送</b>します。これがTCPの「確実さ」です。UDPなら、この再送は行いません。", set: { "t-d2": { show: true, hl: false }, "t-re": s } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

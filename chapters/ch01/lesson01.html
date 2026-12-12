@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-1 ネットワークって何？ | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="1-1">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-1</span><span class="badge">⏱ 約15分</span></div>
+<h1>1-1 ネットワークって何？</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>「ネットワーク」がどんなものか、自分の言葉で説明できる</li>
+    <li>クライアントとサーバー、LANとWANの違いがわかる</li>
+    <li>データが「パケット」に小分けされて運ばれるイメージをつかむ</li>
+  </ul>
+</div>
+
+<div class="talk"><p>はじめまして！ このサイトの案内役、封筒の<b>パケ丸</b>です。いっしょに「ネットワーク路線」の旅に出発しましょう。<br>CCNAの勉強は、ここから始まります。最初のレッスンでは、むずかしいことは考えなくて大丈夫です。<b>「ネットワークとは、ざっくり何なのか」</b>を、郵便のたとえで眺めてみましょう。</p></div>
+
+<h2>ネットワークは「データの郵便網」</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：手紙を送るとき</span>
+  <p>友だちに手紙を出すとき、あなたは封筒に<b>相手の住所</b>を書いてポストに入れます。すると郵便局が仕分けをして、トラックが道路を走り、最後に配達員が相手の家に届けてくれます。</p>
+  <p>あなたは「どの道を通るか」を知らなくても大丈夫。<b>住所さえ正しく書けば、郵便の仕組みが運んでくれる</b>のです。</p>
+</div>
+
+<p>コンピューターの世界にも、これとそっくりな仕組みがあります。それが<a class="term" data-t="network">ネットワーク（Network）</a>です。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>ネットワーク（Network）</dt>
+    <dd>機器どうしをつないで、データをやり取りできるようにした仕組み。「データの郵便網」です。</dd>
+  </dl>
+</div>
+
+<div class="box formal">
+  <span class="box-label">正式な説明</span>
+  <p>ネットワークとは、コンピューターなどの機器をケーブルや電波で接続し、共通のルールに従ってデータを送受信できるようにしたものです。ネットワークにつながっている1台1台の機器を<a class="term" data-t="node">ノード（Node）</a>と呼びます。ノードのうち、パソコンやスマホのように<b>データの出発点・終着点</b>になる機器を<a class="term" data-t="host">ホスト（Host）</a>と呼びます。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>ノード（Node）</dt><dd>ネットワークにつながっている1台1台の機器。</dd>
+    <dt>ホスト（Host）</dt><dd>データの送り手・受け手になる機器（パソコン、スマホ、サーバーなど）。</dd>
+  </dl>
+</div>
+
+<h2>「お願いする側」と「応える側」</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：レストラン</span>
+  <p>レストランでは、お客さんが「カレーをください」と注文し、お店がカレーを出します。注文する人と、それに応える人がいますね。</p>
+</div>
+
+<p>ネットワークでも同じです。スマホでWebサイトを見るとき、スマホは「このページを見せて」とお願いし、遠くのコンピューターがページのデータを返してくれます。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>クライアント（Client）</dt><dd>サービスを「お願いする側」。例：Webを見るスマホのブラウザー。→ <a class="term" data-t="client">用語</a></dd>
+    <dt>サーバー（Server）</dt><dd>サービスを「提供する側」。例：Webページを返すコンピューター。→ <a class="term" data-t="server">用語</a></dd>
+  </dl>
+</div>
+
+<p>この「お願い → 応える」の関係を<b>クライアント・サーバー型</b>と呼びます。インターネット上の通信の多くは、この形で行われています。</p>
+
+<h2>近くのネットワーク・遠くのネットワーク</h2>
+
+<p>ネットワークは、広さによって呼び方が変わります。下の図を見てください。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 360 384" role="img" aria-label="家のLANがISPを通じてインターネットにつながり、会社のサーバーと通信する図" class="svg-text">
+  <rect x="6" y="6" width="348" height="168" rx="12" fill="#f0f7ff" stroke="#60a5fa" stroke-dasharray="6 4" stroke-width="2"/>
+  <text x="16" y="30" font-size="16" font-weight="700" fill="#1d4ed8">家のLAN</text>
+  <line x1="54" y1="90" x2="176" y2="132" stroke="#64748b" stroke-width="2.5"/>
+  <line x1="134" y1="90" x2="176" y2="132" stroke="#64748b" stroke-width="2.5"/>
+  <line x1="214" y1="90" x2="176" y2="132" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="4 4"/>
+  <use href="#ic-pc" x="30" y="40" width="48" height="48"/>
+  <use href="#ic-laptop" x="110" y="40" width="48" height="48"/>
+  <use href="#ic-phone" x="190" y="40" width="48" height="48"/>
+  <text x="250" y="70" font-size="14" fill="#16a34a">← 無線</text>
+  <use href="#ic-router" x="150" y="106" width="52" height="52"/>
+  <text x="212" y="138" font-size="15" fill="#334155">家庭用ルーター</text>
+  <line x1="176" y1="158" x2="176" y2="196" stroke="#64748b" stroke-width="2.5"/>
+  <use href="#ic-cloud" x="104" y="186" width="148" height="100"/>
+  <text x="180" y="246" font-size="16" font-weight="700" text-anchor="middle" fill="#4338ca">インターネット</text>
+  <text x="262" y="206" font-size="14" fill="#475569">ISP経由で接続</text>
+  <line x1="176" y1="278" x2="176" y2="304" stroke="#64748b" stroke-width="2.5"/>
+  <rect x="6" y="296" width="348" height="82" rx="12" fill="#f5f3ff" stroke="#a78bfa" stroke-dasharray="6 4" stroke-width="2"/>
+  <text x="16" y="320" font-size="16" font-weight="700" fill="#6d28d9">会社のLAN</text>
+  <line x1="176" y1="334" x2="210" y2="334" stroke="#64748b" stroke-width="2.5"/>
+  <use href="#ic-router" x="152" y="310" width="48" height="48"/>
+  <use href="#ic-server" x="200" y="308" width="52" height="52"/>
+  <text x="256" y="340" font-size="15" fill="#334155">Webサーバー</text>
+</svg>
+<figcaption>図1：家のLAN（上の点線枠）から、インターネットを通って会社のLAN（下の点線枠）のサーバーへ。点線の枠の中がLAN（せまい範囲）、LANどうしを遠くまで結ぶのがWANやインターネットです。</figcaption>
+</figure>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>LAN（Local Area Network／ラン）</dt><dd>家や会社のフロアなど、せまい範囲のネットワーク。→ <a class="term" data-t="lan">用語</a></dd>
+    <dt>WAN（Wide Area Network／ワン）</dt><dd>東京の本社と大阪の支社など、離れた場所を結ぶ広い範囲のネットワーク。→ <a class="term" data-t="wan">用語</a></dd>
+    <dt>インターネット（Internet）</dt><dd>世界中のネットワークをつなぎ合わせた、巨大なネットワーク。→ <a class="term" data-t="internet">用語</a></dd>
+    <dt>ISP（Internet Service Provider）</dt><dd>インターネットへの入口を貸してくれる会社（プロバイダー）。→ <a class="term" data-t="isp">用語</a></dd>
+  </dl>
+</div>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話で整理</span>
+  <p>LANは「家の中の廊下」や「会社の中の社内便」、WANは「支社どうしを結ぶ専用の配送ルート」、インターネットは「全国・全世界の郵便網」のようなものです。</p>
+</div>
+
+<h2>共通のルール ＝ プロトコル</h2>
+
+<p>手紙が届くのは、「封筒の真ん中に宛先、左上に差出人」のように<b>書き方のルールがみんな同じ</b>だからです。もし人によって住所の書き方がバラバラだったら、郵便局は困ってしまいますね。</p>
+
+<p>ネットワークでも、送る側と受ける側が同じルールを使う必要があります。このルールを<a class="term" data-t="protocol">プロトコル（Protocol）</a>と呼びます。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>プロトコル（Protocol）</dt><dd>通信するときの「決まりごと」。データの形、送る順番、エラーのときの対応などを決めたもの。</dd></dl>
+</div>
+
+<p>CCNAでは、TCP、IP、イーサネットなど、たくさんのプロトコルが出てきます。それぞれ「何を決めているルールか」を押さえるのがコツです。</p>
+
+<h2>データは「小包」に分けて運ぶ</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：引っ越しの荷物</span>
+  <p>引っ越しのとき、家具を家ごと運んだりはしませんね。荷物を段ボール箱に小分けし、それぞれに「新居・リビング」などのラベルを貼って運び、新居で中身を取り出して元どおりに並べます。</p>
+</div>
+
+<p>ネットワークも同じで、写真や動画のような大きなデータは小さなかたまりに分けて送ります。このかたまりを<a class="term" data-t="packet">パケット（Packet）</a>と呼びます。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>パケット（Packet）</dt><dd>データを小分けにして、宛先などのラベルを付けた「小包」。</dd></dl>
+</div>
+
+<p>下のアニメーションで、データがパケットに分けられて届くまでを見てみましょう。<b>「▶ 再生」</b>を押すと自動で進み、<b>「進む ▶」</b>で1歩ずつ確認できます。</p>
+
+<div class="anim" id="anim-packet">
+  <div class="anim-head">アニメーション：パケットに分けて送る</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 215" role="img" aria-label="パケットに分けて送るアニメーション" class="svg-text">
+    <line x1="56" y1="128" x2="154" y2="128" stroke="#cbd5e1" stroke-width="4"/>
+    <line x1="202" y1="128" x2="304" y2="128" stroke="#cbd5e1" stroke-width="4"/>
+    <use href="#ic-pc" x="4" y="100" width="52" height="52"/>
+    <use href="#ic-router" x="154" y="104" width="48" height="48"/>
+    <use href="#ic-server" x="304" y="100" width="52" height="52"/>
+    <text x="30" y="174" font-size="15" text-anchor="middle">PC</text>
+    <text x="178" y="174" font-size="15" text-anchor="middle">ルーター</text>
+    <text x="326" y="174" font-size="15" text-anchor="middle">サーバー</text>
+    <g id="a11-data">
+      <rect x="52" y="20" width="100" height="36" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+      <text x="102" y="44" font-size="15" text-anchor="middle" font-weight="700">写真 3MB</text>
+    </g>
+    <g id="a11-p1"><rect x="60" y="10" width="52" height="26" rx="5" fill="#fde68a" stroke="#d97706" stroke-width="2"/><rect x="60" y="10" width="14" height="26" rx="3" fill="#2563eb"/><text x="93" y="28" font-size="14" text-anchor="middle" font-weight="700">1/3</text></g>
+    <g id="a11-p2"><rect x="60" y="40" width="52" height="26" rx="5" fill="#fde68a" stroke="#d97706" stroke-width="2"/><rect x="60" y="40" width="14" height="26" rx="3" fill="#2563eb"/><text x="93" y="58" font-size="14" text-anchor="middle" font-weight="700">2/3</text></g>
+    <g id="a11-p3"><rect x="60" y="70" width="52" height="26" rx="5" fill="#fde68a" stroke="#d97706" stroke-width="2"/><rect x="60" y="70" width="14" height="26" rx="3" fill="#2563eb"/><text x="93" y="88" font-size="14" text-anchor="middle" font-weight="700">3/3</text></g>
+    <g id="a11-label"><text x="180" y="204" font-size="14" text-anchor="middle" fill="#1d4ed8">青い部分＝宛先などを書いたラベル</text></g>
+    <g id="a11-done">
+      <rect x="252" y="20" width="100" height="36" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+      <text x="302" y="44" font-size="15" text-anchor="middle" font-weight="700">写真 3MB</text>
+    </g>
+  </svg>
+  </div>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>ネットワーク＝機器どうしをつないでデータをやり取りする仕組み（データの郵便網）</li>
+    <li>クライアント＝お願いする側、サーバー＝応える側</li>
+    <li>LAN＝せまい範囲、WAN＝離れた場所を結ぶ、インターネット＝世界規模のネットワークのネットワーク</li>
+    <li>プロトコル＝通信のルール。データはパケットに小分けして運ぶ</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="1-1"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script>
+Anim.mount("anim-packet", {
+  init: {
+    "a11-data": { show: true }, "a11-p1": { show: false }, "a11-p2": { show: false }, "a11-p3": { show: false },
+    "a11-label": { show: false }, "a11-done": { show: false }
+  },
+  steps: [
+    { cap: "あなたのPCから、サーバーへ<b>写真（3MB）</b>を送ろうとしています。大きなデータは、このままでは送りません。" },
+    { cap: "まず、データを<b>小さなかたまり（パケット）</b>に分けます。それぞれに<b>宛先などのラベル（青い部分）</b>を付けます。",
+      set: { "a11-data": { show: false }, "a11-p1": { show: true }, "a11-p2": { show: true }, "a11-p3": { show: true }, "a11-label": { show: true } } },
+    { cap: "パケットが1つずつ出発します。途中の<b>ルーター</b>がラベルの宛先を見て、次にどこへ送るかを決めます。",
+      set: { "a11-label": { show: false }, "a11-p1": { x: 100, y: 86 }, "a11-p2": { x: 40, y: 56 }, "a11-p3": { x: 0, y: 26 } } },
+    { cap: "パケットは次々にサーバーへ向かいます。郵便と同じで、<b>宛先さえ正しければ</b>、送る側は道順を気にしなくて大丈夫です。",
+      set: { "a11-p1": { x: 190, y: 86 }, "a11-p2": { x: 100, y: 56 }, "a11-p3": { x: 40, y: 26 } } },
+    { cap: "すべてのパケットがサーバーに届きました。",
+      set: { "a11-p1": { x: 240, y: 0 }, "a11-p2": { x: 240, y: 0 }, "a11-p3": { x: 240, y: 0 } } },
+    { cap: "サーバーは番号（1/3、2/3、3/3）を見て順番どおりに組み立て直し、<b>元の写真</b>に戻します。引っ越しの荷ほどきと同じですね。",
+      set: { "a11-p1": { show: false }, "a11-p2": { show: false }, "a11-p3": { show: false }, "a11-done": { show: true } } }
+  ]
+});
+</script>
+</body>
+</html>

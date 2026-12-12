@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>復習モード | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-root="" data-page="review">
+<main class="content"><div class="content-inner">
+<h1>🔁 復習モード</h1>
+<div class="talk"><p>まちがえた問題は、ここで何度でも解き直せます。<b>正解すると一覧から消えます</b>。全部消えたら、その範囲はバッチリです！</p></div>
+<div class="card">
+  <div class="btn-row">
+    <button type="button" class="btn primary" id="rv-wrong">まちがえた問題を解く</button>
+    <button type="button" class="btn" id="rv-random">ランダムに10問</button>
+  </div>
+  <p style="font-size:.88rem;color:#5f6470;margin-bottom:0">範囲：<select id="rv-scope" style="font-size:1rem;padding:4px"></select></p>
+</div>
+<div id="rv-area" class="quiz"></div>
+</div></main>
+<script src="data/course.js"></script>
+<script src="data/glossary.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/quiz.js"></script>
+<script>
+document.addEventListener("app:ready", function () {
+  var files = COURSE.chapters.filter(function (c) { return c.quizFile; });
+  var sel = document.getElementById("rv-scope");
+  sel.innerHTML = '<option value="">すべての章</option>' + files.map(function (c) { return '<option value="' + c.id + '">第' + c.no + "章 " + App.esc(c.title) + "</option>"; }).join("");
+  App.loadScripts(files.map(function (c) { return c.quizFile; }), function () {
+    var area = document.getElementById("rv-area");
+    function pool() { var s = sel.value; return Quiz.bank().filter(function (q) { return !s || q.chapter === s; }); }
+    function wrong() {
+      var w = Store.wrongIds();
+      var list = pool().filter(function (q) { return w.indexOf(q.id) >= 0; });
+      Quiz.mountList(area, list, { mode: "review", showSource: true,
+        intro: list.length ? "まちがえたままの問題が " + list.length + " 問あります。" : "" });
+      if (!list.length) area.innerHTML = '<div class="card">🎉 まちがえたままの問題はありません！「ランダムに10問」で腕だめしもできます。</div>';
+    }
+    document.getElementById("rv-wrong").onclick = wrong;
+    document.getElementById("rv-random").onclick = function () {
+      var list = Quiz.shuffle(pool()).slice(0, 10);
+      Quiz.mountList(area, list, { mode: "review", showSource: true, intro: "全範囲から10問をランダムに出題します。" });
+    };
+    sel.onchange = wrong;
+    wrong();
+  });
+});
+</script>
+</body>
+</html>

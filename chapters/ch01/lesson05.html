@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-5 ケーブルとインターフェース | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="1-5">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-5</span><span class="badge">⏱ 約20分</span><span class="badge">試験範囲 1.1</span></div>
+<h1>1-5 ケーブルとインターフェース</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>銅線のLANケーブル（UTP）と光ファイバーの違い、使い分けがわかる</li>
+    <li>全二重・半二重、速度の不一致など、つながっているのに調子が悪い原因を説明できる</li>
+    <li>show コマンドの出力から、インターフェースの問題を見つける体験をする</li>
+  </ul>
+</div>
+
+<div class="talk"><p>今回はL1（物理層）の話です。CCNA v2.0では「ケーブルやインターフェースの問題を<b>診断する</b>」ことが出題範囲に入っています。仕組みを理解したら、最後に実際のコマンド出力から原因を探してみましょう。</p></div>
+
+<h2>インターフェース ― 機器の「接続口」</h2>
+
+<p>ルーターやスイッチの差し込み口は、設定や確認をするときには<a class="term" data-t="interface">インターフェース（Interface）</a>と呼ばれます。<code>GigabitEthernet0/1</code>（略して <code>Gi0/1</code>）のように、<b>種類＋番号</b>の名前が付いています。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>インターフェース（Interface）</dt><dd>ルーターやスイッチの「接続口」を、設定の単位として呼ぶ名前。</dd></dl>
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th>名前の例</th><th>読み方・意味</th></tr>
+  <tr><td><code>FastEthernet0/1</code>（Fa0/1）</td><td>100Mbpsのイーサネット。「0番のスロットの1番ポート」</td></tr>
+  <tr><td><code>GigabitEthernet0/1</code>（Gi0/1）</td><td>1Gbps（1000Mbps）のイーサネット</td></tr>
+  <tr><td><code>TenGigabitEthernet1/0/1</code>（Te1/0/1）</td><td>10Gbpsのイーサネット</td></tr>
+</table>
+</div>
+
+<h2>銅線のLANケーブル（UTP）</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：より合わせた糸</span>
+  <p>細い糸を2本より合わせると、1本よりも丈夫になりますね。LANケーブルの中では、銅線が<b>2本ずつより合わせて</b>あります。こうすると、外からの電気的なノイズを打ち消し合い、信号が乱れにくくなります。</p>
+</div>
+
+<p>ふだん目にするLANケーブルは<a class="term" data-t="utp">UTPケーブル（より対線）</a>です。中には8本の銅線が、2本ずつ4組になって入っています。先端のコネクタは<b>RJ-45</b>という形です。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>UTP（Unshielded Twisted Pair）</dt><dd>銅線を2本ずつより合わせた、ふつうのLANケーブル。<b>最大100m</b>まで。</dd></dl>
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th>規格名</th><th>速度</th><th>主なケーブル</th><th>最大長</th></tr>
+  <tr><td>100BASE-TX</td><td>100Mbps</td><td>Cat5 以上</td><td>100m</td></tr>
+  <tr><td>1000BASE-T</td><td>1Gbps</td><td>Cat5e 以上</td><td>100m</td></tr>
+  <tr><td>10GBASE-T</td><td>10Gbps</td><td>Cat6A 以上</td><td>100m</td></tr>
+</table>
+</div>
+<p style="font-size:.9rem;color:#5f6470">規格名の読み方：「1000BASE-T」＝ 速度1000Mbps ／ BASE（ベースバンド方式）／ T（ツイストペア＝より対線）。</p>
+
+<h3>ストレートとクロス（ピン配置）</h3>
+
+<p>ケーブル両端の線の並び順（<b>ピン配置</b>）には2種類あります。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>ストレートケーブル</dt><dd>両端の並び順が同じ。PCとスイッチなど<b>違う種類</b>の機器をつなぐ。→ <a class="term" data-t="straight">用語</a></dd>
+    <dt>クロスケーブル</dt><dd>送信と受信の線を入れ替えたもの。スイッチ同士など<b>同じ種類</b>の機器をつなぐ。→ <a class="term" data-t="cross">用語</a></dd>
+    <dt>Auto-MDIX</dt><dd>ケーブルの種類を機器が自動で判断して合わせてくれる機能。→ <a class="term" data-t="automdix">用語</a></dd>
+  </dl>
+</div>
+
+<div class="box formal">
+  <span class="box-label">正式な説明</span>
+  <p>10/100Mbpsのイーサネットでは、PCやルーターは<b>1・2番ピンで送信、3・6番ピンで受信</b>し、スイッチはその逆を使います。そのため「PC―スイッチ」はストレート、「スイッチ―スイッチ」「PC―PC」「ルーター―PC」はクロスが基本です。1000BASE-Tは4組すべてを送受信に使います。現在はほとんどの機器が<b>Auto-MDIX</b>に対応しているため、実際にはどちらでもつながることが多いですが、試験では基本の組み合わせを覚えておきましょう。</p>
+</div>
+
+<h2>光ファイバー</h2>
+
+<p><a class="term" data-t="fiber">光ファイバー（Optical Fiber）</a>は、光の点滅でデータを送るケーブルです。電気を使わないのでノイズに強く、銅線よりずっと長い距離を送れます。ビルとビルの間や、データセンターの機器間などで使います。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 360 200" role="img" aria-label="シングルモードとマルチモードの光の進み方の違い" class="svg-text">
+  <text x="8" y="22" font-size="15" font-weight="700" fill="#1f3a6e">シングルモード（SMF）</text>
+  <rect x="8" y="34" width="344" height="40" rx="20" fill="#e2e8f0"/>
+  <rect x="8" y="50" width="344" height="8" rx="4" fill="#fef3c7"/>
+  <path d="M12 54 H348" stroke="#e0533d" stroke-width="3"/>
+  <text x="180" y="94" font-size="13" text-anchor="middle" fill="#334155">通り道（コア）が細く、光がまっすぐ進む → 長距離OK</text>
+  <text x="8" y="126" font-size="15" font-weight="700" fill="#1f3a6e">マルチモード（MMF）</text>
+  <rect x="8" y="138" width="344" height="40" rx="20" fill="#e2e8f0"/>
+  <rect x="8" y="144" width="344" height="28" rx="12" fill="#fef3c7"/>
+  <path d="M12 158 L52 146 L96 170 L140 146 L184 170 L228 146 L272 170 L316 146 L348 156" fill="none" stroke="#e0533d" stroke-width="2.5"/>
+  <path d="M12 158 L72 170 L132 146 L192 170 L252 146 L312 170 L348 160" fill="none" stroke="#f0a500" stroke-width="2.5"/>
+  <text x="180" y="196" font-size="13" text-anchor="middle" fill="#334155">通り道が太く、光が何通りにも反射 → 短距離向け</text>
+</svg>
+<figcaption>図：シングルモードとマルチモードの違い（イメージ）</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th><a class="term" data-t="smf">シングルモード（SMF）</a></th><th><a class="term" data-t="mmf">マルチモード（MMF）</a></th></tr>
+  <tr><th>コアの太さ</th><td>細い（約9μm）</td><td>太い（50μm／62.5μm）</td></tr>
+  <tr><th>届く距離</th><td>長い（数km〜数十km）</td><td>短い（数百m程度）</td></tr>
+  <tr><th>光源</th><td>レーザー</td><td>LED や VCSEL（安価なレーザー）</td></tr>
+  <tr><th>費用</th><td>高い</td><td>安い</td></tr>
+  <tr><th>主な用途</th><td>建物間、通信事業者の回線</td><td>建物内、データセンター内</td></tr>
+</table>
+</div>
+
+<p>光ファイバーを機器につなぐときは、<b>SFP</b>などの差し替え式の部品（トランシーバー）を使うのが一般的です。送り出す光が弱すぎたり、ケーブルが汚れていたりすると、受け取る光（<b>信号レベル</b>）が弱くなり、エラーの原因になります。</p>
+
+<h2>全二重と半二重</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：1車線の橋と、ふつうの道路</span>
+  <p><b>半二重</b>は、片側交互通行の1車線の橋です。両側から同時に車が入るとぶつかってしまうので、交互に渡る必要があります。<b>全二重</b>は、上り車線と下り車線が分かれた道路です。両方向に同時に走れます。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>デュプレックス（Duplex）</dt><dd>送信と受信を同時にできる「全二重（Full）」か、交互にしかできない「半二重（Half）」か。→ <a class="term" data-t="duplex">用語</a></dd>
+    <dt>コリジョン（Collision／衝突）</dt><dd>半二重で2台が同時に送信し、信号がぶつかって壊れること。→ <a class="term" data-t="collision">用語</a></dd>
+    <dt>CSMA/CD</dt><dd>半二重で「空いているか確かめて送り、ぶつかったら少し待ってやり直す」ルール。→ <a class="term" data-t="csmacd">用語</a></dd>
+  </dl>
+</div>
+
+<div class="anim" id="anim-duplex">
+  <div class="anim-head">アニメーション：半二重の衝突と全二重</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 190" role="img" aria-label="半二重と全二重の違いのアニメーション" class="svg-text">
+    <g id="a15-title"><text class="a-text" x="180" y="22" font-size="16" font-weight="700" text-anchor="middle" fill="#1f3a6e">半二重（1本の道を交互に使う）</text></g>
+    <use href="#ic-pc" x="6" y="64" width="52" height="52"/>
+    <use href="#ic-switch" x="298" y="60" width="58" height="58"/>
+    <text x="32" y="136" font-size="14" text-anchor="middle">PC</text>
+    <text x="327" y="136" font-size="14" text-anchor="middle">スイッチ</text>
+    <g id="a15-half"><line x1="58" y1="92" x2="300" y2="92" stroke="#cbd5e1" stroke-width="8"/></g>
+    <g id="a15-full">
+      <line x1="58" y1="80" x2="300" y2="80" stroke="#cbd5e1" stroke-width="6"/>
+      <line x1="58" y1="104" x2="300" y2="104" stroke="#cbd5e1" stroke-width="6"/>
+      <text x="180" y="164" font-size="14" text-anchor="middle" fill="#2e8b57" font-weight="700">送信用と受信用の道が別々</text>
+    </g>
+    <g id="a15-boom"><circle cx="180" cy="92" r="26" fill="#fde68a"/><text x="180" y="98" font-size="16" text-anchor="middle" font-weight="800" fill="#c2410c">衝突!</text></g>
+    <g id="a15-fa"><rect x="62" y="82" width="40" height="20" rx="4" fill="#f97316"/><text x="82" y="97" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">A</text></g>
+    <g id="a15-fb"><rect x="258" y="82" width="40" height="20" rx="4" fill="#3b82f6"/><text x="278" y="97" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">B</text></g>
+    <g id="a15-wait"><text x="180" y="164" font-size="14" text-anchor="middle" fill="#c2410c" font-weight="700">ランダムな時間だけ待って、送り直し</text></g>
+  </svg>
+  </div>
+</div>
+
+<p>昔の<a class="term" data-t="hub">ハブ（Hub）</a>は届いた信号を全ポートに流すため、半二重で衝突が起きていました。現在のスイッチは各ポートが<b>全二重</b>で動くので、通常は衝突は起きません。</p>
+
+<h2>速度とデュプレックスの「話し合い」</h2>
+
+<p>ケーブルをつなぐと、両端の機器は<a class="term" data-t="autoneg">オートネゴシエーション（Auto-Negotiation）</a>で、お互いに使える最も良い<a class="term" data-t="speed">速度</a>とデュプレックスを決めます。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>オートネゴシエーション</dt><dd>つないだ相手と、速度とデュプレックスを自動で話し合って決める機能。</dd></dl>
+</div>
+
+<div class="box caution">
+  <span class="box-label">よくあるトラブル：デュプレックスの不一致</span>
+  <p>片側だけを手動で「100Mbps・全二重」に固定し、もう片側を自動（auto）にすると、自動の側は相手と話し合えず、<b>半二重</b>を選んでしまうことがあります。すると、</p>
+  <ul>
+    <li><b>半二重の側</b>：相手が遠慮なく送ってくるので衝突が多発し、<b>late collision（遅れて検出された衝突）</b>が増える</li>
+    <li><b>全二重の側</b>：途中で途切れたフレームを受け取り、<b>CRCエラー</b>や<b>runts</b>が増える</li>
+    <li>結果：通信は「一応つながるが、とても遅い」状態になる</li>
+  </ul>
+  <p>なお、<b>速度</b>が合わない場合は、そもそもリンクが<b>つながらない（down）</b>のがふつうです。</p>
+</div>
+
+<h2>インターフェースのエラーカウンタ</h2>
+
+<p><code>show interfaces</code> コマンドでは、インターフェースごとのエラーの回数（カウンタ）を確認できます。主なものを覚えましょう。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>カウンタ</th><th>意味</th><th>考えられる原因</th></tr>
+  <tr><td><b>CRC</b></td><td>FCSが合わない（途中で壊れた）フレーム。→ <a class="term" data-t="crc">用語</a></td><td>ケーブルの劣化・ノイズ、長すぎる配線、デュプレックス不一致</td></tr>
+  <tr><td><b>runts</b></td><td>小さすぎるフレーム（64バイト未満）</td><td>衝突、デュプレックス不一致</td></tr>
+  <tr><td><b>giants</b></td><td>大きすぎるフレーム（1518バイト超）</td><td>機器の設定（MTU）の違い、NICの故障</td></tr>
+  <tr><td><b>input errors</b></td><td>受信エラーの合計</td><td>上のどれか</td></tr>
+  <tr><td><b>collisions</b></td><td>衝突の回数</td><td>半二重で動いている</td></tr>
+  <tr><td><b>late collision</b></td><td>送信の後半で起きた衝突</td><td><b>デュプレックス不一致</b>、ケーブルが長すぎる</td></tr>
+</table>
+</div>
+
+<h3>インターフェースの状態</h3>
+
+<p><code>show interfaces</code> の1行目には「<b>物理的な状態</b>」と「<b>通信の約束ごと（line protocol）の状態</b>」が並んで表示されます。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>表示</th><th>意味</th><th>よくある原因</th></tr>
+  <tr><td>up / up</td><td>正常</td><td>―</td></tr>
+  <tr><td>down / down</td><td>物理的につながっていない</td><td>ケーブル抜け・断線、相手の電源オフ、速度の不一致</td></tr>
+  <tr><td>administratively down / down</td><td>管理者が止めている</td><td><code>shutdown</code> コマンドで無効にされている</td></tr>
+  <tr><td>up / down</td><td>線はつながっているが通信の約束が合わない</td><td>L2の設定の不一致など（後の章で学習）</td></tr>
+</table>
+</div>
+
+<h2>ラボ：出力から原因を探そう</h2>
+
+<p>「PC-Bの通信がとても遅い」という相談を受けました。スイッチ SW1 にコンソールでつないで、原因を調べます。下の黒い画面に、指示どおりコマンドを入力してください（入力欄をタップすると入力できます）。</p>
+
+<div id="cli-l15"></div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>UTPの最大長は100m。それを超えると信号が弱まりエラーが増える</li>
+    <li>SMF＝長距離・レーザー・細いコア、MMF＝短距離・太いコア</li>
+    <li>デュプレックス不一致 → 半二重側に late collision、全二重側に CRC／runts</li>
+    <li>administratively down ＝ shutdown されている</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>UTPは銅線をより合わせたケーブル（最大100m）。光ファイバーはノイズに強く長距離向け</li>
+    <li>全二重は同時に送受信、半二重は交互。半二重では衝突（コリジョン）が起きる</li>
+    <li>速度とデュプレックスは両端でそろえる。片側だけ固定は不一致の原因</li>
+    <li>show interfaces のカウンタと状態表示から、原因を推理できる</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="1-5"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+Anim.mount("anim-duplex", {
+  init: { "a15-half": { show: true }, "a15-full": { show: false }, "a15-boom": { show: false }, "a15-wait": { show: false },
+          "a15-fa": { x: 0, y: 0 }, "a15-fb": { x: 0, y: 0 }, "a15-title": { text: "半二重（1本の道を交互に使う）" } },
+  steps: [
+    { cap: "<b>半二重</b>の場合です。PCとスイッチの間の道は1本だけで、行きと帰りで同じ道を使います。" },
+    { cap: "PCとスイッチが<b>同時に</b>送信を始めると……",
+      set: { "a15-fa": { x: 60 }, "a15-fb": { x: -60 } } },
+    { cap: "道の途中で信号がぶつかり、<b>衝突（コリジョン）</b>が起きました。両方のデータが壊れてしまいます。",
+      set: { "a15-fa": { x: 88, hl: true }, "a15-fb": { x: -88, hl: true }, "a15-boom": { show: true } } },
+    { cap: "衝突に気づいた両者は、<b>それぞれランダムな時間だけ待ってから送り直します</b>（CSMA/CDのルール）。",
+      set: { "a15-fa": { x: 0, hl: false }, "a15-fb": { x: 0, hl: false }, "a15-boom": { show: false }, "a15-wait": { show: true } } },
+    { cap: "先に待ち時間が終わったPCが送信し、相手に届きました。",
+      set: { "a15-fa": { x: 196 } } },
+    { cap: "続いてスイッチが送信しました。半二重では、このように<b>交互に</b>しか送れないので効率が落ちます。",
+      set: { "a15-fa": { show: false }, "a15-fb": { x: -196 } } },
+    { cap: "次は<b>全二重</b>です。送信用と受信用の道が別々になっています（実際はケーブルの中の別の線を使います）。",
+      set: { "a15-half": { show: false }, "a15-full": { show: true }, "a15-wait": { show: false }, "a15-title": { text: "全二重（行きと帰りの道が別）" },
+             "a15-fa": { show: true, x: 0, y: -12 }, "a15-fb": { x: 0, y: 12 } } },
+    { cap: "両方が<b>同時に</b>送信しても、道が別なのでぶつかりません。<b>衝突は起きず</b>、待つ必要もありません。現在のスイッチのポートはこちらが基本です。",
+      set: { "a15-fa": { x: 196, y: -12 }, "a15-fb": { x: -196, y: 12 } } }
+  ]
+});
+
+CLI.mount("cli-l15", {
+  prompt: "SW1>",
+  banner: "SW1 にコンソール接続しました。（Enterで入力を確定します）",
+  tasks: [
+    { text: "まず、すべての確認コマンドが使える「特権EXECモード」に入ります。", hint: "<code>enable</code> と入力します（1-8でくわしく学びます）。",
+      cmd: "enable", prompt: "SW1#",
+      explain: [["enable", "特権EXECモードに入る。プロンプトの最後が「>」から「#」に変わる"]] },
+    { text: "スイッチの全ポートの状態を一覧で確認しましょう。", hint: "<code>show interfaces status</code> と入力します。省略形 <code>sh int status</code> でもOK。",
+      cmd: "show interfaces status",
+      output:
+"Port      Name     Status       Vlan  Duplex  Speed  Type\n" +
+"Gi0/1     PC-A     connected    1     a-full  a-1000 10/100/1000BaseTX\n" +
+"Gi0/2     PC-B     connected    1     a-half  a-100  10/100/1000BaseTX\n" +
+"Gi0/3              notconnect   1     auto    auto   10/100/1000BaseTX\n" +
+"Gi0/4     Printer  disabled     1     auto    auto   10/100/1000BaseTX",
+      explain: [["show", "「表示して」という確認コマンド"], ["interfaces status", "全ポートの状態・速度・デュプレックスを一覧で表示"]],
+      note: "注目：<b>Gi0/2（PC-B）だけ a-half（自動で半二重）・a-100</b> になっています。「a-」は自動で決まった値という意味です。また Gi0/4 の <b>disabled</b> は、管理者が止めている（shutdown）状態です。" },
+    { text: "気になる Gi0/2 の詳しい情報を表示しましょう。", hint: "<code>show interfaces GigabitEthernet0/2</code> と入力します。<code>sh int gi0/2</code> でもOK。",
+      cmd: "show interfaces GigabitEthernet0/2",
+      output:
+"GigabitEthernet0/2 is up, line protocol is up (connected)\n" +
+"  Hardware is Gigabit Ethernet, address is 0a1b.2c3d.0002\n" +
+"  Half-duplex, 100Mb/s, media type is 10/100/1000BaseTX\n" +
+"  5 minute input rate 52000 bits/sec, 31 packets/sec\n" +
+"     18204 packets input, 2311020 bytes, 0 no buffer\n" +
+"     0 runts, 0 giants, 0 throttles\n" +
+"     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored\n" +
+"     20177 packets output, 2903400 bytes, 0 underruns\n" +
+"     0 output errors, 389 collisions, 2 interface resets\n" +
+"     126 late collision, 0 deferred",
+      explain: [["show interfaces", "インターフェースの詳しい状態とカウンタを表示"], ["GigabitEthernet0/2", "調べたいインターフェースの名前（Gi0/2）"]],
+      note: "診断：スイッチ側は <b>Half-duplex</b> で、<b>collisions と late collision が増えています</b>。PC-B側だけ「全二重固定」にしていたため、スイッチ側が半二重を選んでしまった＝<b>デュプレックスの不一致</b>です。対策は、両方を自動（auto）にそろえるか、両方を同じ値に固定することです。" }
+  ]
+});
+</script>
+</body>
+</html>

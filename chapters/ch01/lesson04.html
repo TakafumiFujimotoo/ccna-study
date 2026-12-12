@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-4 カプセル化 ― データの包み方 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="1-4">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-4</span><span class="badge">⏱ 約15分</span></div>
+<h1>1-4 カプセル化 ― データの包み方</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>送信側で、各層がヘッダーを付けていく「カプセル化」の流れを説明できる</li>
+    <li>受信側で、ヘッダーを外していく「非カプセル化」の流れを説明できる</li>
+    <li>フレームの形（ヘッダー＋中身＋FCS）をイメージできる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>前のレッスンで、通信の仕事は7つの層に分かれていると学びました。今回は、データが<b>上の層から下の層へ</b>渡されるときに何が起きているのかを、アニメーションで見ていきます。ぼく（封筒）が主役の回です！</p></div>
+
+<h2>荷物は何重にも包まれる</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：手紙 → 封筒 → 段ボール → コンテナ</span>
+  <p>海外の友だちに手紙を送る場面を想像してください。</p>
+  <ol>
+    <li>まず<b>手紙</b>を書きます（これが本当に届けたい中身）。</li>
+    <li>手紙を<b>封筒</b>に入れ、相手の名前を書きます。</li>
+    <li>封筒を<b>段ボール箱</b>に入れ、相手の住所を書いた送り状を貼ります。</li>
+    <li>段ボール箱は、港で<b>コンテナ</b>に積まれます。コンテナには「次の港」が書かれています。</li>
+  </ol>
+  <p>届いた先では逆の順番で、コンテナから箱を出し、箱を開け、封筒を開けて、最後に手紙を読みます。</p>
+</div>
+
+<p>ネットワークでも、データは送る前に各層で「包まれ」ます。各層は自分の仕事に必要な情報を<a class="term" data-t="header">ヘッダー（Header）</a>として前に付け足します。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>ヘッダー（Header）</dt><dd>データの前に付ける「荷札」。宛先や送り元などの管理情報。</dd>
+    <dt>カプセル化（Encapsulation）</dt><dd>送るときに、各層がヘッダーを付けてデータを包んでいくこと。→ <a class="term" data-t="encap">用語</a></dd>
+    <dt>非カプセル化（Decapsulation）</dt><dd>受け取ったときに、各層がヘッダーを外していくこと。→ <a class="term" data-t="decap">用語</a></dd>
+  </dl>
+</div>
+
+<h2>アニメーションで見るカプセル化</h2>
+
+<p>PC-AからPC-BへWebのデータを送る場面です。「▶ 再生」または「進む ▶」で、1歩ずつ確認しましょう。左側の層の名前と、データの形の変化に注目してください。</p>
+
+<div class="anim" id="anim-encap">
+  <div class="anim-head">アニメーション：カプセル化と非カプセル化</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 352" role="img" aria-label="カプセル化と非カプセル化のアニメーション" class="svg-text">
+    <rect x="0" y="0" width="360" height="34" rx="8" fill="#1f3a6e"/>
+    <g id="a14-side-s"><text x="180" y="23" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">送信側（PC-A）　データを包む ↓</text></g>
+    <g id="a14-side-r"><text x="180" y="23" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">受信側（PC-B）　データを開く ↑</text></g>
+    <g font-size="14" font-weight="700">
+      <rect x="4" y="44" width="84" height="52" rx="6" fill="#ede9fe"/><text x="46" y="66" text-anchor="middle">L7</text><text x="46" y="85" text-anchor="middle" font-size="12">アプリ</text>
+      <rect x="4" y="104" width="84" height="52" rx="6" fill="#ffedd5"/><text x="46" y="126" text-anchor="middle">L4</text><text x="46" y="145" text-anchor="middle" font-size="12">トランスポート</text>
+      <rect x="4" y="164" width="84" height="52" rx="6" fill="#dbeafe"/><text x="46" y="186" text-anchor="middle">L3</text><text x="46" y="205" text-anchor="middle" font-size="12">ネットワーク</text>
+      <rect x="4" y="224" width="84" height="52" rx="6" fill="#dcfce7"/><text x="46" y="246" text-anchor="middle">L2</text><text x="46" y="265" text-anchor="middle" font-size="12">データリンク</text>
+      <rect x="4" y="284" width="84" height="52" rx="6" fill="#e2e8f0"/><text x="46" y="306" text-anchor="middle">L1</text><text x="46" y="325" text-anchor="middle" font-size="12">物理</text>
+    </g>
+    <g id="a14-block">
+      <text id="a14-name" x="352" y="58" font-size="13" text-anchor="end" font-weight="700" fill="#1f3a6e">データ</text>
+      <g id="a14-eth"><rect x="96" y="64" width="44" height="28" rx="4" fill="#22c55e"/><text x="118" y="83" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">Eth</text></g>
+      <g id="a14-ip"><rect x="142" y="64" width="38" height="28" rx="4" fill="#3b82f6"/><text x="161" y="83" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">IP</text></g>
+      <g id="a14-tcp"><rect x="182" y="64" width="44" height="28" rx="4" fill="#f97316"/><text x="204" y="83" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">TCP</text></g>
+      <g id="a14-data"><rect x="228" y="64" width="78" height="28" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="267" y="83" font-size="13" text-anchor="middle" font-weight="700">Webデータ</text></g>
+      <g id="a14-fcs"><rect x="308" y="64" width="46" height="28" rx="4" fill="#15803d"/><text x="331" y="83" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">FCS</text></g>
+      <g id="a14-bits"><rect x="96" y="64" width="258" height="28" rx="4" fill="#0f172a"/><text x="225" y="83" font-size="14" text-anchor="middle" fill="#7ee0a1" font-family="monospace">0110100101110010…</text></g>
+    </g>
+  </svg>
+  </div>
+</div>
+
+<div class="box formal">
+  <span class="box-label">正式な説明</span>
+  <p>送信側では、アプリケーションのデータに対して、L4が<b>TCPヘッダー</b>（またはUDPヘッダー）を付けて<b>セグメント</b>にし、L3が<b>IPヘッダー</b>を付けて<b>パケット</b>にし、L2が<b>イーサネットヘッダー</b>と<b>トレーラー（FCS）</b>を付けて<b>フレーム</b>にします。L1はフレームを<b>ビット</b>の信号に変えて送り出します。</p>
+  <p>受信側ではこの逆で、各層は自分の層のヘッダーだけを確認して取り外し、残りを上の層に渡します。送信側と受信側の<b>同じ層どうし</b>が、ヘッダーを通じて会話しているとも言えます（L3どうしはIPヘッダーで、L4どうしはTCPヘッダーで）。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>トレーラー（Trailer）</dt><dd>データの<b>後ろ</b>に付ける管理情報。イーサネットではFCSがこれ。→ <a class="term" data-t="trailer">用語</a></dd>
+    <dt>FCS（Frame Check Sequence）</dt><dd>フレームが途中で壊れていないか確かめるための値。→ <a class="term" data-t="fcs">用語</a></dd>
+  </dl>
+</div>
+
+<h2>フレームの形を覚えよう</h2>
+
+<figure class="figure">
+<svg viewBox="0 0 360 150" role="img" aria-label="フレームの構造：イーサネットヘッダー、IPヘッダー、TCPヘッダー、データ、FCS" class="svg-text">
+  <rect x="4" y="40" width="64" height="40" rx="4" fill="#22c55e"/><text x="36" y="65" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">Eth</text>
+  <rect x="70" y="40" width="56" height="40" rx="4" fill="#3b82f6"/><text x="98" y="65" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">IP</text>
+  <rect x="128" y="40" width="60" height="40" rx="4" fill="#f97316"/><text x="158" y="65" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">TCP</text>
+  <rect x="190" y="40" width="104" height="40" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="242" y="65" font-size="13" text-anchor="middle" font-weight="700">データ</text>
+  <rect x="296" y="40" width="60" height="40" rx="4" fill="#15803d"/><text x="326" y="65" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">FCS</text>
+  <path d="M128 34 v-8 h166 v8" fill="none" stroke="#f97316" stroke-width="2"/><text x="211" y="20" font-size="13" text-anchor="middle" fill="#c2410c" font-weight="700">セグメント（L4）</text>
+  <path d="M70 86 v8 h224 v-8" fill="none" stroke="#3b82f6" stroke-width="2"/><text x="182" y="110" font-size="13" text-anchor="middle" fill="#1d4ed8" font-weight="700">パケット（L3）</text>
+  <path d="M4 118 v8 h352 v-8" fill="none" stroke="#22c55e" stroke-width="2"/><text x="180" y="144" font-size="13" text-anchor="middle" fill="#15803d" font-weight="700">フレーム（L2）</text>
+</svg>
+<figcaption>図：フレームの中にパケット、パケットの中にセグメントが入っている「入れ子」の形</figcaption>
+</figure>
+
+<div class="box caution">
+  <span class="box-label">ここに注意</span>
+  <p>ヘッダーは「前」に付くのが基本ですが、<b>L2（イーサネット）だけはFCSを「後ろ」にも付けます</b>。試験では「フレームの末尾にあるのは？」のように問われることがあります。</p>
+</div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>カプセル化の順番：データ → セグメント（L4） → パケット（L3） → フレーム（L2） → ビット（L1）</li>
+    <li>非カプセル化はその逆：ビット → フレーム → パケット → セグメント → データ</li>
+    <li>FCSは受信側でのエラー確認に使い、合わないフレームは捨てられる</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>カプセル化＝送るときに各層がヘッダーを付けて包む。非カプセル化＝受け取るときに外す</li>
+    <li>L4はTCP/UDPヘッダー、L3はIPヘッダー、L2はイーサネットヘッダー＋FCS</li>
+    <li>同じ層どうしが、ヘッダーを使って会話している</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="1-4"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script>
+(function () {
+  var hide = { show: false }, on = { show: true };
+  Anim.mount("anim-encap", {
+    wait: 3200,
+    init: { "a14-side-s": on, "a14-side-r": hide, "a14-block": { y: 0 }, "a14-name": { text: "データ" },
+      "a14-eth": hide, "a14-ip": hide, "a14-tcp": hide, "a14-fcs": hide, "a14-bits": hide, "a14-data": on },
+    steps: [
+      { cap: "<b>L7（アプリ）</b>：ブラウザーが送りたい<b>Webデータ</b>を用意しました。ここではまだ、ただの「データ」です。" },
+      { cap: "<b>L4（トランスポート）</b>：<b>TCPヘッダー</b>を前に付けます。どのアプリ宛てか（ポート番号）などが書かれます。これで<b>セグメント</b>になりました。",
+        set: { "a14-block": { y: 60 }, "a14-tcp": on, "a14-name": { text: "セグメント" } } },
+      { cap: "<b>L3（ネットワーク）</b>：<b>IPヘッダー</b>を前に付けます。送り元と宛先の<b>IPアドレス</b>が書かれます。これで<b>パケット</b>です。",
+        set: { "a14-block": { y: 120 }, "a14-ip": on, "a14-name": { text: "パケット" } } },
+      { cap: "<b>L2（データリンク）</b>：<b>イーサネットヘッダー</b>を前に、<b>FCS</b>を後ろに付けます。ヘッダーには<b>MACアドレス</b>が書かれます。これで<b>フレーム</b>です。",
+        set: { "a14-block": { y: 180 }, "a14-eth": on, "a14-fcs": on, "a14-name": { text: "フレーム" } } },
+      { cap: "<b>L1（物理）</b>：フレーム全体を<b>0と1の信号（ビット）</b>に変えて、ケーブルに送り出します。",
+        set: { "a14-block": { y: 240 }, "a14-bits": on, "a14-name": { text: "ビット" } } },
+      { cap: "信号がケーブルを通って、<b>受信側のPC-B</b>に届きました。ここからは逆に、<b>下の層から上の層へ</b>開いていきます。",
+        set: { "a14-side-s": hide, "a14-side-r": on, "a14-block": { y: 240, hl: true } } },
+      { cap: "<b>L2</b>：信号をフレームに戻し、<b>FCSで壊れていないか確認</b>します。宛先MACアドレスが自分宛てなら、イーサネットヘッダーとFCSを外して上へ渡します。",
+        set: { "a14-block": { y: 180, hl: false }, "a14-bits": hide, "a14-name": { text: "フレーム → パケット" } } },
+      { cap: "<b>L3</b>：IPヘッダーの<b>宛先IPアドレス</b>が自分宛てか確認して、IPヘッダーを外します。",
+        set: { "a14-block": { y: 120 }, "a14-eth": hide, "a14-fcs": hide, "a14-name": { text: "パケット → セグメント" } } },
+      { cap: "<b>L4</b>：TCPヘッダーを見て、どのアプリ宛てかを判断し、ヘッダーを外します。",
+        set: { "a14-block": { y: 60 }, "a14-ip": hide, "a14-name": { text: "セグメント → データ" } } },
+      { cap: "<b>L7</b>：ブラウザーに<b>Webデータ</b>が届き、画面に表示されます。包むときと<b>ちょうど逆の順番</b>で開いたことを確認しましょう。",
+        set: { "a14-block": { y: 0 }, "a14-tcp": hide, "a14-name": { text: "データ" } } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
