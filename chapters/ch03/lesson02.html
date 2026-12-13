@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-2 ARP ― 宛先のMACアドレスを調べる | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="3-2">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-2</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>3-2 ARP ― 宛先のMACアドレスを調べる</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>ARPが「IPアドレスからMACアドレスを調べる」しくみだとわかる</li>
+    <li>ARP要求（ブロードキャスト）とARP応答（ユニキャスト）の流れを説明できる</li>
+    <li>別のネットワークに送るときは、デフォルトゲートウェイのMACアドレスを調べることがわかる</li>
+    <li>IPv6では代わりにNDPを使うことがわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>1-4のカプセル化で、フレームには<b>宛先のMACアドレス</b>を書くと学びました。でもPCが知っているのは、ふつう相手の<b>IPアドレスだけ</b>。足りない「MACアドレス」を調べる係が <b>ARP</b> です。</p></div>
+
+<h2>ARPのしくみ</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：教室で名前を呼ぶ</span>
+  <p>新しいクラスで「佐藤さん」に手紙を渡したいけれど、顔（席）がわからない。そこで教室全体に「<b>佐藤さんはどの人ですか？</b>」と声をかけます（全員に聞こえる）。佐藤さん本人だけが「<b>私です、この席です</b>」と答えてくれます。</p>
+  <p>次からは顔を覚えているので、もう呼びかける必要はありません。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>ARP（アープ）</dt><dd>Address Resolution Protocol の略。<b>IPアドレスから、相手のMACアドレスを調べる</b>しくみ。</dd>
+    <dt>ARPテーブル（ARPキャッシュ）</dt><dd>ARPで調べた「IPアドレスとMACアドレスの組み合わせ」を一時的に覚えておく表。</dd>
+  </dl>
+</div>
+
+<div class="anim" id="anim-arp">
+  <div class="anim-head">アニメーション：PC-AがPC-BのMACアドレスを調べる</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 320" role="img" aria-label="PC-AがARP要求をブロードキャストし、PC-BだけがARP応答を返し、PC-AがARPテーブルに記録するアニメーション" class="svg-text">
+    <g stroke="#94a3b8" stroke-width="3"><line x1="72" y1="110" x2="150" y2="110"/><line x1="210" y1="104" x2="288" y2="56"/><line x1="210" y1="118" x2="288" y2="168"/></g>
+    <use href="#ic-pc" x="8" y="88" width="64" height="44"/>
+    <use href="#ic-switch" x="148" y="88" width="64" height="44"/>
+    <use href="#ic-pc" x="288" y="30" width="64" height="44"/>
+    <use href="#ic-pc" x="288" y="146" width="64" height="44"/>
+    <g font-size="13" text-anchor="middle">
+      <text x="40" y="148" font-weight="700">PC-A</text><text x="40" y="164" font-family="monospace">.1.10</text>
+      <text x="320" y="24" font-weight="700">PC-B　<tspan font-family="monospace" font-weight="500">.1.20</tspan></text>
+      <text x="320" y="206" font-weight="700">PC-C　<tspan font-family="monospace" font-weight="500">.1.30</tspan></text>
+    </g>
+    <g id="ar-q1"><rect x="74" y="74" width="72" height="22" rx="4" fill="#e0533d"/><text x="110" y="90" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">ARP要求</text></g>
+    <g id="ar-q2"><rect x="144" y="62" width="72" height="22" rx="4" fill="#e0533d"/><text x="180" y="78" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">ARP要求</text></g>
+    <g id="ar-q3"><rect x="144" y="62" width="72" height="22" rx="4" fill="#e0533d"/><text x="180" y="78" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">ARP要求</text></g>
+    <g id="ar-r"><rect x="214" y="46" width="72" height="22" rx="4" fill="#2e9e6b"/><text x="250" y="62" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">ARP応答</text></g>
+    <g id="ar-say" font-size="13">
+      <rect x="4" y="222" width="352" height="30" rx="15" fill="#fff8e6" stroke="#f0a500"/>
+      <text class="a-text" x="180" y="242" text-anchor="middle" font-weight="700">「192.168.1.20 の人、MACを教えて！」</text>
+    </g>
+    <rect x="30" y="262" width="300" height="54" rx="8" fill="#fff" stroke="#1f3a6e" stroke-width="2"/>
+    <rect x="30" y="262" width="300" height="22" rx="8" fill="#1f3a6e"/>
+    <text x="180" y="278" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">PC-AのARPテーブル</text>
+    <text id="ar-empty" x="180" y="306" font-size="13" text-anchor="middle" fill="#94a3b8">（192.168.1.20 の記録なし）</text>
+    <g id="ar-row"><rect x="38" y="290" width="284" height="22" rx="4" fill="#dcf3e7"/><text x="180" y="306" font-size="13" text-anchor="middle" font-family="monospace" font-weight="700">192.168.1.20 → 0a1b.2c00.0020</text></g>
+  </svg>
+  </div>
+</div>
+
+<div class="box formal">
+  <span class="box-label">正式な説明：ARPの流れ</span>
+  <ol>
+    <li>PC-Aは送る前に、自分の<b>ARPテーブル</b>に相手（192.168.1.20）のMACアドレスがあるか確認する。</li>
+    <li>なければ<b>ARP要求</b>を送る。宛先MACは <b>ffff.ffff.ffff（ブロードキャスト）</b>なので、同じネットワークの全員に届く。</li>
+    <li>IPアドレスが一致した PC-B だけが<b>ARP応答</b>を返す。宛先は PC-A だけ（<b>ユニキャスト</b>）。</li>
+    <li>PC-Aは結果をARPテーブルに記録し、本来のデータを送る。</li>
+  </ol>
+</div>
+
+<h2>別のネットワークに送るときは？</h2>
+
+<p>ARP要求はブロードキャストなので、<b>ルーターを越えられません</b>（3-1）。では、インターネット上のサーバーに送るときは、どうするのでしょう？</p>
+
+<div class="box formal">
+  <span class="box-label">ポイント</span>
+  <p>宛先が<b>別のネットワーク</b>だとわかったら（2-4のサブネットマスクで判断）、PCは<b>デフォルトゲートウェイ（ルーター）のMACアドレス</b>をARPで調べ、フレームの宛先MACにはルーターのMACを書きます。</p>
+  <p>このとき、<b>IPヘッダーの宛先は最終的なサーバーのまま</b>です。</p>
+</div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 180" role="img" aria-label="PCからサーバーへ送るとき、フレームの宛先MACはルーター、IPの宛先はサーバーになることを示す図" class="svg-text">
+  <use href="#ic-pc" x="4" y="18" width="64" height="44"/>
+  <use href="#ic-router" x="148" y="18" width="64" height="44"/>
+  <use href="#ic-server" x="292" y="18" width="64" height="44"/>
+  <path d="M68 40 H148 M212 40 H292" stroke="#94a3b8" stroke-width="3"/>
+  <g font-size="13" text-anchor="middle" font-weight="700"><text x="36" y="78">PC</text><text x="180" y="78">ルーター（GW）</text><text x="324" y="78">サーバー</text></g>
+  <g font-size="13">
+    <rect x="4" y="94" width="352" height="34" rx="6" fill="#dcf3e7"/>
+    <text x="14" y="116">フレームの宛先MAC：<tspan font-weight="800">ルーターのMAC</tspan>（となりまで）</text>
+    <rect x="4" y="136" width="352" height="34" rx="6" fill="#dbeafe"/>
+    <text x="14" y="158">パケットの宛先IP：<tspan font-weight="800">サーバーのIP</tspan>（最後まで同じ）</text>
+  </g>
+</svg>
+<figcaption>図：MACは「となりまで」、IPは「最終目的地まで」</figcaption>
+</figure>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：リレー式の宅配便</span>
+  <p>伝票の「お届け先（IPアドレス）」は最後まで変わりませんが、運ぶトラック（MACアドレス）は営業所ごとに乗り換えます。ルーターを通るたびに、フレーム（MACの部分）は作り直されるのです（第6章でくわしく）。</p>
+</div>
+
+<h2>IPv6では「NDP」</h2>
+<p>IPv6にはブロードキャストがないため、ARPは使いません。代わりに<a class="term" data-t="ndp">NDP（近隣探索プロトコル）</a>が、マルチキャストを使って同じ役割をします（要請ノードマルチキャスト、2-8）。</p>
+<div class="table-wrap">
+<table>
+  <tr><th>役割</th><th>IPv4</th><th>IPv6（NDP）</th></tr>
+  <tr><td>MACアドレスを聞く</td><td>ARP要求（ブロードキャスト）</td><td>NS：近隣要請（マルチキャスト）</td></tr>
+  <tr><td>MACアドレスを答える</td><td>ARP応答</td><td>NA：近隣広告</td></tr>
+  <tr><td>ルーターを探す・知らせる</td><td>―（手動でGWを設定）</td><td>RS：ルーター要請／RA：ルーター広告</td></tr>
+</table>
+</div>
+
+<h2>CLI演習：ルーターのARPテーブルを見る</h2>
+<div id="cli-l32"></div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>ARP要求はブロードキャスト（宛先MAC ffff.ffff.ffff）、ARP応答はユニキャスト</li>
+    <li>別ネットワーク宛ては、デフォルトゲートウェイのMACをARPで調べる</li>
+    <li>ルーターを通るたびにMACアドレスは変わり、IPアドレスは変わらない</li>
+    <li>IPv6はARPの代わりにNDP（NS/NA）を使う</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>ARPは「このIPアドレスの人、MACアドレスを教えて」と全員に聞くしくみ</li>
+    <li>結果はARPテーブルに一時的に保存される</li>
+    <li>ルーター（Cisco）では <code>show ip arp</code>、PCでは <code>arp -a</code> で確認できる</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="3-2"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+(function () {
+  var hide = { show: false }, on = { show: true };
+  Anim.mount("anim-arp", {
+    wait: 3000,
+    init: { "ar-q1": hide, "ar-q2": hide, "ar-q3": hide, "ar-r": hide, "ar-row": hide, "ar-empty": on,
+      "ar-say": { show: true, text: "PC-Aは .1.20 にデータを送りたい。でもMACがわからない…" } },
+    steps: [
+      { cap: "PC-A（192.168.1.10）は PC-B（192.168.1.20）にデータを送りたいのですが、ARPテーブルに PC-B の<b>MACアドレスがありません</b>。" },
+      { cap: "PC-Aは<b>ARP要求</b>を送ります。宛先MACは <b>ffff.ffff.ffff（ブロードキャスト）</b>。中身は「192.168.1.20 の人、MACアドレスを教えて」です。",
+        set: { "ar-q1": { show: true, x: 70 }, "ar-say": { text: "「192.168.1.20 の人、MACを教えて！」" } } },
+      { cap: "ブロードキャストなので、スイッチは<b>全ポートにフラッディング</b>します。PC-BにもPC-Cにも届きます。",
+        set: { "ar-q1": hide, "ar-q2": { show: true, x: 70, y: -20 }, "ar-q3": { show: true, x: 70, y: 98 } } },
+      { cap: "PC-Cは「192.168.1.30 は自分ではない」ので<b>無視</b>。PC-Bだけが、自分のMACアドレスを入れた<b>ARP応答</b>を、PC-Aにだけ（<b>ユニキャスト</b>で）返します。",
+        set: { "ar-q2": hide, "ar-q3": hide, "ar-r": { show: true, x: -140, y: 28 }, "ar-say": { text: "PC-B「私です！ MACは 0a1b.2c00.0020」" } } },
+      { cap: "PC-Aは結果を<b>ARPテーブル</b>に記録しました。これで宛先MACを書いたフレームを作って送れます。しばらくの間は、もうARP要求は不要です。",
+        set: { "ar-r": hide, "ar-empty": hide, "ar-row": { show: true, hl: true }, "ar-say": { text: "記録完了！ これでフレームを作れる" } } }
+    ]
+  });
+})();
+CLI.mount("cli-l32", {
+  prompt: "R1#",
+  banner: "R1 にコンソール接続しました（特権EXECモード）。Gi0/0 は 192.168.1.1/24 です。",
+  tasks: [
+    { text: "R1のARPテーブルを表示します。", hint: "<code>show ip arp</code>",
+      cmd: "show ip arp",
+      output:
+"Protocol  Address          Age (min)  Hardware Addr   Type   Interface\n" +
+"Internet  192.168.1.1             -   0a1b.2cff.0001  ARPA   GigabitEthernet0/0\n" +
+"Internet  192.168.1.10           12   0a1b.2c00.0010  ARPA   GigabitEthernet0/0",
+      explain: [["show ip arp", "ARPテーブル（IPアドレスとMACアドレスの対応表）を表示"]],
+      note: "<b>Age が「-」</b>の行はR1自身のアドレスです。192.168.1.10 は12分前に記録されたもの。192.168.1.20 の記録はまだありません。" },
+    { text: "192.168.1.20 に ping を送ってみます。", hint: "<code>ping 192.168.1.20</code>",
+      cmd: "ping 192.168.1.20",
+      output:
+"Type escape sequence to abort.\n" +
+"Sending 5, 100-byte ICMP Echos to 192.168.1.20, timeout is 2 seconds:\n" +
+".!!!!\n" +
+"Success rate is 80 percent (4/5), round-trip min/avg/max = 1/1/2 ms",
+      explain: [["ping 192.168.1.20", "PC-Bに確認用のパケットを送る"]],
+      note: "最初の「.」は、<b>ARPでMACアドレスを調べている間に1つ目が時間切れ</b>になったためです（2-9で見た現象の理由がこれ）。" },
+    { text: "もう一度ARPテーブルを確認します。", hint: "<code>show ip arp</code>",
+      cmd: "show ip arp",
+      output:
+"Protocol  Address          Age (min)  Hardware Addr   Type   Interface\n" +
+"Internet  192.168.1.1             -   0a1b.2cff.0001  ARPA   GigabitEthernet0/0\n" +
+"Internet  192.168.1.10           12   0a1b.2c00.0010  ARPA   GigabitEthernet0/0\n" +
+"Internet  192.168.1.20            0   0a1b.2c00.0020  ARPA   GigabitEthernet0/0",
+      explain: [["show ip arp", "ARPテーブルを再表示"]],
+      note: "192.168.1.20 の行が増えました（Age 0＝たった今）。これがARPの結果です。" },
+    { text: "もう一度 ping します。今度は最初から「!」になるはずです。", hint: "<code>ping 192.168.1.20</code>",
+      cmd: "ping 192.168.1.20",
+      output:
+"Type escape sequence to abort.\n" +
+"Sending 5, 100-byte ICMP Echos to 192.168.1.20, timeout is 2 seconds:\n" +
+"!!!!!\n" +
+"Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms",
+      explain: [["ping 192.168.1.20", "再確認"]],
+      note: "ARPテーブルにすでに記録があるので、すぐに送れて100%になりました。" }
+  ]
+});
+</script>
+</body>
+</html>

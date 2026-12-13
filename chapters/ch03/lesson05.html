@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-5 仮想化（VM・ハイパーバイザー・コンテナ） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="3-5">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-5</span><span class="badge">⏱ 約15分</span></div>
+<h1>3-5 仮想化（VM・ハイパーバイザー・コンテナ）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>仮想化で「1台の機械を何台分にも使える」理由がわかる</li>
+    <li>ハイパーバイザーのタイプ1とタイプ2の違いを説明できる</li>
+    <li>仮想マシン（VM）とコンテナの違いを説明できる</li>
+    <li>仮想スイッチの役割がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>いまのサーバーの多くは、1台の機械の中で<b>何台ものサーバーが動いている</b>「仮想化」という形で使われています。ネットワークの担当者も、仮想化されたサーバーをスイッチにつなぐ機会がとても多いので、v2.0の試験範囲に入っています。</p></div>
+
+<h2>仮想化とは</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：シェアオフィス</span>
+  <p>大きなビル（物理サーバー）を1社だけで使うと、空いている部屋がもったいない。そこでフロアを仕切って、何社も入居できる<b>シェアオフィス</b>にします。各社は自分専用のオフィス（仮想マシン）として使え、管理人（ハイパーバイザー）が電気や水道（CPU・メモリ）を公平に分けてくれます。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>仮想化（Virtualization）</dt><dd>1台の物理的な機械の上で、ソフトウェアによって何台分もの機械があるように見せる技術。</dd>
+    <dt>仮想マシン（VM）</dt><dd>Virtual Machine の略。ソフトウェアで作られた「中身はまるごと1台のコンピューター」。それぞれにOSが入っている。</dd>
+    <dt>ハイパーバイザー（Hypervisor）</dt><dd>VMを作り、CPU・メモリ・ネットワークなどを各VMに分け与える管理役のソフトウェア。</dd>
+  </dl>
+</div>
+
+<h2>ハイパーバイザーの2つのタイプ</h2>
+
+<figure class="figure">
+<svg viewBox="0 0 360 230" role="img" aria-label="タイプ1は物理サーバーの上に直接ハイパーバイザーがあり、タイプ2はOSの上でハイパーバイザーがアプリとして動く図" class="svg-text">
+  <g font-size="14" font-weight="700" text-anchor="middle">
+    <text x="88" y="18">タイプ1（ベアメタル）</text><text x="272" y="18">タイプ2（ホスト型）</text>
+  </g>
+  <g font-size="13" text-anchor="middle">
+    <!-- type1 -->
+    <rect x="8" y="30" width="54" height="72" rx="6" fill="#ede9fe"/><text x="35" y="58">VM</text><text x="35" y="78" font-size="12">OS+アプリ</text>
+    <rect x="66" y="30" width="54" height="72" rx="6" fill="#ede9fe"/><text x="93" y="58">VM</text><text x="93" y="78" font-size="12">OS+アプリ</text>
+    <rect x="124" y="30" width="44" height="72" rx="6" fill="#ede9fe"/><text x="146" y="70">VM</text>
+    <rect x="8" y="108" width="160" height="36" rx="6" fill="#f0a500"/><text x="88" y="131" font-weight="700">ハイパーバイザー</text>
+    <rect x="8" y="150" width="160" height="36" rx="6" fill="#cbd5e1"/><text x="88" y="173">物理サーバー（ハード）</text>
+    <!-- type2 -->
+    <rect x="192" y="30" width="54" height="52" rx="6" fill="#ede9fe"/><text x="219" y="54">VM</text><text x="219" y="72" font-size="12">OS+アプリ</text>
+    <rect x="250" y="30" width="54" height="52" rx="6" fill="#ede9fe"/><text x="277" y="54">VM</text><text x="277" y="72" font-size="12">OS+アプリ</text>
+    <rect x="308" y="30" width="44" height="52" rx="6" fill="#dcf3e7"/><text x="330" y="54" font-size="12">ふつう</text><text x="330" y="70" font-size="12">のアプリ</text>
+    <rect x="192" y="88" width="112" height="30" rx="6" fill="#f0a500"/><text x="248" y="108" font-weight="700">ハイパーバイザー</text>
+    <rect x="192" y="122" width="160" height="26" rx="6" fill="#dbeafe"/><text x="272" y="140">ふつうのOS（Windows等）</text>
+    <rect x="192" y="152" width="160" height="34" rx="6" fill="#cbd5e1"/><text x="272" y="174">PC（ハード）</text>
+  </g>
+  <g font-size="12" fill="#5b6475" text-anchor="middle">
+    <text x="88" y="206">ハードの上に直接。速い</text><text x="88" y="222">データセンターのサーバー向け</text>
+    <text x="272" y="206">OSの上でアプリとして動く</text><text x="272" y="222">手元のPCでの検証向け</text>
+  </g>
+</svg>
+<figcaption>図：タイプ1とタイプ2のハイパーバイザー</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>タイプ1（ベアメタル型）</th><th>タイプ2（ホスト型）</th></tr>
+  <tr><td>動く場所</td><td>物理サーバーの<b>上に直接</b></td><td>ふつうのOSの<b>上でアプリとして</b></td></tr>
+  <tr><td>性能</td><td>速い（間にOSがない）</td><td>少し遅い</td></tr>
+  <tr><td>使いどころ</td><td>データセンター・クラウドのサーバー</td><td>個人のPCでの勉強・検証</td></tr>
+</table>
+</div>
+
+<h2>仮想マシンとコンテナ</h2>
+
+<p>VMよりも軽く、すばやく起動できる仕組みが<a class="term" data-t="container">コンテナ（Container）</a>です。</p>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：一軒家とマンションの部屋</span>
+  <p>VMは<b>一軒家</b>：土台（OS）から全部それぞれが持っているので独立性は高いけれど、建てるのに時間がかかり場所もとる。コンテナは<b>マンションの部屋</b>：建物の土台（OSの中心部分）はみんなで共有し、部屋（アプリとその道具）だけを分けるので、軽くてすぐ用意できます。</p>
+</div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 200" role="img" aria-label="VMはそれぞれにOSを持つが、コンテナはOSを共有してアプリだけを分ける図" class="svg-text">
+  <g font-size="14" font-weight="700" text-anchor="middle"><text x="88" y="18">仮想マシン（VM）</text><text x="272" y="18">コンテナ</text></g>
+  <g font-size="13" text-anchor="middle">
+    <rect x="8" y="28" width="76" height="30" rx="5" fill="#dcf3e7"/><text x="46" y="48">アプリ</text>
+    <rect x="92" y="28" width="76" height="30" rx="5" fill="#dcf3e7"/><text x="130" y="48">アプリ</text>
+    <rect x="8" y="62" width="76" height="30" rx="5" fill="#dbeafe"/><text x="46" y="82">OS</text>
+    <rect x="92" y="62" width="76" height="30" rx="5" fill="#dbeafe"/><text x="130" y="82">OS</text>
+    <rect x="8" y="98" width="160" height="30" rx="5" fill="#f0a500"/><text x="88" y="118">ハイパーバイザー</text>
+    <rect x="8" y="132" width="160" height="30" rx="5" fill="#cbd5e1"/><text x="88" y="152">ハード</text>
+    <rect x="192" y="28" width="50" height="30" rx="5" fill="#dcf3e7"/><text x="217" y="48">アプリ</text>
+    <rect x="247" y="28" width="50" height="30" rx="5" fill="#dcf3e7"/><text x="272" y="48">アプリ</text>
+    <rect x="302" y="28" width="50" height="30" rx="5" fill="#dcf3e7"/><text x="327" y="48">アプリ</text>
+    <rect x="192" y="62" width="160" height="30" rx="5" fill="#ffe4d6"/><text x="272" y="82">コンテナエンジン</text>
+    <rect x="192" y="98" width="160" height="30" rx="5" fill="#dbeafe"/><text x="272" y="118">OS（1つを共有）</text>
+    <rect x="192" y="132" width="160" height="30" rx="5" fill="#cbd5e1"/><text x="272" y="152">ハード</text>
+  </g>
+  <g font-size="12" fill="#5b6475" text-anchor="middle"><text x="88" y="184">それぞれにOS → 重い・起動に分単位</text><text x="272" y="184">OSを共有 → 軽い・起動は秒単位</text></g>
+</svg>
+<figcaption>図：VMとコンテナの違い</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>仮想マシン（VM）</th><th>コンテナ</th></tr>
+  <tr><td>OS</td><td>VMごとにまるごと1つ</td><td>ホストのOSを共有</td></tr>
+  <tr><td>大きさ・起動</td><td>大きい・数分</td><td>小さい・数秒</td></tr>
+  <tr><td>独立性</td><td>高い（別のOSも動かせる）</td><td>VMほどではない</td></tr>
+  <tr><td>代表的なソフト</td><td>VMware ESXi、Hyper-V、KVM など</td><td>Docker、Kubernetes（たくさんのコンテナを管理）</td></tr>
+</table>
+</div>
+
+<h2>仮想化とネットワーク</h2>
+
+<p>1台の物理サーバーの中にVMが何台もあると、VMどうしはどうやって通信するのでしょう？ ハイパーバイザーの中には、ソフトウェアで作られた<a class="term" data-t="vswitch">仮想スイッチ（vSwitch）</a>があり、VMをつないでいます。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 360 190" role="img" aria-label="物理サーバーの中で3台のVMが仮想スイッチにつながり、仮想スイッチが物理NICを通して外の物理スイッチにつながる図" class="svg-text">
+  <rect x="4" y="8" width="230" height="174" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="14" y="28" font-size="13" font-weight="700">物理サーバー</text>
+  <g font-size="13" text-anchor="middle">
+    <rect x="16" y="40" width="60" height="38" rx="6" fill="#ede9fe"/><text x="46" y="64">VM1</text>
+    <rect x="89" y="40" width="60" height="38" rx="6" fill="#ede9fe"/><text x="119" y="64">VM2</text>
+    <rect x="162" y="40" width="60" height="38" rx="6" fill="#ede9fe"/><text x="192" y="64">VM3</text>
+    <rect x="40" y="108" width="158" height="34" rx="6" fill="#f0a500"/><text x="119" y="130" font-weight="700">仮想スイッチ</text>
+    <rect x="186" y="150" width="44" height="24" rx="4" fill="#334155"/><text x="208" y="167" fill="#fff" font-size="12">NIC</text>
+  </g>
+  <path d="M46 78 V108 M119 78 V108 M192 78 V108 M180 142 L200 150" stroke="#334155" stroke-width="2.5"/>
+  <path d="M230 162 H290" stroke="#334155" stroke-width="3"/>
+  <use href="#ic-switch" x="290" y="140" width="64" height="44"/>
+  <text x="322" y="132" font-size="13" text-anchor="middle" font-weight="700">物理SW</text>
+  <text x="262" y="154" font-size="11" text-anchor="middle" fill="#e0533d" font-weight="700">トランク</text>
+</svg>
+<figcaption>図：VMは仮想スイッチを通って外とつながる</figcaption>
+</figure>
+
+<p>物理スイッチから見ると、サーバーのNICの先に<b>たくさんのMACアドレス（VMの数だけ）</b>が見えます。VMごとに別のネットワーク（VLAN、第4章）を使うことが多いので、サーバーにつながるポートは<b>トランク</b>（4-2）として設定するのが一般的です。</p>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>タイプ1＝ハードの上に直接（ESXiなど）、タイプ2＝OSの上で動く</li>
+    <li>VMは各自OSを持つ、コンテナはOSを共有して軽い</li>
+    <li>VMどうしは仮想スイッチでつながる。物理スイッチのポートには複数のMACアドレスが見える</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>仮想化で1台の物理サーバーを何台分にも使える（コスト・場所・電気の節約）</li>
+    <li>ハイパーバイザーがVMにハードの資源を分け与える</li>
+    <li>コンテナはさらに軽い仮想化。アプリ単位で動かす</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="3-5"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+</body>
+</html>

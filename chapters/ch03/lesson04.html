@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-4 無線の電波の性質と干渉 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="3-4">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-4</span><span class="badge">⏱ 約20分</span></div>
+<h1>3-4 無線の電波の性質と干渉</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>電波の強さ（dBm・RSSI）と、ノイズ・SNRの関係がわかる</li>
+    <li>反射・吸収・屈折・散乱など、電波が弱まる理由を説明できる</li>
+    <li>同一チャネル干渉・隣接チャネル干渉・Wi-Fi以外の干渉を見分けられる</li>
+    <li>「無線が遅い・切れる」ときの確認ポイントがわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>「Wi-Fiが遅い」「会議室だけ切れる」──無線のトラブルの多くは、<b>電波の性質</b>を知っていれば原因の見当がつきます。数字が出てきますが、「<b>マイナスの数字は0に近いほど強い</b>」さえ覚えればOKです。</p></div>
+
+<h2>電波の強さは「dBm」で表す</h2>
+
+<p>無線の電波の強さは <b>dBm（デービーエム）</b>という単位で表します。スマホが受け取る電波はとても弱いので、ふつう <b>−30〜−90 dBm</b> のマイナスの値になります。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>RSSI</dt><dd>Received Signal Strength Indicator の略。端末が受け取っている電波の強さ。−50 dBm は −80 dBm よりずっと強い（<b>0に近いほど強い</b>）。</dd>
+    <dt>ノイズ（Noise）</dt><dd>周りに常にある、意味のない電波の雑音。ノイズフロアとも呼ぶ。</dd>
+    <dt>SNR（信号対雑音比）</dt><dd>電波の強さとノイズの差。<b>大きいほど聞き取りやすい</b>。例：信号 −65 dBm、ノイズ −95 dBm なら SNR は 30 dB。</dd>
+  </dl>
+</div>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：にぎやかな店での会話</span>
+  <p>相手の声（信号）が大きくても、店がうるさい（ノイズ）と聞き取れません。大事なのは<b>声の大きさと周りのうるささの差</b>＝SNRです。</p>
+</div>
+
+<div class="anim" id="anim-rssi">
+  <div class="anim-head">アニメーション：APから離れると電波はどうなる？</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 200" role="img" aria-label="スマホがAPから離れるにつれて、受信する電波の強さが−40dBmから−82dBmに弱くなるアニメーション" class="svg-text">
+    <circle cx="44" cy="90" r="40" fill="#1e88c8" fill-opacity=".18"/>
+    <circle cx="44" cy="90" r="100" fill="#1e88c8" fill-opacity=".10"/>
+    <circle cx="44" cy="90" r="190" fill="#1e88c8" fill-opacity=".06"/>
+    <circle cx="44" cy="90" r="290" fill="#1e88c8" fill-opacity=".04"/>
+    <use href="#ic-ap" x="12" y="68" width="64" height="44"/>
+    <text x="44" y="128" font-size="13" text-anchor="middle" font-weight="700">AP</text>
+    <g id="rs-ph">
+      <use href="#ic-phone" x="96" y="72" width="44" height="32"/>
+      <rect x="80" y="112" width="76" height="24" rx="12" fill="#1f3a6e"/>
+      <text class="a-text" x="118" y="129" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">−40 dBm</text>
+    </g>
+    <text id="rs-msg" x="180" y="176" font-size="15" text-anchor="middle" font-weight="800" fill="#2e9e6b">とても強い</text>
+  </svg>
+  </div>
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th>RSSIの目安</th><th>状態</th></tr>
+  <tr><td>−30〜−50 dBm</td><td>とても強い</td></tr>
+  <tr><td>−67 dBm より強い</td><td>音声通話（IP電話）にも十分</td></tr>
+  <tr><td>−70〜−80 dBm</td><td>弱い。遅くなる・途切れる</td></tr>
+  <tr><td>−80 dBm より弱い</td><td>ほぼ使えない</td></tr>
+</table>
+</div>
+<p class="note">※ 目安は機器や環境で変わります。「−67より強い」「SNRは25dB以上」がよく使われる設計の目標値です。</p>
+
+<h2>電波が弱まる・曲がる理由</h2>
+
+<p>電波は、距離が離れるだけでも弱まります（<b>減衰</b>）。さらに、ものにぶつかると次のような影響を受けます。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 360 250" role="img" aria-label="反射・吸収・屈折・散乱の4つの電波の性質を示す図" class="svg-text">
+  <g font-size="14" font-weight="700" text-anchor="middle">
+    <text x="90" y="18">反射</text><text x="270" y="18">吸収</text>
+    <text x="90" y="138">屈折</text><text x="270" y="138">散乱</text>
+  </g>
+  <rect x="4" y="26" width="172" height="96" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="184" y="26" width="172" height="96" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="4" y="146" width="172" height="96" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="184" y="146" width="172" height="96" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <g stroke="#e0533d" stroke-width="3" fill="none" stroke-linecap="round">
+    <!-- 反射 -->
+    <path d="M20 40 L90 100 L160 40"/>
+    <!-- 吸収 -->
+    <path d="M196 74 H262"/><path d="M290 74 H318" stroke-opacity=".35"/>
+    <!-- 屈折 -->
+    <path d="M20 160 L80 196 L150 210"/>
+    <!-- 散乱 -->
+    <path d="M196 194 H250"/><path d="M262 194 L300 164 M262 194 L312 194 M262 194 L300 226 M262 194 L280 160"/>
+  </g>
+  <rect x="20" y="100" width="140" height="10" fill="#64748b"/>
+  <rect x="264" y="40" width="24" height="68" rx="4" fill="#60a5fa"/>
+  <rect x="4" y="196" width="172" height="46" fill="#bae6fd" fill-opacity=".6"/>
+  <g fill="#64748b"><circle cx="256" cy="194" r="4"/><circle cx="266" cy="186" r="3"/><circle cx="268" cy="200" r="4"/></g>
+  <g font-size="12" fill="#334155">
+    <text x="90" y="88" text-anchor="middle">金属・ガラス</text>
+    <text x="276" y="118" text-anchor="middle">水・人の体・壁</text>
+    <text x="90" y="232" text-anchor="middle">密度の違う空気など</text>
+    <text x="334" y="236" text-anchor="end">でこぼこ・小さな物</text>
+  </g>
+</svg>
+<figcaption>図：電波がものにぶつかったときの4つの変化</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+  <tr><th>性質</th><th>何が起きる？</th><th>例</th></tr>
+  <tr><td><b>反射</b></td><td>はね返る</td><td>金属の棚、エレベーター、ガラス</td></tr>
+  <tr><td><b>吸収</b></td><td>吸い込まれて弱くなる</td><td>水（水槽）、人の体、コンクリートの壁</td></tr>
+  <tr><td><b>屈折</b></td><td>進む向きが曲がる</td><td>温度や湿度の違う空気の層</td></tr>
+  <tr><td><b>散乱</b></td><td>いろいろな方向にばらばらに広がる</td><td>ほこり、でこぼこした表面</td></tr>
+  <tr><td><b>回折</b></td><td>障害物の裏側に回り込む</td><td>柱や壁の角</td></tr>
+</table>
+</div>
+
+<div class="box caution">
+  <span class="box-label">たとえば…</span>
+  <p>「会議室に人がたくさん入ると、Wi-Fiが遅くなる」── 人の体（ほとんど水）が電波を<b>吸収</b>しているのが一因です。</p>
+</div>
+
+<h2>干渉の3種類</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>種類</th><th>原因</th><th>対策</th></tr>
+  <tr><td><b>同一チャネル干渉</b><br><small>CCI</small></td><td>近くのAPが<b>同じチャネル</b>を使っていて、順番待ちが増える</td><td>チャネルを分ける、APの電波の強さを下げる</td></tr>
+  <tr><td><b>隣接チャネル干渉</b><br><small>ACI</small></td><td>近くのAPが<b>重なるチャネル</b>（例：1と3）を使っていて、雑音になる</td><td>2.4GHz帯は 1・6・11 だけを使う</td></tr>
+  <tr><td><b>Wi-Fi以外の干渉</b></td><td>電子レンジ、Bluetooth、コードレス電話、ワイヤレスカメラなど（主に2.4GHz）</td><td>5GHz・6GHz帯を使う、原因の機器を離す</td></tr>
+</table>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>干渉（Interference）</dt><dd>ほかの電波とぶつかって、通信が遅くなったり途切れたりすること。</dd>
+  </dl>
+</div>
+
+<p class="note">※ 5GHz帯の一部のチャネルは気象レーダーなどと共用のため、レーダーを検知するとAPが自動でチャネルを変えます（DFSと呼ばれる機能）。その間、少しの時間つながらなくなることがあります。</p>
+
+<h2>無線がつながらない・遅いときの確認ポイント</h2>
+
+<div class="box formal">
+  <span class="box-label">チェックリスト</span>
+  <ol>
+    <li><b>正しいSSIDにつないでいるか</b>（似た名前のSSIDやゲスト用に誤接続していないか）</li>
+    <li><b>パスワード・認証方式</b>は合っているか（WPA2/WPA3、エンタープライズならユーザー名・証明書）</li>
+    <li><b>電波の強さ（RSSI）とSNR</b>は十分か（APから遠すぎる、壁が多い）</li>
+    <li><b>チャネルの干渉</b>はないか（同じチャネルのAPが多い、2.4GHz帯の雑音）</li>
+    <li><b>IPアドレス</b>はもらえているか（169.254.x.x になっていないか → 2-3）</li>
+  </ol>
+  <p>パソコン側での具体的な確認方法は 3-6 で学びます。</p>
+</div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>dBmはマイナスの値で、0に近いほど強い。SNRは大きいほどよい</li>
+    <li>吸収＝水・人体、反射＝金属</li>
+    <li>同じチャネル＝同一チャネル干渉、重なるチャネル＝隣接チャネル干渉</li>
+    <li>電子レンジやBluetoothは2.4GHz帯に干渉する</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>電波の強さはRSSI（dBm）、聞き取りやすさはSNRで判断する</li>
+    <li>電波は距離・反射・吸収・屈折・散乱で弱まったり曲がったりする</li>
+    <li>干渉はチャネル設計と周波数帯の選び方で減らせる</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="3-4"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script>
+Anim.mount("anim-rssi", {
+  init: { "rs-ph": { x: 0, text: "−40 dBm" }, "rs-msg": { text: "とても強い", fill: "#2e9e6b" } },
+  steps: [
+    { cap: "APのすぐ近く。RSSIは <b>−40 dBm</b>。とても強く、速度も最高です。" },
+    { cap: "少し離れて <b>−60 dBm</b>。まだ十分強く、ビデオ会議や音声通話も問題ありません。",
+      set: { "rs-ph": { x: 70, text: "−60 dBm" }, "rs-msg": { text: "十分強い", fill: "#2e9e6b" } } },
+    { cap: "さらに離れて <b>−72 dBm</b>。速度が落ち始めます。音声通話は途切れることがあります。",
+      set: { "rs-ph": { x: 140, text: "−72 dBm" }, "rs-msg": { text: "弱め（遅くなる）", fill: "#d97706" } } },
+    { cap: "遠く離れて <b>−82 dBm</b>。ほとんど使えません。近くに別のAPがあれば、端末はそちらに<b>乗り換え（ローミング）</b>ます。",
+      set: { "rs-ph": { x: 200, text: "−82 dBm" }, "rs-msg": { text: "ほぼ使えない", fill: "#e0533d" } } }
+  ]
+});
+</script>
+</body>
+</html>

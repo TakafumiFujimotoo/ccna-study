@@ -56,13 +56,15 @@ window.COURSE = {
     {
       no: 3, id: "ch03", color: "#2e9e6b", title: "スイッチ・無線・仮想化の基礎",
       desc: "MACアドレス学習、ARP、無線LAN、仮想化、パソコン側の接続確認。",
+      quizFile: "data/quiz/ch03.js",
+      test: "chapters/ch03/test.html",
       lessons: [
-        { id: "3-1", title: "スイッチのしくみ（MACアドレス学習）" },
-        { id: "3-2", title: "ARP ― 宛先のMACアドレスを調べる" },
-        { id: "3-3", title: "無線LANの基礎（帯域とチャネル）" },
-        { id: "3-4", title: "無線の電波の性質と干渉" },
-        { id: "3-5", title: "仮想化（VM・ハイパーバイザー・コンテナ）" },
-        { id: "3-6", title: "PCの接続トラブルを調べる（Windows/Mac/Linux）" }
+        { id: "3-1", title: "スイッチのしくみ（MACアドレス学習）", file: "chapters/ch03/lesson01.html", min: 20 },
+        { id: "3-2", title: "ARP ― 宛先のMACアドレスを調べる", file: "chapters/ch03/lesson02.html", min: 20 },
+        { id: "3-3", title: "無線LANの基礎（帯域とチャネル）", file: "chapters/ch03/lesson03.html", min: 20 },
+        { id: "3-4", title: "無線の電波の性質と干渉", file: "chapters/ch03/lesson04.html", min: 20 },
+        { id: "3-5", title: "仮想化（VM・ハイパーバイザー・コンテナ）", file: "chapters/ch03/lesson05.html", min: 15 },
+        { id: "3-6", title: "PCの接続トラブルを調べる（Windows/Mac/Linux）", file: "chapters/ch03/lesson06.html", min: 20 }
       ]
     },
     {

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-3 無線LANの基礎（帯域とチャネル） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="3-3">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-3</span><span class="badge">⏱ 約20分</span></div>
+<h1>3-3 無線LANの基礎（帯域とチャネル）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>無線LANの規格（802.11）と周波数帯（2.4GHz・5GHz・6GHz）の特徴がわかる</li>
+    <li>2.4GHz帯で「重ならないチャネル」が 1・6・11 であることを説明できる</li>
+    <li>SSID・BSS・ESS の意味がわかる</li>
+    <li>自律型APとコントローラー型AP（WLC）の違いがわかる</li>
+    <li>無線のセキュリティ（WPA2・WPA3、パーソナル・エンタープライズ）の違いがわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>スマホやノートPCの多くは、ケーブルではなく<b>電波</b>でネットワークにつながっています。この無線LANは、v2.0の試験でも「無線の原理」として出題されます。まずは基本の言葉を押さえましょう。</p></div>
+
+<h2>無線LANと802.11</h2>
+
+<p>電波でつながるLANを<a class="term" data-t="wlan">無線LAN（WLAN）</a>と呼びます。そのルールを決めているのが <b>IEEE 802.11</b> という規格群で、「Wi-Fi」はその製品が正しくつながることを認定した名前です。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>規格</th><th>呼び名</th><th>周波数帯</th><th>最大速度（理論値）</th></tr>
+  <tr><td>802.11b</td><td>―</td><td>2.4GHz</td><td>11Mbps</td></tr>
+  <tr><td>802.11a</td><td>―</td><td>5GHz</td><td>54Mbps</td></tr>
+  <tr><td>802.11g</td><td>―</td><td>2.4GHz</td><td>54Mbps</td></tr>
+  <tr><td>802.11n</td><td>Wi-Fi 4</td><td>2.4 / 5GHz</td><td>600Mbps</td></tr>
+  <tr><td>802.11ac</td><td>Wi-Fi 5</td><td>5GHz</td><td>約6.9Gbps</td></tr>
+  <tr><td>802.11ax</td><td>Wi-Fi 6 / 6E</td><td>2.4 / 5GHz（6Eは6GHzも）</td><td>約9.6Gbps</td></tr>
+  <tr><td>802.11be</td><td>Wi-Fi 7</td><td>2.4 / 5 / 6GHz</td><td>約46Gbps</td></tr>
+</table>
+</div>
+<p class="note">※ 速度は規格上の最大値で、実際にはこれよりずっと遅くなります。数字を丸暗記するより、「新しいほど速い」「どの周波数帯を使うか」を押さえましょう。</p>
+
+<h2>周波数帯（バンド）の違い</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：低い声と高い声</span>
+  <p>壁の向こうから聞こえてくるのは、太鼓のような<b>低い音</b>です。高い音は壁でさえぎられやすい。電波も同じで、<b>周波数が低い（2.4GHz）ほど遠くまで届き、障害物にも強い</b>。周波数が高い（5GHz・6GHz）ほど届く範囲はせまいけれど、<b>道路（チャネル）がたくさんあって混みにくく、速い</b>のです。</p>
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>2.4GHz帯</th><th>5GHz帯</th><th>6GHz帯</th></tr>
+  <tr><td>届く距離</td><td><b>長い</b>・障害物に強い</td><td>中くらい</td><td>短い</td></tr>
+  <tr><td>重ならないチャネル数</td><td><b>3つだけ</b>（1・6・11）</td><td>多い（20以上）</td><td>さらに多い</td></tr>
+  <tr><td>混雑・干渉</td><td>多い（電子レンジ・Bluetoothなども使う）</td><td>少ない</td><td>とても少ない</td></tr>
+</table>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>周波数帯（バンド：Band）</dt><dd>無線で使う電波の「高さ」の範囲。無線LANは主に2.4GHz・5GHz・6GHzを使う。</dd>
+    <dt>チャネル（Channel）</dt><dd>周波数帯をさらに細かく分けた「車線」。近くのAPどうしは違うチャネルを使うと、ぶつかりにくい。</dd>
+  </dl>
+</div>
+
+<h2>2.4GHz帯の「重ならないチャネル」</h2>
+
+<p>2.4GHz帯には1〜13（国によっては14）のチャネルがありますが、<b>1つのチャネルが幅広く、となりのチャネルと重なって</b>しまいます。まったく重ならない組み合わせは <b>1・6・11</b> の3つです。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 360 170" role="img" aria-label="2.4GHz帯のチャネル1から11の電波の山が重なり合い、1・6・11だけが重ならないことを示す図" class="svg-text">
+  <g fill="none" stroke="#cbd5e1" stroke-width="2">
+    <path d="M-15 120 Q49 10 113 120"/><path d="M14 120 Q78 10 142 120"/><path d="M43 120 Q107 10 171 120"/>
+    <path d="M72 120 Q136 10 200 120"/><path d="M130 120 Q194 10 258 120"/><path d="M159 120 Q223 10 287 120"/>
+    <path d="M188 120 Q252 10 316 120"/><path d="M217 120 Q281 10 345 120"/>
+  </g>
+  <g fill-opacity=".25" stroke-width="3">
+    <path d="M-44 120 Q20 10 84 120 Z" fill="#e0533d" stroke="#e0533d"/>
+    <path d="M101 120 Q165 10 229 120 Z" fill="#2e9e6b" stroke="#2e9e6b"/>
+    <path d="M246 120 Q310 10 374 120 Z" fill="#1e88c8" stroke="#1e88c8"/>
+  </g>
+  <line x1="0" y1="120" x2="360" y2="120" stroke="#334155" stroke-width="2"/>
+  <g font-size="13" text-anchor="middle">
+    <text x="20" y="138">1</text><text x="49" y="138" fill="#94a3b8">2</text><text x="78" y="138" fill="#94a3b8">3</text><text x="107" y="138" fill="#94a3b8">4</text><text x="136" y="138" fill="#94a3b8">5</text>
+    <text x="165" y="138">6</text><text x="194" y="138" fill="#94a3b8">7</text><text x="223" y="138" fill="#94a3b8">8</text><text x="252" y="138" fill="#94a3b8">9</text><text x="281" y="138" fill="#94a3b8">10</text><text x="310" y="138">11</text>
+  </g>
+  <g font-size="15" font-weight="800" text-anchor="middle"><text x="20" y="60" fill="#e0533d">1</text><text x="165" y="60" fill="#2e9e6b">6</text><text x="310" y="60" fill="#1e88c8">11</text></g>
+  <text x="180" y="162" font-size="13" text-anchor="middle" fill="#5b6475">チャネル番号（色付きの3つは互いに重ならない）</text>
+</svg>
+<figcaption>図：2.4GHz帯では 1・6・11 を使う</figcaption>
+</figure>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <p>となり合うAPには<b>違うチャネル</b>を割り当てます。2.4GHz帯なら 1・6・11 を交互に使うのが基本です。同じチャネルや重なるチャネルを近くで使うと、<b>干渉</b>して遅くなります（3-4）。</p>
+</div>
+
+<h2>SSID・BSS・ESS</h2>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>アクセスポイント（AP）</dt><dd>無線の端末と有線LANをつなぐ「無線の入口」（1-2）。</dd>
+    <dt>SSID</dt><dd>無線LANのネットワーク名。スマホのWi-Fi一覧に出てくる名前（例：Office-WiFi）。</dd>
+    <dt>BSS</dt><dd>1台のAPと、それにつながる端末のグループ。APは <b>BSSID</b>（APの無線側のMACアドレス）で区別される。</dd>
+    <dt>ESS</dt><dd>同じSSIDを持つ<b>複数のAP</b>をまとめた広いエリア。端末は移動しながらAPを乗り換えられる（<b>ローミング</b>）。</dd>
+  </dl>
+</div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 190" role="img" aria-label="同じSSIDの2台のAPがそれぞれチャネル1とチャネル6を使い、少し重なるエリアを作ってESSを構成している図" class="svg-text">
+  <circle cx="110" cy="100" r="84" fill="#e0533d" fill-opacity=".12" stroke="#e0533d" stroke-width="2"/>
+  <circle cx="250" cy="100" r="84" fill="#2e9e6b" fill-opacity=".12" stroke="#2e9e6b" stroke-width="2"/>
+  <use href="#ic-ap" x="78" y="62" width="64" height="44"/>
+  <use href="#ic-ap" x="218" y="62" width="64" height="44"/>
+  <g font-size="13" text-anchor="middle" font-weight="700">
+    <text x="110" y="124">AP1</text><text x="110" y="142" fill="#e0533d">ch 1</text>
+    <text x="250" y="124">AP2</text><text x="250" y="142" fill="#2e9e6b">ch 6</text>
+    <text x="180" y="24" fill="#1f3a6e">SSID：Office-WiFi（ESS）</text>
+  </g>
+  <use href="#ic-phone" x="160" y="146" width="40" height="28"/>
+  <text x="180" y="188" font-size="12" text-anchor="middle" fill="#5b6475">移動してもAPを乗り換えて通信を続ける（ローミング）</text>
+</svg>
+<figcaption>図：同じSSID・違うチャネルのAPでESSを作る（重なりは10〜20%が目安）</figcaption>
+</figure>
+
+<h2>APの管理方法：自律型とコントローラー型</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>自律型AP<br><small>Autonomous AP</small></th><th>コントローラー型AP<br><small>Lightweight AP ＋ WLC</small></th></tr>
+  <tr><td>設定する場所</td><td>APを1台ずつ</td><td><b>WLCでまとめて</b></td></tr>
+  <tr><td>向いている規模</td><td>家庭・小さな事務所</td><td>APがたくさんある会社・学校</td></tr>
+  <tr><td>APとの通信</td><td>―</td><td><b>CAPWAP</b>というトンネルでWLCとつながる</td></tr>
+</table>
+</div>
+<p>このほか、インターネット上のサービスからAPをまとめて管理する<b>クラウド管理型</b>もあります（第10章の「管理方式」で再登場します）。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>WLC（ワイヤレスLANコントローラー）</dt><dd>たくさんのAPの設定・チャネル・電波の強さなどを、まとめて管理する機器（1-2）。</dd>
+    <dt>CAPWAP（キャップワップ）</dt><dd>コントローラー型APとWLCの間で、管理情報と端末のデータを運ぶためのトンネルのプロトコル。</dd>
+  </dl>
+</div>
+
+<h2>無線のセキュリティ</h2>
+
+<p>電波は壁の外にも届くので、<b>暗号化</b>と<b>認証</b>（つないでいい人かの確認）が欠かせません。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>方式</th><th>暗号化</th><th>評価</th></tr>
+  <tr><td>WEP</td><td>RC4</td><td>✕ すぐ破られる。使ってはいけない</td></tr>
+  <tr><td>WPA</td><td>TKIP</td><td>✕ 古い</td></tr>
+  <tr><td><b>WPA2</b></td><td><b>AES（CCMP）</b></td><td>○ 広く使われている</td></tr>
+  <tr><td><b>WPA3</b></td><td>AES（GCMP など）＋ <b>SAE</b></td><td>◎ 最新。パスワードを推測する攻撃に強い</td></tr>
+</table>
+</div>
+
+<div class="box formal">
+  <span class="box-label">パーソナルとエンタープライズ</span>
+  <ul>
+    <li><b>パーソナル（Personal／PSK）</b>：全員が同じパスワード（事前共有キー）を使う。家庭や小さな事務所向け。WPA3-Personalでは、より安全な<b>SAE</b>という方法で確認する。</li>
+    <li><b>エンタープライズ（Enterprise）</b>：<b>1人ずつ</b>のユーザー名とパスワード（または証明書）で認証する。<b>802.1X</b>というしくみで、認証サーバー（<b>RADIUS</b>サーバー、第9章）に確認する。会社向け。</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>2.4GHz＝遠くまで届くが混みやすい、5GHz・6GHz＝速く混みにくいが届く範囲はせまい</li>
+    <li>2.4GHz帯の重ならないチャネルは 1・6・11</li>
+    <li>SSID＝ネットワーク名、BSS＝AP1台の範囲、ESS＝同じSSIDの複数AP</li>
+    <li>多数のAPはWLCでまとめて管理（CAPWAP）</li>
+    <li>今使うべきはWPA2かWPA3。会社ではエンタープライズ（802.1X）</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="3-3"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+</body>
+</html>

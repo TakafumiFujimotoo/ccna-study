@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-1 スイッチのしくみ（MACアドレス学習） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="3-1">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-1</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>3-1 スイッチのしくみ（MACアドレス学習）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>スイッチがMACアドレステーブルを「自分で覚える」しくみを説明できる</li>
+    <li>学習・転送・フラッディング・フィルタリングの違いがわかる</li>
+    <li>コリジョンドメインとブロードキャストドメインの違いがわかる</li>
+    <li><code>show mac address-table</code> の表示を読める</li>
+  </ul>
+</div>
+
+<div class="talk"><p>1-2で「スイッチはMACアドレスを見て、宛先のポートにだけ届ける」と学びました。でも、スイッチは<b>どのポートの先に誰がいるのか</b>を、どうやって知るのでしょう？ 実は、届いたフレームを見ながら<b>自分で覚えていく</b>んです。</p></div>
+
+<h2>スイッチは「差出人」を見て覚える</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：新しく来たマンションの管理人さん</span>
+  <p>新任の管理人さんは、最初はどの部屋に誰が住んでいるか知りません。そこで、<b>住人が出した郵便の差出人</b>を見て「Aさんは101号室から出してきた。Aさんは101号室だな」とメモしていきます。</p>
+  <p>宛先がまだメモにない郵便が届いたら、仕方がないので<b>全部の部屋に「Cさんいますか？」と配って</b>しまいます。本人が返事を出せば、その差出人でまたメモが増えます。</p>
+</div>
+
+<p>スイッチの「メモ帳」にあたるのが<a class="term" data-t="mactable">MACアドレステーブル（MAC Address Table）</a>です。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>MACアドレステーブル</dt><dd>「どのMACアドレスの機器が、どのポートの先にいるか」をスイッチが記録した表。CAMテーブルとも呼ぶ。</dd>
+  </dl>
+</div>
+
+<div class="anim" id="anim-mac">
+  <div class="anim-head">アニメーション：PC-AからPC-Cへ送る</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 340" role="img" aria-label="スイッチがフレームの送信元MACアドレスを学習し、宛先が不明ならフラッディング、わかればそのポートにだけ転送するアニメーション" class="svg-text">
+    <g stroke="#94a3b8" stroke-width="3">
+      <line x1="64" y1="50" x2="150" y2="110"/><line x1="296" y1="50" x2="210" y2="110"/>
+      <line x1="64" y1="186" x2="150" y2="126"/><line x1="296" y1="186" x2="210" y2="126"/>
+    </g>
+    <use href="#ic-pc" x="8" y="20" width="64" height="44"/>
+    <use href="#ic-pc" x="288" y="20" width="64" height="44"/>
+    <use href="#ic-pc" x="8" y="166" width="64" height="44"/>
+    <use href="#ic-pc" x="288" y="166" width="64" height="44"/>
+    <use href="#ic-switch" x="148" y="96" width="64" height="44"/>
+    <g font-size="14" font-weight="700" text-anchor="middle">
+      <text x="40" y="14">PC-A</text><text x="320" y="14">PC-C</text>
+      <text x="40" y="228">PC-B</text><text x="320" y="228">PC-D</text>
+      <text x="180" y="88">SW1</text>
+    </g>
+    <g font-size="13" fill="#e0533d" font-weight="700" text-anchor="middle">
+      <text x="134" y="98">1</text><text x="226" y="98">3</text><text x="134" y="150">2</text><text x="226" y="150">4</text>
+    </g>
+    <g id="ml-xb"><text x="96" y="214" font-size="13" fill="#64748b" text-anchor="middle" font-weight="700">自分宛てじゃない→捨てる</text></g>
+    <g id="ml-xd"><text x="264" y="244" font-size="13" fill="#64748b" text-anchor="middle" font-weight="700">捨てる</text></g>
+    <!-- フレーム -->
+    <g id="ml-f1"><rect x="74" y="62" width="44" height="20" rx="4" fill="#f0a500"/><text x="96" y="77" font-size="12" text-anchor="middle" font-weight="700">A→C</text></g>
+    <g id="ml-fb"><rect x="158" y="108" width="44" height="20" rx="4" fill="#f0a500"/><text x="180" y="123" font-size="12" text-anchor="middle" font-weight="700">A→C</text></g>
+    <g id="ml-fc"><rect x="158" y="108" width="44" height="20" rx="4" fill="#f0a500"/><text x="180" y="123" font-size="12" text-anchor="middle" font-weight="700">A→C</text></g>
+    <g id="ml-fd"><rect x="158" y="108" width="44" height="20" rx="4" fill="#f0a500"/><text x="180" y="123" font-size="12" text-anchor="middle" font-weight="700">A→C</text></g>
+    <g id="ml-fr"><rect x="242" y="62" width="44" height="20" rx="4" fill="#1e88c8"/><text x="264" y="77" font-size="12" text-anchor="middle" font-weight="700" fill="#fff">C→A</text></g>
+    <g id="ml-fa"><rect x="158" y="108" width="44" height="20" rx="4" fill="#1e88c8"/><text x="180" y="123" font-size="12" text-anchor="middle" font-weight="700" fill="#fff">C→A</text></g>
+    <!-- MACアドレステーブル -->
+    <rect x="40" y="252" width="280" height="84" rx="8" fill="#fff" stroke="#1f3a6e" stroke-width="2"/>
+    <rect x="40" y="252" width="280" height="26" rx="8" fill="#1f3a6e"/>
+    <text x="180" y="270" font-size="14" text-anchor="middle" fill="#fff" font-weight="700">SW1のMACアドレステーブル</text>
+    <g font-size="14">
+      <text id="ml-empty" x="180" y="306" text-anchor="middle" fill="#94a3b8">（まだ空っぽ）</text>
+      <g id="ml-r1"><rect x="48" y="284" width="264" height="22" rx="4" fill="#fff1cc"/><text x="60" y="300">PC-AのMAC</text><text x="300" y="300" text-anchor="end" font-weight="700">ポート1</text></g>
+      <g id="ml-r2"><rect x="48" y="310" width="264" height="22" rx="4" fill="#dbeafe"/><text x="60" y="326">PC-CのMAC</text><text x="300" y="326" text-anchor="end" font-weight="700">ポート3</text></g>
+    </g>
+  </svg>
+  </div>
+</div>
+
+<h2>スイッチの4つの動き</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>動き</th><th>いつ？</th><th>何をする？</th></tr>
+  <tr><td><b>学習</b><br><small>Learning</small></td><td>フレームが届くたび</td><td><b>送信元MACアドレス</b>と、届いたポートをテーブルに記録する</td></tr>
+  <tr><td><b>転送</b><br><small>Forwarding</small></td><td>宛先MACがテーブルにある</td><td>そのポートにだけ送る</td></tr>
+  <tr><td><b>フラッディング</b><br><small>Flooding</small></td><td>宛先MACがテーブルにない／ブロードキャスト</td><td>届いたポート<b>以外の全ポート</b>に送る</td></tr>
+  <tr><td><b>フィルタリング</b><br><small>Filtering</small></td><td>宛先が、届いたのと同じポートの先にいる</td><td>どこにも送らずに捨てる</td></tr>
+</table>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>フラッディング（Flooding）</dt><dd>宛先がわからないフレームを、届いたポート以外の全ポートに送ること。「あふれさせる」という意味。</dd>
+    <dt>エージング（Aging）</dt><dd>しばらく通信のない記録をテーブルから消すこと。Ciscoのスイッチでは<b>初期値300秒（5分）</b>。</dd>
+  </dl>
+</div>
+
+<div class="box caution">
+  <span class="box-label">よくある間違い</span>
+  <p>スイッチが学習するのは<b>送信元</b>MACアドレスです。宛先MACアドレスは「どこに送るか」を決めるために<b>テーブルと照らし合わせる</b>だけで、学習には使いません。</p>
+</div>
+
+<h2>コリジョンドメインとブロードキャストドメイン</h2>
+
+<p>「信号がぶつかる可能性のある範囲」と「ブロードキャストが届く範囲」には、それぞれ名前が付いています。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>コリジョンドメイン（Collision Domain）</dt><dd>信号が衝突する可能性のある範囲。<b>スイッチはポートごとに分ける</b>（ハブは分けない）。</dd>
+    <dt>ブロードキャストドメイン（Broadcast Domain）</dt><dd>ブロードキャストが届く範囲。<b>ルーターで区切られる</b>（スイッチはそのまま全ポートに流す）。</dd>
+  </dl>
+</div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 200" role="img" aria-label="ルーターの両側にスイッチがあり、ブロードキャストドメインがルーターで2つに分かれる図" class="svg-text">
+  <rect x="4" y="34" width="150" height="160" rx="12" fill="#fff8e6" stroke="#f0a500" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="206" y="34" width="150" height="160" rx="12" fill="#e8f4fd" stroke="#1e88c8" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="79" y="26" font-size="13" text-anchor="middle" font-weight="700" fill="#8a5a00">ブロードキャストドメイン①</text>
+  <text x="281" y="26" font-size="13" text-anchor="middle" font-weight="700" fill="#0b5a8a">ブロードキャストドメイン②</text>
+  <use href="#ic-router" x="148" y="48" width="64" height="44"/>
+  <use href="#ic-switch" x="47" y="70" width="64" height="44"/>
+  <use href="#ic-switch" x="249" y="70" width="64" height="44"/>
+  <path d="M110 86 L150 72 M210 72 L250 86" stroke="#334155" stroke-width="3"/>
+  <use href="#ic-pc" x="8" y="138" width="56" height="38"/><use href="#ic-pc" x="92" y="138" width="56" height="38"/>
+  <use href="#ic-pc" x="212" y="138" width="56" height="38"/><use href="#ic-pc" x="296" y="138" width="56" height="38"/>
+  <path d="M68 114 L40 140 M90 114 L118 140 M270 114 L242 140 M292 114 L322 140" stroke="#334155" stroke-width="3"/>
+  <text x="180" y="112" font-size="13" text-anchor="middle" font-weight="700">ルーターで区切る</text>
+</svg>
+<figcaption>図：ブロードキャストはルーターを越えない</figcaption>
+</figure>
+
+<h2>CLI演習：MACアドレステーブルを見る</h2>
+<p>SW1のポート1〜3にPCがつながっています。MACアドレステーブルを確認しましょう。</p>
+
+<div id="cli-l31"></div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>学習は<b>送信元</b>MAC、転送先の判断は<b>宛先</b>MAC</li>
+    <li>宛先が不明なユニキャスト・ブロードキャストはフラッディング</li>
+    <li>スイッチはコリジョンドメインを分け、ルーターはブロードキャストドメインを分ける</li>
+    <li>エージングタイムの初期値は300秒</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>スイッチは届いたフレームの送信元を見て、MACアドレステーブルを自動で作る</li>
+    <li>宛先がわかれば転送、わからなければフラッディング</li>
+    <li><code>show mac address-table</code> でテーブルを確認できる</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="3-1"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+(function () {
+  var hide = { show: false }, on = { show: true };
+  Anim.mount("anim-mac", {
+    wait: 3000,
+    init: { "ml-f1": hide, "ml-fb": hide, "ml-fc": hide, "ml-fd": hide, "ml-fr": hide, "ml-fa": hide,
+      "ml-r1": hide, "ml-r2": hide, "ml-empty": on, "ml-xb": hide, "ml-xd": hide },
+    steps: [
+      { cap: "電源を入れたばかりのSW1。MACアドレステーブルは<b>空っぽ</b>です。PC-AがPC-Cにフレームを送ります。",
+        set: { "ml-f1": on } },
+      { cap: "フレームがポート1に届きました。SW1は<b>送信元</b>を見て「PC-Aはポート1の先にいる」と<b>学習</b>します。",
+        set: { "ml-f1": { x: 84, y: 46 }, "ml-r1": { show: true, hl: true }, "ml-empty": hide } },
+      { cap: "宛先のPC-Cはテーブルにありません。そこで、届いたポート1<b>以外の全ポート</b>にコピーを送ります。これが<b>フラッディング</b>です。",
+        set: { "ml-f1": hide, "ml-r1": { hl: false }, "ml-fb": { show: true, x: -84, y: 48 }, "ml-fc": { show: true, x: 84, y: -46 }, "ml-fd": { show: true, x: 84, y: 48 } } },
+      { cap: "PC-BとPC-Dは、宛先MACが自分ではないので<b>捨てます</b>。PC-Cだけが受け取ります。",
+        set: { "ml-fb": hide, "ml-fd": hide, "ml-xb": on, "ml-xd": on } },
+      { cap: "PC-Cが返事を送りました。SW1は送信元を見て「<b>PC-Cはポート3</b>」と学習します。",
+        set: { "ml-fc": hide, "ml-xb": hide, "ml-xd": hide, "ml-fr": { show: true, x: -84, y: 46 }, "ml-r2": { show: true, hl: true } } },
+      { cap: "宛先のPC-Aは、すでにテーブルにあります（ポート1）。だから今度は<b>ポート1にだけ転送</b>します。ほかのPCには届きません。",
+        set: { "ml-fr": hide, "ml-r2": { hl: false }, "ml-fa": { show: true, x: -84, y: -46 } } }
+    ]
+  });
+})();
+CLI.mount("cli-l31", {
+  prompt: "SW1>",
+  banner: "SW1 にコンソール接続しました。",
+  tasks: [
+    { text: "特権EXECモードに入ります。", hint: "<code>enable</code>",
+      cmd: "enable", prompt: "SW1#",
+      explain: [["enable", "特権EXECモードへ"]] },
+    { text: "MACアドレステーブルを表示します。", hint: "<code>show mac address-table</code>（省略形 <code>sh mac add</code>）",
+      cmd: "show mac address-table",
+      output:
+"          Mac Address Table\n" +
+"-------------------------------------------\n" +
+"Vlan    Mac Address       Type        Ports\n" +
+"----    -----------       --------    -----\n" +
+"   1    0a1b.2c00.0001    DYNAMIC     Gi0/1\n" +
+"   1    0a1b.2c00.0002    DYNAMIC     Gi0/2\n" +
+"   1    0a1b.2c00.0003    DYNAMIC     Gi0/3\n" +
+"Total Mac Addresses for this criterion: 3",
+      explain: [["show", "表示する"], ["mac address-table", "MACアドレステーブル"]],
+      note: "<b>Mac Address</b> と <b>Ports</b> の組み合わせが「誰がどこにいるか」です。Type の <b>DYNAMIC</b> は、フレームを見て<b>自動で学習した</b>という意味です（手で登録したものは STATIC）。Vlan は第4章で学びます。" },
+    { text: "Gi0/2 の先にいる機器のMACアドレスだけを表示します。", hint: "<code>show mac address-table interface GigabitEthernet0/2</code>（省略形 <code>sh mac add int g0/2</code>）",
+      cmd: "show mac address-table interface GigabitEthernet0/2",
+      output:
+"          Mac Address Table\n" +
+"-------------------------------------------\n" +
+"Vlan    Mac Address       Type        Ports\n" +
+"----    -----------       --------    -----\n" +
+"   1    0a1b.2c00.0002    DYNAMIC     Gi0/2\n" +
+"Total Mac Addresses for this criterion: 1",
+      explain: [["interface GigabitEthernet0/2", "表示をGi0/2だけにしぼる"]],
+      note: "機器がたくさんあるときは、このように<b>しぼり込んで</b>表示すると見やすくなります。" },
+    { text: "記録が消えるまでの時間（エージングタイム）を確認します。", hint: "<code>show mac address-table aging-time</code>",
+      cmd: "show mac address-table aging-time",
+      output:
+"Global Aging Time:  300\n" +
+"Vlan    Aging Time\n" +
+"----    ----------\n" +
+"   1     300",
+      explain: [["aging-time", "記録を保つ時間（秒）"]],
+      note: "300秒（5分）通信がないMACアドレスは、自動でテーブルから消えます。PCを別のポートにつなぎ替えても、新しい場所を覚え直せるのはこのためです。" },
+    { text: "学習した内容をすべて消して、覚え直させます。", hint: "<code>clear mac address-table dynamic</code>",
+      cmd: "clear mac address-table dynamic",
+      explain: [["clear", "消去する"], ["mac address-table dynamic", "自動で学習した（DYNAMICの）記録"]],
+      note: "消しても、通信が始まればすぐにまた学習します。トラブル調査で「今いる場所を覚え直させたい」ときに使います。" }
+  ]
+});
+</script>
+</body>
+</html>

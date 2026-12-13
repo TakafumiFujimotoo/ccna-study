@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-6 PCの接続トラブルを調べる（Windows/Mac/Linux） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="3-6">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-6</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>3-6 PCの接続トラブルを調べる（Windows/Mac/Linux）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>Windows・Mac・LinuxでIPアドレスなどの設定を確認するコマンドがわかる</li>
+    <li>「どこまで届いているか」を下から順に調べる手順がわかる</li>
+    <li>ping・traceroute・nslookup の結果から、原因の場所を絞り込める</li>
+  </ul>
+</div>
+
+<div class="talk"><p>「インターネットにつながらない！」という相談は、ネットワークの仕事でいちばん多い問い合わせです。v2.0では、<b>Windows・Mac・LinuxのPC側</b>での確認も試験範囲に入りました。OSによってコマンドが少し違うので、表で整理しましょう。</p></div>
+
+<h2>調べる順番：近いところから遠いところへ</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：荷物が届かないとき</span>
+  <p>荷物が届かないとき、いきなり相手の家を疑うのではなく、「伝票は正しく書けている？」「近所の営業所に預けられた？」「途中の配送センターまでは届いた？」と、<b>手前から順番に</b>確かめていきますね。ネットワークも同じです。</p>
+</div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 230" role="img" aria-label="自分の設定、デフォルトゲートウェイ、外のIPアドレス、名前解決の順に確認する手順の図" class="svg-text">
+  <g font-size="14">
+    <rect x="8" y="8" width="344" height="44" rx="10" fill="#fde7e2"/>
+    <text x="20" y="28" font-weight="800" fill="#c2410c">① 自分の設定</text><text x="20" y="45" font-size="12">リンクはつながっている？ IPアドレス・マスク・GW・DNSは正しい？</text>
+    <rect x="8" y="62" width="344" height="44" rx="10" fill="#fff1cc"/>
+    <text x="20" y="82" font-weight="800" fill="#8a5a00">② デフォルトゲートウェイにping</text><text x="20" y="99" font-size="12">同じネットワークの出口（ルーター）まで届く？</text>
+    <rect x="8" y="116" width="344" height="44" rx="10" fill="#dcf3e7"/>
+    <text x="20" y="136" font-weight="800" fill="#1f7a52">③ 外のIPアドレスにping・traceroute</text><text x="20" y="153" font-size="12">ルーターの先まで届く？ どこで止まる？</text>
+    <rect x="8" y="170" width="344" height="44" rx="10" fill="#dbeafe"/>
+    <text x="20" y="190" font-weight="800" fill="#1d4ed8">④ 名前解決（nslookup）</text><text x="20" y="207" font-size="12">www.〜 の名前をIPアドレスに変えられる？（DNS）</text>
+  </g>
+</svg>
+<figcaption>図：手前から順に、どこまで届いているかを確かめる</figcaption>
+</figure>
+
+<h2>OS別のコマンド早見表</h2>
+
+<div class="table-wrap">
+<table class="cmd-table">
+  <tr><th>確認したいこと</th><th>Windows</th><th>Mac（macOS）</th><th>Linux</th></tr>
+  <tr><td>IPアドレス・マスク</td><td>ipconfig</td><td>ifconfig</td><td>ip address（ip a）</td></tr>
+  <tr><td>詳しい情報（MAC・DNS・DHCP）</td><td>ipconfig /all</td><td>ipconfig getpacket en0<br>networksetup -getinfo Wi-Fi</td><td>ip address／resolvectl status</td></tr>
+  <tr><td>デフォルトゲートウェイ</td><td>ipconfig（route print）</td><td>netstat -rn</td><td>ip route</td></tr>
+  <tr><td>通信できるか</td><td>ping</td><td>ping</td><td>ping</td></tr>
+  <tr><td>経路（どこで止まるか）</td><td><b>tracert</b></td><td>traceroute</td><td>traceroute</td></tr>
+  <tr><td>名前解決</td><td>nslookup</td><td>nslookup／dig</td><td>nslookup／dig</td></tr>
+  <tr><td>ARPテーブル</td><td>arp -a</td><td>arp -a</td><td>ip neigh</td></tr>
+  <tr><td>アドレスを取り直す（DHCP）</td><td>ipconfig /release → /renew</td><td>（ネットワーク設定画面で更新）</td><td>dhclient など</td></tr>
+</table>
+</div>
+
+<div class="box caution">
+  <span class="box-label">ひっかけ注意</span>
+  <ul>
+    <li>経路を調べるコマンドは、<b>Windowsだけ tracert</b>、Mac・Linux・Ciscoの機器は <b>traceroute</b>。</li>
+    <li>Windowsの ping は<b>4回</b>送って止まり、Mac・Linux は<b>止めるまで送り続けます</b>（Ctrl＋Cで止める。回数は <code>-c 4</code> で指定）。</li>
+  </ul>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>traceroute（トレースルート）</dt><dd>宛先までの間に通るルーターを順番に表示するコマンド。どこで通信が止まっているかがわかる。</dd>
+    <dt>nslookup（エヌエスルックアップ）</dt><dd>名前（www.example.com など）からIPアドレスをDNSに問い合わせて表示するコマンド。</dd>
+  </dl>
+</div>
+
+<h2>結果から原因を絞り込む</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>症状</th><th>考えられる原因</th></tr>
+  <tr><td>IPアドレスが 169.254.x.x</td><td>DHCPサーバーと話せていない（ケーブル・Wi-Fi・DHCPサーバー・中継設定）</td></tr>
+  <tr><td>GWにpingが通らない</td><td>ケーブル・スイッチ・VLAN、GWのアドレス設定ミス</td></tr>
+  <tr><td>GWは通るが、外のIPに通らない</td><td>ルーターより先（ルーティング・NAT・ファイアウォール）</td></tr>
+  <tr><td>IPアドレスでは通るが、名前では通らない</td><td><b>DNS</b>の設定ミスやDNSサーバーの障害</td></tr>
+</table>
+</div>
+
+<h2>CLI演習①：Windowsで調べる</h2>
+<p>社員から「Webサイトが見られない」と相談されました。そのPC（Windows）のコマンドプロンプトで調べます。</p>
+<div id="cli-l36"></div>
+
+<h2>CLI演習②：Linuxで確認する</h2>
+<p>Linuxのサーバーでも、同じ考え方で確認します。</p>
+<div id="cli-l36b"></div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>Windows：ipconfig /all、tracert ／ Mac：ifconfig ／ Linux：ip address、ip route</li>
+    <li>169.254.x.x ＝ DHCPの失敗、名前だけ失敗 ＝ DNS</li>
+    <li>手前（自分の設定）から順に、GW → 外 → DNS と確かめる</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>OSが違っても、確かめる順番と考え方は同じ</li>
+    <li>ping・traceroute（tracert）・nslookup で「どこまで届くか」を調べる</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="3-6"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l36", {
+  prompt: "C:\\Users\\sato>",
+  banner: "Windowsのコマンドプロンプトを開きました。",
+  tasks: [
+    { text: "まず、IPアドレスの詳しい設定を確認します。", hint: "<code>ipconfig /all</code>",
+      cmd: "ipconfig /all",
+      output:
+"Ethernet adapter イーサネット:\n" +
+"   Physical Address. . . . . . . . . : 0A-1B-2C-00-00-55\n" +
+"   DHCP Enabled. . . . . . . . . . . : Yes\n" +
+"   Autoconfiguration IPv4 Address. . : 169.254.81.20(Preferred)\n" +
+"   Subnet Mask . . . . . . . . . . . : 255.255.0.0\n" +
+"   Default Gateway . . . . . . . . . :\n" +
+"   DNS Servers . . . . . . . . . . . :",
+      explain: [["ipconfig", "IPの設定を表示するWindowsのコマンド"], ["/all", "MACアドレス・DHCP・DNSなどの詳しい情報も表示"]],
+      note: "IPアドレスが <b>169.254.x.x（APIPA）</b>、デフォルトゲートウェイも空っぽ。<b>DHCPでアドレスをもらえていません</b>。ケーブルを確認したら抜けかかっていたので、差し直しました。" },
+    { text: "アドレスをDHCPサーバーからもらい直します。", hint: "<code>ipconfig /renew</code>",
+      cmd: "ipconfig /renew",
+      output:
+"Ethernet adapter イーサネット:\n" +
+"   IPv4 Address. . . . . . . . . . . : 192.168.10.55\n" +
+"   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n" +
+"   Default Gateway . . . . . . . . . : 192.168.10.1",
+      explain: [["/renew", "DHCPサーバーにアドレスを新しく要求する"]],
+      note: "192.168.10.55/24、GW 192.168.10.1 をもらえました。" },
+    { text: "デフォルトゲートウェイまで届くか確認します。", hint: "<code>ping 192.168.10.1</code>",
+      cmd: "ping 192.168.10.1",
+      output:
+"192.168.10.1 に ping を送信しています 32 バイトのデータ:\n" +
+"192.168.10.1 からの応答: バイト数 =32 時間 =1ms TTL=255\n" +
+"192.168.10.1 からの応答: バイト数 =32 時間 <1ms TTL=255\n" +
+"192.168.10.1 からの応答: バイト数 =32 時間 <1ms TTL=255\n" +
+"192.168.10.1 からの応答: バイト数 =32 時間 <1ms TTL=255\n" +
+"    パケット数: 送信 = 4、受信 = 4、損失 = 0 (0% の損失)",
+      explain: [["ping 192.168.10.1", "デフォルトゲートウェイに確認用のパケットを送る（Windowsは4回）"]],
+      note: "4回とも応答あり。ここまではOKです。" },
+    { text: "外のネットワークのサーバー（203.0.113.10）までの経路を調べます。", hint: "Windowsでは <code>tracert 203.0.113.10</code>",
+      cmd: "tracert 203.0.113.10",
+      output:
+"203.0.113.10 へのルートをトレースしています\n" +
+"  1    <1 ms    <1 ms    <1 ms  192.168.10.1\n" +
+"  2     3 ms     2 ms     3 ms  198.51.100.1\n" +
+"  3     8 ms     7 ms     8 ms  203.0.113.10\n" +
+"トレースを完了しました。",
+      explain: [["tracert", "通るルーターを順番に表示（Windows版のtraceroute）"], ["203.0.113.10", "調べたい宛先"]],
+      note: "1番目がGW、2番目がその先のルーター、3番目で宛先に到着。<b>IPアドレスでは外まで届いています</b>。" },
+    { text: "最後に、Webサイトの名前がIPアドレスに変えられるか確認します。", hint: "<code>nslookup www.example.com</code>",
+      cmd: "nslookup www.example.com",
+      output:
+"サーバー:  dns1.corp.example\n" +
+"Address:  192.168.10.53\n\n" +
+"名前:    www.example.com\n" +
+"Address:  203.0.113.80",
+      explain: [["nslookup", "DNSサーバーに名前を問い合わせる"], ["www.example.com", "調べたい名前"]],
+      note: "名前解決もOK。原因は<b>ケーブルの抜けかけによるDHCPの失敗</b>で、もう解決しています。" }
+  ]
+});
+CLI.mount("cli-l36b", {
+  prompt: "admin@web01:~$",
+  banner: "Linuxサーバー web01 にログインしました。",
+  tasks: [
+    { text: "IPアドレスを確認します。", hint: "<code>ip address</code>（省略形 <code>ip a</code> もよく使います）",
+      cmd: "ip address", alt: ["ip a", "ip addr"],
+      output:
+"1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536\n" +
+"    inet 127.0.0.1/8 scope host lo\n" +
+"2: ens33: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500\n" +
+"    link/ether 0a:1b:2c:00:00:77 brd ff:ff:ff:ff:ff:ff\n" +
+"    inet 192.168.20.15/24 brd 192.168.20.255 scope global ens33\n" +
+"    inet6 fe80::81b:2cff:fe00:77/64 scope link",
+      explain: [["ip address", "インターフェースごとのアドレスを表示（Linux）"]],
+      note: "<b>lo</b> はループバック（127.0.0.1）。<b>ens33</b> が実際のNICで、192.168.20.15/24。<b>UP</b> と <b>LOWER_UP</b> はリンクがつながっている印。fe80のリンクローカルも見えます。" },
+    { text: "デフォルトゲートウェイ（経路）を確認します。", hint: "<code>ip route</code>",
+      cmd: "ip route",
+      output:
+"default via 192.168.20.1 dev ens33\n" +
+"192.168.20.0/24 dev ens33 proto kernel scope link src 192.168.20.15",
+      explain: [["ip route", "経路（ルーティングテーブル）を表示"]],
+      note: "<b>default via 192.168.20.1</b> がデフォルトゲートウェイです（第6章で学ぶ「デフォルトルート」）。" },
+    { text: "GWに4回だけpingを送ります。", hint: "<code>ping -c 4 192.168.20.1</code>",
+      cmd: "ping -c 4 192.168.20.1",
+      output:
+"64 bytes from 192.168.20.1: icmp_seq=1 ttl=255 time=0.61 ms\n" +
+"64 bytes from 192.168.20.1: icmp_seq=2 ttl=255 time=0.48 ms\n" +
+"64 bytes from 192.168.20.1: icmp_seq=3 ttl=255 time=0.52 ms\n" +
+"64 bytes from 192.168.20.1: icmp_seq=4 ttl=255 time=0.50 ms\n" +
+"4 packets transmitted, 4 received, 0% packet loss",
+      explain: [["ping", "確認用のパケットを送る"], ["-c 4", "4回で止める（指定しないと送り続ける）"]],
+      note: "Linuxでは <code>-c</code> で回数を指定します。0% packet loss で問題なしです。" }
+  ]
+});
+</script>
+</body>
+</html>
