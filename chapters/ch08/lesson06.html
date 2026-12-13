@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8-6 SNMP | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="8-6">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-6</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>8-6 SNMP</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>マネージャー・エージェント・MIBの関係がわかる</li>
+    <li>Get・Set・Trap・Inform の違いがわかる</li>
+    <li>SNMPv2c と SNMPv3 の違い（安全性）を説明できる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>機器が100台あったら、1台ずつログインしてCPUの使用率やポートの状態を確認するのは大変です。<b>SNMP</b>を使えば、管理用のサーバーから全部の機器の状態をまとめて見張れます。v2.0の分野5に含まれます。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>病院のナースステーション（マネージャー）を想像してください。看護師さんは定期的に各病室を回って、体温や血圧を<b>聞き取り</b>（Get）ます。患者さんに異変があれば、病室から<b>ナースコール</b>（Trap）で知らせます。各患者さんの記録用紙の項目（体温・血圧…）が決まっているのが <b>MIB</b> です。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>SNMP</dt><dd>Simple Network Management Protocol。ネットワーク機器の状態を、管理サーバーから集めたり、異常を知らせてもらったりするためのしくみ。</dd>
+  <dt>SNMPマネージャー（NMS）</dt><dd>情報を集めて表示する管理用のサーバー・ソフト。Network Management Station。</dd>
+  <dt>SNMPエージェント</dt><dd>機器の中で動き、マネージャーの問い合わせに答えたり、異常を知らせたりするプログラム。</dd>
+  <dt>MIB・OID</dt><dd>MIB（Management Information Base）は、機器から取り出せる情報の一覧表。1つ1つの項目には OID（Object Identifier）という番号が付いている（例：1.3.6.1.2.1.1.5.0＝機器の名前）。</dd>
+</dl></div>
+
+<div class="anim" id="anim-snmp">
+  <div class="anim-head">アニメーション：聞き取り（Get）とナースコール（Trap）</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 200" role="img" aria-label="SNMPマネージャーがエージェントにGetで情報を問い合わせ、エージェントが応答する。ポートが落ちるとエージェントからTrapが送られるアニメーション" class="svg-text">
+    <path d="M78 90 H270" stroke="#334155" stroke-width="3"/>
+    <use href="#ic-server" x="20" y="64" width="56" height="52"/>
+    <use href="#ic-router" x="270" y="68" width="64" height="44"/>
+    <g font-size="13" font-weight="700" text-anchor="middle"><text x="48" y="134">マネージャー</text><text x="302" y="134">エージェント</text></g>
+    <g font-size="11" text-anchor="middle" fill="#5b6475"><text x="48" y="150">UDP 162で待つ</text><text x="302" y="150">UDP 161で待つ</text></g>
+    <g id="sn-m"><rect x="80" y="44" width="120" height="34" rx="6" fill="#fff1cc" stroke="#d4a017" class="a-fill"/>
+      <text class="a-text" x="140" y="58" font-size="12" text-anchor="middle" font-weight="800">Get</text>
+      <text id="sn-s" x="140" y="72" font-size="11" text-anchor="middle">CPU使用率は？</text></g>
+    <text id="sn-msg" x="180" y="186" font-size="13" text-anchor="middle" font-weight="700" fill="#0f3d91"></text>
+    <text id="sn-x" x="302" y="60" font-size="13" text-anchor="middle" font-weight="800" fill="#e0533d">Gi0/2 down!</text>
+  </svg>
+  </div>
+</div>
+
+<h2>SNMPのメッセージ</h2>
+<div class="table-wrap"><table>
+<tr><th>メッセージ</th><th>向き</th><th>意味</th></tr>
+<tr><td><b>Get</b>（GetNext・GetBulk）</td><td>マネージャー → エージェント</td><td>情報をください（GetNextは次の項目、GetBulkはまとめて）</td></tr>
+<tr><td><b>Set</b></td><td>マネージャー → エージェント</td><td>この値に変えてください（設定の変更）</td></tr>
+<tr><td><b>Trap</b></td><td>エージェント → マネージャー</td><td>異常が起きました！（届いたか確認しない、送りっぱなし）</td></tr>
+<tr><td><b>Inform</b></td><td>エージェント → マネージャー</td><td>異常が起きました！（届いたら返事をもらう。確実）</td></tr>
+</table></div>
+<p class="note">マネージャーからの問い合わせはエージェントの <b>UDP 161</b> へ、Trap・Inform はマネージャーの <b>UDP 162</b> へ送られます。</p>
+
+<h2>バージョンの違い</h2>
+<div class="table-wrap"><table>
+<tr><th>バージョン</th><th>認証</th><th>暗号化</th><th>説明</th></tr>
+<tr><td>v1</td><td>コミュニティ名（平文）</td><td>✕</td><td>最初のバージョン</td></tr>
+<tr><td>v2c</td><td>コミュニティ名（平文）</td><td>✕</td><td>GetBulk・Informが追加。今もよく使われるが、安全ではない</td></tr>
+<tr><td><b>v3</b></td><td><b>ユーザー名＋パスワード</b></td><td><b>○</b></td><td>認証と暗号化ができる、安全なバージョン</td></tr>
+</table></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>コミュニティ名（Community String）</dt><dd>SNMPv1/v2cの「合言葉」。読み取り専用（RO）と読み書き（RW）がある。暗号化されないので、通信を盗み見られるとわかってしまう。</dd>
+</dl></div>
+
+<div class="table-wrap"><table>
+<tr><th>SNMPv3のセキュリティレベル</th><th>認証</th><th>暗号化</th></tr>
+<tr><td>noAuthNoPriv</td><td>✕（ユーザー名だけ）</td><td>✕</td></tr>
+<tr><td>authNoPriv</td><td>○</td><td>✕</td></tr>
+<tr><td><b>authPriv</b></td><td><b>○</b></td><td><b>○</b>（いちばん安全）</td></tr>
+</table></div>
+
+<h2>設定コマンド</h2>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>snmp-server community Ro-Watch ro</td><td>（v2c）読み取り専用のコミュニティ名を設定</td></tr>
+<tr><td>snmp-server group NETOPS v3 priv</td><td>（v3）グループを作り、セキュリティレベルを authPriv（priv）にする</td></tr>
+<tr><td>snmp-server user nmsuser NETOPS v3 auth sha Auth-Pass1 priv aes 128 Priv-Pass1</td><td>（v3）ユーザーを作り、認証（SHA）と暗号化（AES128）のパスワードを決める</td></tr>
+<tr><td>snmp-server host 192.0.2.30 version 3 priv nmsuser</td><td>Trapの送り先のマネージャー</td></tr>
+<tr><td>snmp-server enable traps</td><td>Trapを送るようにする</td></tr>
+<tr><td>snmp-server location Tokyo-3F</td><td>機器の設置場所（マネージャーに表示される）</td></tr>
+</table></div>
+
+<h2>CLIで練習しよう</h2>
+<p>R1に、安全な SNMPv3（authPriv）を設定します。</p>
+<div class="cli" id="cli-l86"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>マネージャーが <b>Get・Set</b>、エージェントが <b>Trap・Inform</b>。Informは確認応答あり</li>
+  <li>エージェントは <b>UDP 161</b>、マネージャー（Trap受信）は <b>UDP 162</b></li>
+  <li>v1/v2c はコミュニティ名（平文）。<b>v3 は認証＋暗号化</b>（authPriv）</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>SNMPは、マネージャーがエージェントの情報（MIB）を集め、異常はTrapで知らせてもらうしくみ</li>
+  <li>今使うなら SNMPv3（authPriv）</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="8-6"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+(function () {
+  function msg(t, f, x) { return { show: true, text: t, fill: f, x: x }; }
+  Anim.mount("anim-snmp", {
+    wait: 2600,
+    init: { "sn-m": { show: false, x: 0, text: "Get", fill: "#fff1cc" }, "sn-s": { text: "" }, "sn-msg": { text: "" }, "sn-x": { show: false } },
+    steps: [
+      { cap: "左がSNMPの<b>マネージャー</b>（管理サーバー）、右がSNMPの<b>エージェント</b>が動いているルーターです。" },
+      { cap: "マネージャーが定期的に <b>Get</b> で「CPU使用率は？」と聞きます（エージェントの UDP 161 へ）。",
+        set: { "sn-m": msg("Get", "#fff1cc", 0), "sn-s": { text: "CPU使用率は？" }, "sn-msg": { text: "マネージャー → エージェント" } } },
+      { cap: "エージェントは MIB の中から値を取り出して「12%です」と答えます（Response）。",
+        set: { "sn-m": msg("Response", "#dbeafe", 70), "sn-s": { text: "12% です" }, "sn-msg": { text: "エージェント → マネージャー" } } },
+      { cap: "あっ、ルーターのポート Gi0/2 が down しました！",
+        set: { "sn-m": { show: false }, "sn-msg": { text: "" }, "sn-x": { show: true, hl: true } } },
+      { cap: "エージェントは、聞かれるのを待たずに <b>Trap</b> で「Gi0/2 が down しました」と知らせます（マネージャーの UDP 162 へ）。マネージャーの画面で警告が表示されます。",
+        set: { "sn-m": msg("Trap", "#fde7e2", 70), "sn-s": { text: "Gi0/2 down!" }, "sn-msg": { text: "エージェント → マネージャー（自分から）" } } }
+    ]
+  });
+})();
+CLI.mount("cli-l86", {
+  prompt: "R1#",
+  banner: "R1 にログインしています。マネージャーは 192.0.2.30 です。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "SNMPv3のグループ NETOPS を、認証＋暗号化（priv）で作ります。", hint: "<code>snmp-server group NETOPS v3 priv</code>",
+      cmd: "snmp-server group NETOPS v3 priv",
+      explain: [["snmp-server group NETOPS", "NETOPS というグループ"], ["v3 priv", "SNMPv3、authPriv（認証と暗号化）"]] },
+    { text: "ユーザー nmsuser を作り、認証は SHA（パスワード Auth-Pass1）、暗号化は AES128（パスワード Priv-Pass1）にします。", hint: "<code>snmp-server user nmsuser NETOPS v3 auth sha Auth-Pass1 priv aes 128 Priv-Pass1</code>",
+      cmd: "snmp-server user nmsuser NETOPS v3 auth sha Auth-Pass1 priv aes 128 Priv-Pass1",
+      explain: [["snmp-server user nmsuser NETOPS v3", "NETOPSグループのv3ユーザー nmsuser"], ["auth sha Auth-Pass1", "認証の方式（SHA）とパスワード"], ["priv aes 128 Priv-Pass1", "暗号化の方式（AES 128ビット）とパスワード"]] },
+    { text: "Trapの送り先を 192.0.2.30 にします。", hint: "<code>snmp-server host 192.0.2.30 version 3 priv nmsuser</code>",
+      cmd: "snmp-server host 192.0.2.30 version 3 priv nmsuser",
+      explain: [["snmp-server host 192.0.2.30", "Trapの送り先（マネージャー）"], ["version 3 priv nmsuser", "v3・authPriv・ユーザーnmsuserで送る"]] },
+    { text: "Trapを送るようにします。", hint: "<code>snmp-server enable traps</code>",
+      cmd: "snmp-server enable traps", explain: [["snmp-server enable traps", "異常をTrapで知らせる"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "作ったユーザーを確認します。", hint: "<code>show snmp user</code>",
+      cmd: "show snmp user",
+      output:
+"User name: nmsuser\n" +
+"Engine ID: 800000090300001A2B3C4D01\n" +
+"storage-type: nonvolatile        active\n" +
+"Authentication Protocol: SHA\n" +
+"Privacy Protocol: AES128\n" +
+"Group-name: NETOPS",
+      explain: [["show snmp user", "SNMPv3のユーザー情報"]],
+      note: "認証は SHA、暗号化は AES128。パスワードは表示されません。" }
+  ]
+});
+</script>
+</body>
+</html>

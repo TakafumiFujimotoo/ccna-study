@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8-5 Syslogとログの重要度 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="8-5">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-5</span><span class="badge">⏱ 約15分</span><span class="badge">CLI演習</span></div>
+<h1>8-5 Syslogとログの重要度</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>ログの送り先（コンソール・バッファ・端末・Syslogサーバー）を区別できる</li>
+    <li>「重大度○以上を送る」という設定の意味がわかる</li>
+    <li>ログの時刻をそろえるためのNTPの役割がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>5-5では、ログの読み方と重大度（0〜7）を学びました。今回は、たくさんの機器のログを<b>1か所に集める</b>Syslogサーバーのしくみと設定です。v2.0の分野5（運用・管理）に含まれています。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>お店がたくさんある会社で、各店の「日報」を店の中に置いたままだと、本社は全体の様子がわかりません。そこで、全店の日報を<b>本社の書庫</b>に毎日送ってもらいます。さらに、全店の時計がずれていたら、どの店で何が先に起きたかわからないので、<b>時計を合わせる</b>ルールも作ります。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>Syslog</dt><dd>機器のログを、ネットワーク経由でSyslogサーバーに送るしくみ。UDP 514番を使う。</dd>
+  <dt>Syslogサーバー</dt><dd>たくさんの機器のログを受け取って保存する「書庫」の役のサーバー。</dd>
+  <dt>NTP</dt><dd>Network Time Protocol。機器の時計を、時刻の基準になるサーバーに合わせるしくみ。UDP 123番。</dd>
+</dl></div>
+
+<h2>ログの送り先</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 200" role="img" aria-label="ルーターのログの送り先。コンソール、メモリーのバッファ、SSHでつないだ端末、Syslogサーバーの4つ" class="svg-text">
+  <use href="#ic-router" x="150" y="76" width="60" height="44"/>
+  <text x="180" y="138" font-size="13" text-anchor="middle" font-weight="700">R1</text>
+  <g stroke="#94a3b8" stroke-width="2.5"><path d="M150 90 L96 46 M210 90 L264 46 M150 106 L96 150 M210 106 L264 150"/></g>
+  <g font-size="12">
+    <rect x="4" y="12" width="124" height="44" rx="8" fill="#e6ecf6"/><text x="66" y="30" text-anchor="middle" font-weight="800">① コンソール</text><text x="66" y="48" text-anchor="middle">logging console</text>
+    <rect x="232" y="12" width="124" height="44" rx="8" fill="#e6ecf6"/><text x="294" y="30" text-anchor="middle" font-weight="800">② バッファ</text><text x="294" y="48" text-anchor="middle">logging buffered</text>
+    <rect x="4" y="142" width="124" height="44" rx="8" fill="#e6ecf6"/><text x="66" y="160" text-anchor="middle" font-weight="800">③ SSHの画面</text><text x="66" y="178" text-anchor="middle">terminal monitor</text>
+    <rect x="232" y="142" width="124" height="44" rx="8" fill="#dcf3e7"/><text x="294" y="160" text-anchor="middle" font-weight="800">④ Syslogサーバー</text><text x="294" y="178" text-anchor="middle">logging host</text>
+  </g>
+</svg>
+<figcaption>図：ログの4つの送り先</figcaption>
+</figure>
+<div class="table-wrap"><table>
+<tr><th>送り先</th><th>説明</th></tr>
+<tr><td>① コンソール</td><td>コンソールケーブルでつないだ画面に出る（初期値で有効）</td></tr>
+<tr><td>② バッファ</td><td>機器のメモリーにためておく。<code>show logging</code> で見る。再起動すると消える</td></tr>
+<tr><td>③ SSH・Telnetの画面</td><td>初期値では出ない。ログインした画面で <code>terminal monitor</code> を打つと出る</td></tr>
+<tr><td>④ Syslogサーバー</td><td>ネットワーク経由で外部に保存。機器が壊れてもログが残る</td></tr>
+</table></div>
+
+<h2>「重大度○以上」の決め方</h2>
+<p>送り先ごとに、<b>どの重大度まで送るか</b>を決められます。レベルを指定すると、<b>その数字以下（＝それより深刻なもの）すべて</b>が送られます。</p>
+<div class="table-wrap"><table>
+<tr><th>数字</th><th>名前</th><th>logging trap warnings（4）なら</th></tr>
+<tr><td>0</td><td>emergencies（緊急）</td><td>送る</td></tr>
+<tr><td>1</td><td>alerts（警報）</td><td>送る</td></tr>
+<tr><td>2</td><td>critical（重大）</td><td>送る</td></tr>
+<tr><td>3</td><td>errors（エラー）</td><td>送る</td></tr>
+<tr><td>4</td><td><b>warnings（警告）</b></td><td><b>送る</b></td></tr>
+<tr><td>5</td><td>notifications（通知）</td><td>送らない</td></tr>
+<tr><td>6</td><td>informational（情報）</td><td>送らない</td></tr>
+<tr><td>7</td><td>debugging（デバッグ）</td><td>送らない</td></tr>
+</table></div>
+<p class="note">覚え方の例：「<b>E</b>very <b>A</b>wesome <b>C</b>isco <b>E</b>ngineer <b>W</b>ill <b>N</b>eed <b>I</b>ce-cream <b>D</b>aily」（頭文字が0〜7の順）。</p>
+
+<h2>設定コマンド</h2>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>logging host 192.0.2.20</td><td>Syslogサーバーのアドレスを設定</td></tr>
+<tr><td>logging trap warnings</td><td>Syslogサーバーに送る重大度（4以下を送る）。数字で <code>logging trap 4</code> とも書ける</td></tr>
+<tr><td>logging buffered 16384 informational</td><td>バッファの大きさと、ためる重大度</td></tr>
+<tr><td>logging console errors</td><td>コンソールに出す重大度</td></tr>
+<tr><td>service timestamps log datetime msec</td><td>ログに日付・時刻（ミリ秒まで）を付ける</td></tr>
+<tr><td>ntp server 192.0.2.123</td><td>NTPサーバーに時計を合わせる</td></tr>
+<tr><td>show ntp status</td><td>時計が合っているか（synchronized）を確認</td></tr>
+<tr><td>show logging</td><td>ログの設定とバッファの中身</td></tr>
+</table></div>
+
+<div class="box caution"><span class="box-label">つまずきポイント</span>
+<ul>
+  <li>debugging（7）まで送ると、ログが大量になりサーバーや回線に負担がかかる</li>
+  <li>時計がずれていると、複数の機器のログを並べたときに順番がわからなくなる。<b>NTPで時刻合わせ</b>は必須</li>
+</ul></div>
+
+<h2>CLIで練習しよう</h2>
+<p>R1のログを、Syslogサーバー（192.0.2.20）に送るようにします。</p>
+<div class="cli" id="cli-l85"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>Syslogは <b>UDP 514</b>、NTPは <b>UDP 123</b></li>
+  <li><code>logging trap 4</code> は「0〜4を送る」。数字が<b>小さいほど深刻</b></li>
+  <li><code>terminal monitor</code> を打たないと、SSHの画面にログは出ない</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>ログはSyslogサーバーに集めると、まとめて管理でき、機器が壊れても残る</li>
+  <li>重大度で送る量を決め、NTPで時刻をそろえる</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="8-5"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l85", {
+  prompt: "R1#",
+  banner: "R1 にログインしています。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "ログにミリ秒までの日時を付けます。", hint: "<code>service timestamps log datetime msec</code>",
+      cmd: "service timestamps log datetime msec",
+      explain: [["service timestamps log", "ログに時刻を付ける"], ["datetime msec", "日付と時刻（ミリ秒まで）の形で"]] },
+    { text: "時計をNTPサーバー 192.0.2.123 に合わせます。", hint: "<code>ntp server 192.0.2.123</code>",
+      cmd: "ntp server 192.0.2.123", explain: [["ntp server 192.0.2.123", "このNTPサーバーの時刻に合わせる"]] },
+    { text: "Syslogサーバーを 192.0.2.20 に設定します。", hint: "<code>logging host 192.0.2.20</code>",
+      cmd: "logging host 192.0.2.20", explain: [["logging host 192.0.2.20", "ログの送り先のSyslogサーバー"]] },
+    { text: "重大度4（warnings）以下を送るようにします。", hint: "<code>logging trap warnings</code>（logging trap 4 でもOK）",
+      cmd: "logging trap warnings", alt: ["logging trap 4"],
+      explain: [["logging trap warnings", "0〜4（emergencies〜warnings）をSyslogサーバーに送る"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "ログの設定を確認します。", hint: "<code>show logging</code>",
+      cmd: "show logging",
+      output:
+"Syslog logging: enabled (0 messages dropped, 0 flushes, 0 overruns)\n" +
+"    Console logging: level debugging, 42 messages logged\n" +
+"    Buffer logging:  level debugging, 42 messages logged\n" +
+"    Trap logging: level warnings, 3 message lines logged\n" +
+"        Logging to 192.0.2.20  (udp port 514), 3 message lines logged\n\n" +
+"*Mar  3 2027 10:02:31.118: %SYS-5-CONFIG_I: Configured from console by admin on vty0",
+      explain: [["show logging", "ログの設定と中身"]],
+      note: "Trap logging: level warnings、Logging to 192.0.2.20（udp port 514）。時刻にミリ秒（.118）が付きました。" },
+    { text: "時計が合っているか確認します。", hint: "<code>show ntp status</code>",
+      cmd: "show ntp status",
+      output:
+"Clock is synchronized, stratum 3, reference is 192.0.2.123\n" +
+"nominal freq is 250.0000 Hz, actual freq is 250.0001 Hz, precision is 2**18",
+      explain: [["show ntp status", "NTPの同期状態"]],
+      note: "Clock is <b>synchronized</b>（同期済み）。stratum は「基準時計から何段目か」を表します。" }
+  ]
+});
+</script>
+</body>
+</html>

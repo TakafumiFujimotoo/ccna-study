@@ -125,14 +125,16 @@ window.COURSE = {
     {
       no: 8, id: "ch08", color: "#b7791f", title: "ネットワークサービス",
       desc: "DHCP、DNSレコード、NAT/PAT、SFTP/SCP、Syslog、SNMP。",
+      quizFile: "data/quiz/ch08.js",
+      test: "chapters/ch08/test.html",
       lessons: [
-        { id: "8-1", title: "DHCP（サーバー・クライアント・リレー）" },
-        { id: "8-2", title: "DNSとレコードの種類" },
-        { id: "8-3", title: "NATとPAT" },
-        { id: "8-4", title: "SFTP/SCPで設定ファイルを扱う" },
-        { id: "8-5", title: "Syslogとログの重要度" },
-        { id: "8-6", title: "SNMP" },
-        { id: "8-7", title: "Packet Tracer演習：DHCPとNAT" }
+        { id: "8-1", title: "DHCP（サーバー・クライアント・リレー）", file: "chapters/ch08/lesson01.html", min: 20 },
+        { id: "8-2", title: "DNSとレコードの種類", file: "chapters/ch08/lesson02.html", min: 20 },
+        { id: "8-3", title: "NATとPAT", file: "chapters/ch08/lesson03.html", min: 20 },
+        { id: "8-4", title: "SFTP/SCPで設定ファイルを扱う", file: "chapters/ch08/lesson04.html", min: 15 },
+        { id: "8-5", title: "Syslogとログの重要度", file: "chapters/ch08/lesson05.html", min: 15 },
+        { id: "8-6", title: "SNMP", file: "chapters/ch08/lesson06.html", min: 20 },
+        { id: "8-7", title: "Packet Tracer演習：DHCPとNAT", file: "chapters/ch08/lesson07.html", min: 30 }
       ]
     },
     {

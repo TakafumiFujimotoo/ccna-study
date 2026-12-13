@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8-2 DNSとレコードの種類 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="8-2">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-2</span><span class="badge">⏱ 約20分</span></div>
+<h1>8-2 DNSとレコードの種類</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>名前からIPアドレスを調べる流れ（名前解決）がわかる</li>
+    <li>DNSレコード（A・AAAA・CNAME・MX・NS・PTR など）の役割を区別できる</li>
+    <li>ルーターやPCで名前解決を確認するコマンドがわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>DNSは1-7で「名前をIPアドレスに変える電話帳」として少し登場しました。v2.0では「<b>DNSレコードの種類</b>を説明できる」ことがはっきり出題範囲に入りました。このレッスンで、電話帳の中身を詳しく見ていきます。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>知らない会社の電話番号を調べたいとき、まず<b>近くの案内係</b>（いつものDNSサーバー）に聞きます。案内係が知らなければ、「国の総合案内（ルート）」→「業界別の案内（.com など）」→「その会社の受付（担当のDNSサーバー）」と順に聞いて回り、答えを持ち帰ってくれます。一度調べた番号は、しばらくメモしておきます（キャッシュ）。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>名前解決（Name Resolution）</dt><dd>ドメイン名（www.example.com）から、IPアドレスを調べること。</dd>
+  <dt>ドメイン名（Domain Name）</dt><dd>インターネット上の住所の名前。右から順に「.（ルート）→ com → example → www」と階層になっている。</dd>
+  <dt>権威DNSサーバー（Authoritative）</dt><dd>そのドメインの正式な情報（レコード）を持っている担当のDNSサーバー。</dd>
+  <dt>キャッシュDNSサーバー（Recursive Resolver）</dt><dd>PCの代わりに、あちこちに問い合わせて答えを探してくれるDNSサーバー。答えを一定時間（TTL）覚えておく。</dd>
+</dl></div>
+
+<h2>名前解決の流れ</h2>
+<div class="anim" id="anim-dns">
+  <div class="anim-head">アニメーション：www.example.com のアドレスを探す</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 240" role="img" aria-label="PCがキャッシュDNSサーバーに問い合わせ、キャッシュDNSサーバーがルート、comのサーバー、example.comの権威サーバーに順に問い合わせて答えを返すアニメーション" class="svg-text">
+    <use href="#ic-pc" x="10" y="96" width="48" height="36"/>
+    <use href="#ic-server" x="110" y="90" width="48" height="46"/>
+    <use href="#ic-server" x="290" y="6" width="44" height="42"/>
+    <use href="#ic-server" x="290" y="92" width="44" height="42"/>
+    <use href="#ic-server" x="290" y="178" width="44" height="42"/>
+    <g font-size="12" font-weight="700" text-anchor="middle">
+      <text x="34" y="148">PC</text><text x="134" y="152">キャッシュDNS</text>
+      <text x="356" y="60" text-anchor="end">ルート（.）</text><text x="356" y="146" text-anchor="end">.com 担当</text><text x="356" y="232" text-anchor="end">example.com 担当</text>
+    </g>
+    <g stroke="#cbd5e1" stroke-width="2"><path d="M58 114 H110"/><path d="M158 106 L290 30 M158 113 H290 M158 120 L290 198"/></g>
+    <g id="dn-q"><rect x="40" y="70" width="116" height="22" rx="5" fill="#fff1cc" stroke="#d4a017" class="a-fill"/><text class="a-text" x="98" y="86" font-size="12" text-anchor="middle" font-weight="700">www.example.com？</text></g>
+    <g id="dn-a1"><rect x="170" y="38" width="106" height="22" rx="5" fill="#e6ecf6"/><text x="223" y="54" font-size="12" text-anchor="middle">.com はあっちへ</text></g>
+    <g id="dn-a2"><rect x="170" y="88" width="106" height="22" rx="5" fill="#e6ecf6"/><text x="223" y="104" font-size="11" text-anchor="middle">example.com はあっち</text></g>
+    <g id="dn-a3"><rect x="170" y="140" width="106" height="22" rx="5" fill="#dcf3e7"/><text x="223" y="156" font-size="12" text-anchor="middle" font-weight="700">203.0.113.80</text></g>
+    <g id="dn-ans"><rect x="2" y="176" width="110" height="38" rx="6" fill="#dcf3e7" stroke="#2e8b57"/><text x="57" y="192" font-size="11" text-anchor="middle">答え：203.0.113.80</text><text x="57" y="207" font-size="11" text-anchor="middle">（しばらく覚える）</text></g>
+  </svg>
+  </div>
+</div>
+
+<h2>DNSレコードの種類</h2>
+<p>DNSサーバーは、情報を<b>レコード</b>という1行ずつのデータで持っています。行をタップすると、例が開きます。</p>
+<div class="cap rt">
+  <div class="cap-head">レコード ／ 役割（タップで例）</div>
+  <details><summary><span class="pr c-c">A</span><span>名前 → <b>IPv4</b>アドレス</span></summary>
+    <div class="dt"><code>www.example.com.  A  203.0.113.80</code><br>いちばん基本のレコード。</div></details>
+  <details><summary><span class="pr c-o">AAAA</span><span>名前 → <b>IPv6</b>アドレス</span></summary>
+    <div class="dt"><code>www.example.com.  AAAA  2001:db8:80::80</code><br>「クアッドA」と読みます。Aの4倍（128ビット）のアドレスなのでAが4つ。</div></details>
+  <details><summary><span class="pr c-s">CNAME</span><span>名前 → <b>別の名前</b>（別名）</span></summary>
+    <div class="dt"><code>shop.example.com.  CNAME  www.example.com.</code><br>「shop は www の別名です」。本当のアドレスは www のAレコードを見る。</div></details>
+  <details><summary><span class="pr c-d">MX</span><span>そのドメインの<b>メールサーバー</b></span></summary>
+    <div class="dt"><code>example.com.  MX  10 mail.example.com.</code><br>「@example.com あてのメールは mail.example.com へ」。数字（優先度）が<b>小さい</b>サーバーほど優先。</div></details>
+  <details><summary><span class="pr c-l">NS</span><span>そのドメインを担当する<b>DNSサーバー</b></span></summary>
+    <div class="dt"><code>example.com.  NS  ns1.example.com.</code><br>「example.com のことは ns1 に聞いて」。上の階層からの案内に使われる。</div></details>
+  <details><summary><span class="pr c-c">PTR</span><span><b>IPアドレス → 名前</b>（逆引き）</span></summary>
+    <div class="dt"><code>80.113.0.203.in-addr.arpa.  PTR  www.example.com.</code><br>アドレスから名前を調べるときに使う。ログに名前を表示したいときなど。</div></details>
+  <details><summary><span class="pr c-o">SOA</span><span>ゾーン全体の<b>管理情報</b></span></summary>
+    <div class="dt">担当サーバー、管理者、更新番号など、そのドメインの情報の「表紙」。</div></details>
+  <details><summary><span class="pr c-s">TXT</span><span>自由な<b>文字</b>の情報</span></summary>
+    <div class="dt">ドメインの持ち主の確認や、なりすましメール対策の設定などに使われる。</div></details>
+</div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>正引き・逆引き</dt><dd>名前からアドレスを調べるのが正引き（A・AAAA）、アドレスから名前を調べるのが逆引き（PTR）。</dd>
+  <dt>TTL（DNS）</dt><dd>レコードをキャッシュしておいてよい時間（秒）。IPヘッダーのTTLとは別物。</dd>
+</dl></div>
+
+<h2>確認に使うコマンド</h2>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>どこで</th><th>意味</th></tr>
+<tr><td>nslookup www.example.com</td><td>PC</td><td>名前解決の結果を表示（3-6）</td></tr>
+<tr><td>nslookup -type=mx example.com</td><td>PC</td><td>MXレコードを調べる</td></tr>
+<tr><td>ipconfig /displaydns</td><td>Windows</td><td>PCが覚えているDNSのキャッシュを表示</td></tr>
+<tr><td>ip domain-lookup</td><td>ルーター</td><td>ルーターでの名前解決を有効にする（初期値で有効）</td></tr>
+<tr><td>ip name-server 192.0.2.53</td><td>ルーター</td><td>ルーターが使うDNSサーバーを設定</td></tr>
+<tr><td>no ip domain-lookup</td><td>ルーター</td><td>打ち間違えたコマンドを名前と思って調べに行き、待たされるのを防ぐ</td></tr>
+</table></div>
+<p class="note">DNSはふだん <b>UDP 53番</b>を使います。大きな応答や、サーバー同士でデータをまとめてコピーする（ゾーン転送）ときは <b>TCP 53番</b>を使います。</p>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li><b>A＝IPv4、AAAA＝IPv6、CNAME＝別名、MX＝メール、NS＝担当DNS、PTR＝逆引き</b></li>
+  <li>MXの優先度は<b>小さいほど優先</b></li>
+  <li>DNSは UDP/TCP 53</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>キャッシュDNSが、ルート → TLD → 権威DNS と聞いて回り、答えを覚える</li>
+  <li>レコードの種類で、何の情報か（IPv4・IPv6・別名・メール・逆引き）が決まる</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="8-2"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script>
+(function () {
+  var hide = { show: false }, on = { show: true };
+  Anim.mount("anim-dns", {
+    wait: 2600,
+    init: { "dn-q": { show: false, x: 0, y: 0, text: "www.example.com？" }, "dn-a1": hide, "dn-a2": hide, "dn-a3": hide, "dn-ans": hide },
+    steps: [
+      { cap: "PCのブラウザに www.example.com と入力しました。PCはまず、設定されている<b>キャッシュDNSサーバー</b>に聞きます。",
+        set: { "dn-q": { show: true, x: 0, y: 0 } } },
+      { cap: "キャッシュDNSは答えを覚えていなかったので、<b>ルートDNSサーバー</b>に聞きます。ルートは「.com のことは .com 担当に聞いて」と案内します。",
+        set: { "dn-q": { x: 110, y: -50 }, "dn-a1": on } },
+      { cap: "<b>.com 担当</b>に聞くと、「example.com のことは、その担当サーバーに聞いて」（NSレコード）と案内されます。",
+        set: { "dn-q": hide, "dn-a2": on } },
+      { cap: "<b>example.com の権威DNSサーバー</b>に聞くと、Aレコード「www.example.com は <b>203.0.113.80</b>」という答えが返ってきました。",
+        set: { "dn-a3": { show: true, hl: true } } },
+      { cap: "キャッシュDNSはPCに答えを返し、自分も<b>TTLの時間だけ覚えて</b>おきます。次に誰かが同じ名前を聞いたら、すぐ答えられます。",
+        set: { "dn-a3": on, "dn-ans": { show: true, hl: true } } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

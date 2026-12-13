@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8-4 SFTP/SCPで設定ファイルを扱う | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="8-4">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-4</span><span class="badge">⏱ 約15分</span><span class="badge">CLI演習</span></div>
+<h1>8-4 SFTP/SCPで設定ファイルを扱う</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>機器とサーバーの間でファイルをやり取りする目的がわかる</li>
+    <li>TFTP・FTP・SCP・SFTP の違い（安全かどうか）を区別できる</li>
+    <li>SSHを準備し、SCPで設定をバックアップするコマンドがわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>ルーターの設定を別の場所に<b>バックアップ</b>したり、新しいソフトウェア（IOS）を機器に入れたりするには、ファイルを転送する必要があります。v2.0では、<b>安全な転送方法（SFTP/SCP）</b>で設定ファイルやイメージを扱うことが出題範囲に入りました。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>大事な書類を届けるとき、<b>はがき</b>（TFTP・FTP）で送ると、配達の途中で誰でも中身を読めてしまいます。<b>鍵付きのケース</b>（SCP・SFTP）に入れて送れば、途中で見られても中身はわかりません。設定ファイルにはパスワードなどが入っているので、鍵付きで送るのが今の常識です。</p></div>
+
+<h2>ファイル転送の方法の比較</h2>
+<div class="table-wrap"><table>
+<tr><th>方法</th><th>使うもの</th><th>ログイン</th><th>暗号化</th></tr>
+<tr><td>TFTP</td><td>UDP 69</td><td>なし</td><td>✕ なし</td></tr>
+<tr><td>FTP</td><td>TCP 20・21</td><td>あり（パスワードは丸見え）</td><td>✕ なし</td></tr>
+<tr><td><b>SCP</b></td><td>SSH（TCP 22）</td><td>あり</td><td><b>○ あり</b></td></tr>
+<tr><td><b>SFTP</b></td><td>SSH（TCP 22）</td><td>あり</td><td><b>○ あり</b></td></tr>
+</table></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>SCP</dt><dd>Secure Copy Protocol。SSHの安全な通り道を使って、ファイルを<b>コピー</b>するしくみ。シンプルで速い。</dd>
+  <dt>SFTP</dt><dd>SSH File Transfer Protocol。SSHを使う安全なファイル転送。コピーのほか、一覧の表示や削除など、FTPのような操作もできる。</dd>
+  <dt>TFTP</dt><dd>Trivial FTP。ログインも暗号化もない、とても簡単なファイル転送。安全ではないので、閉じたネットワークでだけ使う。</dd>
+</dl></div>
+
+<h2>まずSSHを使えるようにする</h2>
+<p>SCP・SFTPはSSHの上で動くので、相手（または自分）がSSHを使える状態になっている必要があります。ルーターでSSHを使えるようにする設定は次のとおりです。</p>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>hostname R1</td><td>名前を決める（鍵を作るのに必要）</td></tr>
+<tr><td>ip domain-name example.local</td><td>ドメイン名を決める（鍵を作るのに必要）</td></tr>
+<tr><td>crypto key generate rsa modulus 2048</td><td>暗号化に使う鍵（RSA、2048ビット）を作る</td></tr>
+<tr><td>ip ssh version 2</td><td>安全なSSHバージョン2だけを使う</td></tr>
+<tr><td>username admin secret P@ssw0rd!</td><td>ログイン用のユーザーとパスワード（9-1）</td></tr>
+<tr><td>line vty 0 4</td><td>遠隔ログイン用の入り口（VTY）の設定へ</td></tr>
+<tr><td>login local</td><td>上で作ったユーザーでログインさせる</td></tr>
+<tr><td>transport input ssh</td><td>SSHだけを受け付ける（Telnetは拒否）</td></tr>
+</table></div>
+
+<h2>SCP・SFTPでファイルを送る</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 166" role="img" aria-label="ルーターからサーバーへ、SSHで暗号化された通り道を使って設定ファイルをコピーする図" class="svg-text">
+  <rect x="80" y="50" width="200" height="36" rx="18" fill="#e5f4ea" stroke="#2e8b57" stroke-width="2"/>
+  <text x="180" y="73" font-size="13" text-anchor="middle" font-weight="700" fill="#2e8b57">🔒 SSH（TCP 22）で暗号化</text>
+  <use href="#ic-router" x="14" y="48" width="64" height="42"/>
+  <use href="#ic-server" x="286" y="44" width="56" height="50"/>
+  <g font-size="13" font-weight="700" text-anchor="middle"><text x="46" y="110">R1</text><text x="314" y="110">ファイルサーバー</text></g>
+  <text x="180" y="40" font-size="12" text-anchor="middle">R1-backup.cfg 📄 →</text>
+  <text x="180" y="138" font-size="12" text-anchor="middle" fill="#0f3d91" font-family="monospace" font-weight="700">copy running-config</text><text x="180" y="156" font-size="12" text-anchor="middle" fill="#0f3d91" font-family="monospace" font-weight="700">scp://admin@192.0.2.10/R1-backup.cfg</text>
+</svg>
+<figcaption>図：設定をSCPでサーバーにバックアップ</figcaption>
+</figure>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>copy running-config scp://admin@192.0.2.10/R1-backup.cfg</td><td>いまの設定を、SCPでサーバーにバックアップする</td></tr>
+<tr><td>copy sftp://admin@192.0.2.10/R1-backup.cfg running-config</td><td>サーバーの設定ファイルを、SFTPで取り込む（今の設定に<b>追加・上書き</b>される）</td></tr>
+<tr><td>copy scp://admin@192.0.2.10/new-image.bin flash:</td><td>新しいソフトウェアのファイル（イメージ）を機器のフラッシュメモリーに入れる</td></tr>
+<tr><td>dir flash:</td><td>フラッシュメモリーにあるファイルの一覧</td></tr>
+<tr><td>verify /md5 flash:new-image.bin</td><td>ファイルが壊れていないか、チェック用の値（ハッシュ）で確かめる</td></tr>
+<tr><td>ip scp server enable</td><td>ルーター自身をSCPサーバーにする（PCから機器へ送るとき）</td></tr>
+</table></div>
+<p>書き方は「<code>copy 送り元 送り先</code>」。URLの形は <code>scp://ユーザー名@サーバーのアドレス/ファイル名</code> です。</p>
+
+<div class="box caution"><span class="box-label">つまずきポイント</span>
+<ul>
+  <li>サーバーから <code>running-config</code> へのコピーは「置き換え」ではなく<b>合体</b>。完全に入れ替えたいときは別の方法（configure replace など）を使う</li>
+  <li>イメージを入れたら、<b>容量</b>（dir flash: の空き）と<b>ハッシュ</b>（verify）を確認してから使う</li>
+</ul></div>
+
+<h2>CLIで練習しよう</h2>
+<p>R1の設定を、SCPでサーバー（192.0.2.10）にバックアップします。SSHの準備は済んでいます。</p>
+<div class="cli" id="cli-l84"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li><b>SCP・SFTPはSSH（TCP 22）を使うので暗号化される</b>。TFTP（UDP 69）・FTP（TCP 20/21）は暗号化なし</li>
+  <li>形は <code>copy 送り元 送り先</code>。例：<code>copy running-config scp://…</code></li>
+  <li>SSHには、ホスト名・ドメイン名・RSA鍵・ユーザー・VTYの設定が必要</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>設定やイメージのやり取りは、SSHの上で動く SCP・SFTP で安全に</li>
+  <li>バックアップは <code>copy running-config scp://ユーザー@サーバー/ファイル名</code></li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="8-4"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l84", {
+  prompt: "R1#",
+  banner: "R1 にログインしています。",
+  tasks: [
+    { text: "まず、SSHが使える状態か確認します。", hint: "<code>show ip ssh</code>",
+      cmd: "show ip ssh",
+      output:
+"SSH Enabled - version 2.0\n" +
+"Authentication methods:publickey,keyboard-interactive,password\n" +
+"Authentication timeout: 120 secs; Authentication retries: 3",
+      explain: [["show ip ssh", "SSHの状態を表示"]],
+      note: "SSH Enabled - version 2.0。準備はできています。" },
+    { text: "いまの設定を、SCPでサーバー 192.0.2.10 に R1-backup.cfg という名前でバックアップします（ユーザー名は admin）。", hint: "<code>copy running-config scp://admin@192.0.2.10/R1-backup.cfg</code>",
+      cmd: "copy running-config scp://admin@192.0.2.10/R1-backup.cfg",
+      output:
+"Address or name of remote host [192.0.2.10]?\n" +
+"Destination username [admin]?\n" +
+"Destination filename [R1-backup.cfg]?\n" +
+"Writing R1-backup.cfg\n" +
+"Password:\n" +
+"!\n" +
+"3412 bytes copied in 0.842 secs (4052 bytes/sec)",
+      explain: [["copy", "ファイルをコピーする"], ["running-config", "送り元：いま動いている設定"], ["scp://admin@192.0.2.10/R1-backup.cfg", "送り先：SCPで、ユーザーadminとして、サーバー192.0.2.10に、このファイル名で"]],
+      note: "本物の機器では、[ ] の中の値でよければ Enter を押し、Password: でサーバーのパスワードを入力します（ここでは自動で進めました）。「bytes copied」と出れば成功です。" },
+    { text: "新しいソフトウェアのファイルを入れる前に、フラッシュメモリーの空きを確認します。", hint: "<code>dir flash:</code>",
+      cmd: "dir flash:",
+      output:
+"Directory of flash:/\n\n" +
+"    1  -rw-   86514672   <no date>  rtr-x100-image-v15.bin\n\n" +
+"256000000 bytes total (169485328 bytes free)",
+      explain: [["dir flash:", "フラッシュメモリーの中身と空き容量"]],
+      note: "約169MBの空きがあります。新しいイメージ（約90MB）を入れても大丈夫そうです。" },
+    { text: "新しいイメージを、SCPでサーバーからフラッシュメモリーにコピーします。", hint: "<code>copy scp://admin@192.0.2.10/rtr-x100-image-v16.bin flash:</code>",
+      cmd: "copy scp://admin@192.0.2.10/rtr-x100-image-v16.bin flash:",
+      output:
+"Destination filename [rtr-x100-image-v16.bin]?\n" +
+"Password:\n" +
+"!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n" +
+"90112048 bytes copied in 61.204 secs (1472318 bytes/sec)",
+      explain: [["copy scp://admin@192.0.2.10/rtr-x100-image-v16.bin", "送り元：サーバーのイメージファイル"], ["flash:", "送り先：機器のフラッシュメモリー"]],
+      note: "コピーできました。本番では、この後 <code>verify /md5</code> でファイルが壊れていないか確かめてから、起動するイメージに設定します。" }
+  ]
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8-7 Packet Tracer演習：DHCPとNAT | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="8-7">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-7</span><span class="badge">⏱ 約30分</span><span class="badge">Packet Tracer演習</span></div>
+<h1>8-7 Packet Tracer演習：DHCPとNAT</h1>
+
+<div class="goals">
+  <h2>この演習のゴール</h2>
+  <ul>
+    <li>ルーターをDHCPサーバーにして、PCに自動でアドレスを配れる</li>
+    <li>PATを設定し、プライベートアドレスのPCを「インターネット」に出せる</li>
+    <li>（チャレンジ）DNSサーバーとSyslogサーバーを使える</li>
+  </ul>
+</div>
+
+<div class="talk"><p>今回は、小さな会社のネットワークを作ります。社内のPCには<b>DHCP</b>で自動的にアドレスを配り、プロバイダー（ISP）の先にあるWebサーバーへは<b>PAT</b>で出ていきます。家庭のルーターがやっていることを、自分の手で組み立てるイメージです。</p></div>
+<div class="box caution"><span class="box-label">この演習の前に</span>
+<p>パソコンに Packet Tracer が必要です。まだの人は「<a href="../../guide/packet-tracer.html">🧪 Packet Tracerの準備</a>」を見てください。スマホで読んでいる人は、手順を確認しておき、パソコンで操作するときにこのページを開き直すと便利です（各コマンド欄の「📋 コピー」で、まとめてコピーできます）。</p></div>
+
+<h2>完成構成図</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 220" role="img" aria-label="PC1とPC2がSW1を経由してR1につながり、R1はISPルーターに、ISPルーターはWebサーバーにつながる完成構成図" class="svg-text">
+  <rect x="4" y="4" width="196" height="190" rx="10" fill="#e6ecf6"/>
+  <text x="102" y="22" font-size="12" text-anchor="middle" font-weight="800" fill="#0f3d91">社内（inside）192.168.10.0/24</text>
+  <rect x="206" y="4" width="150" height="190" rx="10" fill="#fdf2e9"/>
+  <text x="281" y="22" font-size="12" text-anchor="middle" font-weight="800" fill="#c2410c">外（outside）</text>
+  <path d="M40 150 L80 110 M120 150 L92 110 M112 92 H150 M206 92 H240 M268 112 V140" stroke="#334155" stroke-width="3"/>
+  <use href="#ic-switch" x="64" y="72" width="52" height="38"/>
+  <use href="#ic-router" x="150" y="72" width="56" height="40"/>
+  <use href="#ic-router" x="240" y="72" width="56" height="40"/>
+  <use href="#ic-server" x="246" y="138" width="44" height="42"/>
+  <use href="#ic-pc" x="18" y="148" width="44" height="32"/><use href="#ic-pc" x="104" y="148" width="44" height="32"/>
+  <g font-size="12" font-weight="700" text-anchor="middle"><text x="90" y="66">SW1</text><text x="178" y="66">R1</text><text x="268" y="66">ISP</text><text x="40" y="192">PC1</text><text x="126" y="192">PC2</text><text x="316" y="164">Web</text><text x="316" y="178">サーバー</text></g>
+  <g font-size="11" fill="#c2410c" text-anchor="middle"><text x="140" y="108">G0/0</text><text x="204" y="124" text-anchor="end">G0/1</text><text x="242" y="124" text-anchor="start">G0/1</text><text x="290" y="128">G0/0</text></g>
+  <g font-size="11" fill="#0f3d91" text-anchor="middle"><text x="224" y="50">203.0.113.0/30</text><text x="300" y="210">198.51.100.0/24</text><text x="84" y="210">DHCPで自動</text></g>
+</svg>
+<figcaption>図：この演習で作るネットワーク</figcaption>
+</figure>
+
+<h3>アドレス表</h3>
+<div class="table-wrap"><table>
+<tr><th>機器</th><th>ポート</th><th>アドレス</th></tr>
+<tr><td rowspan="2">R1</td><td>G0/0（社内・inside）</td><td>192.168.10.1/24</td></tr>
+<tr><td>G0/1（ISP側・outside）</td><td>203.0.113.2/30</td></tr>
+<tr><td rowspan="2">ISP</td><td>G0/1（R1側）</td><td>203.0.113.1/30</td></tr>
+<tr><td>G0/0（サーバー側）</td><td>198.51.100.1/24</td></tr>
+<tr><td>Webサーバー</td><td>FastEthernet0</td><td>198.51.100.10/24　GW 198.51.100.1</td></tr>
+<tr><td>PC1・PC2</td><td>FastEthernet0</td><td>DHCPで自動（192.168.10.11〜）</td></tr>
+</table></div>
+<p class="note">ISPルーターは「インターネット」の代わりです。ISPは社内のプライベートアドレス（192.168.10.0/24）へのルートを<b>持ちません</b>。本物のインターネットと同じで、だからNATが必要になります。</p>
+
+<h2>パートA：組み立て</h2>
+<ol class="pt-steps">
+  <li><h3>機器を置いてつなぐ</h3>
+    <p>ルーター <b>2911</b> を2台（R1・ISP）、スイッチ <b>2960</b> を1台（SW1）、PCを2台、<code>End Devices</code> の <b>Server</b> を1台置きます。</p>
+    <div class="table-wrap"><table>
+    <tr><th>つなぐ機器とポート</th><th>ケーブル</th></tr>
+    <tr><td>PC1 Fa0 ― SW1 Fa0/1、PC2 Fa0 ― SW1 Fa0/2</td><td>Straight-Through</td></tr>
+    <tr><td>SW1 G0/1 ― R1 G0/0</td><td>Straight-Through</td></tr>
+    <tr><td>R1 G0/1 ― ISP G0/1</td><td>Cross-Over</td></tr>
+    <tr><td>ISP G0/0 ― Webサーバー Fa0</td><td>Cross-Over</td></tr>
+    </table></div></li>
+  <li><h3>Webサーバーのアドレスを設定する</h3>
+    <p>サーバー → <code>Desktop</code> → <code>IP Configuration</code> → <code>Static</code>：IPv4 Address <code>198.51.100.10</code>、Subnet Mask <code>255.255.255.0</code>、Default Gateway <code>198.51.100.1</code>。<br>
+    <code>Services</code> タブ → <code>HTTP</code> が On になっていることも確認します（初期値で On）。</p></li>
+  <li><h3>ISPルーターを設定する</h3>
+<div class="pt-code"><div class="pt-dev">ISP の CLI</div>
+  <div class="pt-line"><code><span class="pr">Router&gt;</span>enable</code><span>特権EXECモードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router(config)#</span>hostname ISP</code><span>名前をISPに</span></div>
+  <div class="pt-line"><code><span class="pr">ISP(config)#</span>interface GigabitEthernet0/1</code><span>R1側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">ISP(config-if)#</span>ip address 203.0.113.1 255.255.255.252</code><span>R1との間の /30</span></div>
+  <div class="pt-line"><code><span class="pr">ISP(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">ISP(config-if)#</span>interface GigabitEthernet0/0</code><span>サーバー側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">ISP(config-if)#</span>ip address 198.51.100.1 255.255.255.0</code><span>サーバーのゲートウェイになるアドレス</span></div>
+  <div class="pt-line"><code><span class="pr">ISP(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">ISP(config-if)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+    <p class="note">ISPにはスタティックルートを1つも書きません。ISPが知っているのは、自分に直接つながる 203.0.113.0/30 と 198.51.100.0/24 だけです。</p></li>
+  <li><h3>R1のインターフェースとデフォルトルートを設定する</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">Router&gt;</span>enable</code><span>特権EXECモードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router(config)#</span>hostname R1</code><span>名前をR1に</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>interface GigabitEthernet0/0</code><span>社内側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip address 192.168.10.1 255.255.255.0</code><span>PCのゲートウェイになるアドレス</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>interface GigabitEthernet0/1</code><span>ISP側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip address 203.0.113.2 255.255.255.252</code><span>ISPから割り当てられたグローバルアドレス、という想定</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>exit</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ip route 0.0.0.0 0.0.0.0 203.0.113.1</code><span>デフォルトルート：社外あては全部ISPへ（6-4）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+  </li>
+</ol>
+
+<h2>パートB：DHCP</h2>
+<ol class="pt-steps">
+  <li><h3>R1をDHCPサーバーにする</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ip dhcp excluded-address 192.168.10.1 192.168.10.10</code><span>.1〜.10 は貸し出さない（ルーターやプリンター用に取っておく）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ip dhcp pool OFFICE</code><span>OFFICE という名前のプールを作る</span></div>
+  <div class="pt-line"><code><span class="pr">R1(dhcp-config)#</span>network 192.168.10.0 255.255.255.0</code><span>貸し出す範囲</span></div>
+  <div class="pt-line"><code><span class="pr">R1(dhcp-config)#</span>default-router 192.168.10.1</code><span>PCに配るデフォルトゲートウェイ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(dhcp-config)#</span>dns-server 198.51.100.10</code><span>PCに配るDNSサーバー（チャレンジ1で使う）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(dhcp-config)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+  </li>
+  <li><h3>PCをDHCPにする</h3>
+    <p>PC1 → <code>Desktop</code> → <code>IP Configuration</code> で <b>DHCP</b> を選びます。「DHCP request successful.」と表示され、アドレスが自動で入ればOKです。PC2も同じようにします。</p>
+    <p class="note">「DHCP failed」と出たら、少し待ってからもう一度 DHCP を選び直します（スイッチのポートが緑になる前だと失敗します）。</p></li>
+  <li><h3>確認①：DHCPの貸し出し</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show ip dhcp binding</code><span>PC1・PC2のMACアドレスと、貸し出したアドレス（.11、.12）が表示されるか</span></div>
+</div><div class="pt-code"><div class="pt-dev">PC1 のコマンドプロンプト</div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ipconfig /all</code><span>IPアドレス・ゲートウェイ・DNSサーバーが配られているか（PTでは ipconfig でも可）</span></div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ping 198.51.100.10</code><span>Webサーバーへ。<b>まだ失敗する</b>はず</span></div>
+</div>
+    <p>失敗する理由：パケットは送信元 192.168.10.11 のままISPに届き、サーバーまでは届きます。でも、<b>ISPは 192.168.10.0/24 への帰り道を知らない</b>ので、返事が戻りません。プライベートアドレスはインターネットで使えない、ということを体験できました。</p></li>
+</ol>
+
+<h2>パートC：PAT（NATオーバーロード）</h2>
+<ol class="pt-steps">
+  <li><h3>R1にPATを設定する</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>interface GigabitEthernet0/0</code><span>社内側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip nat inside</code><span>ここはNATの内側</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>interface GigabitEthernet0/1</code><span>ISP側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip nat outside</code><span>ここはNATの外側</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>exit</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>access-list 1 permit 192.168.10.0 0.0.0.255</code><span>変換する対象（社内のアドレス）をACL 1で決める</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ip nat inside source list 1 interface GigabitEthernet0/1 overload</code><span>ACL 1に合う送信元を、G0/1のアドレス1つに、ポート番号で区別して変換（PAT）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+  </li>
+  <li><h3>確認②：外に出られるか</h3>
+<div class="pt-code"><div class="pt-dev">PC1・PC2 のコマンドプロンプト</div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ping 198.51.100.10</code><span>今度は成功するはず（最初の1回は失敗することがある）</span></div>
+</div><div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show ip nat translations</code><span>icmp の行で、Inside local（192.168.10.11 など）が Inside global（203.0.113.2）に変換されているか</span></div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show ip nat statistics</code><span>inside・outside のインターフェースと、変換の件数</span></div>
+</div>
+    <p>PC1 → <code>Desktop</code> → <code>Web Browser</code> で <code>http://198.51.100.10</code> を開くと、サーバーのページが表示されます。そのあと <code>show ip nat translations</code> を見ると、<b>tcp</b> で宛先ポート80の行が増えています。</p>
+    <p class="note">PTのNAT変換表は、しばらくすると自動で消えます。表示されないときは、pingやWebの直後に確認しましょう。</p></li>
+  <li><h3>保存する</h3>
+<div class="pt-code"><div class="pt-dev">R1・ISP の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>copy running-config startup-config</code><span>設定を保存（ISPでも同じように）</span></div>
+</div>
+  </li>
+</ol>
+
+<h2>チャレンジ1：DNSで名前を使う</h2>
+<ol class="pt-steps">
+  <li><h3>サーバーにAレコードを登録する</h3>
+    <p>Webサーバー → <code>Services</code> → <code>DNS</code> を開き、DNS Service を <b>On</b> にします。Name に <code>www.example.lab</code>、Type は <code>A Record</code>、Address に <code>198.51.100.10</code> を入力して <code>Add</code> を押します（8-2のAレコード）。</p></li>
+  <li><h3>名前で開く</h3>
+    <p>PC1の <code>Web Browser</code> で <code>http://www.example.lab</code> を開きます。DHCPで配ったDNSサーバー（198.51.100.10）が名前をアドレスに変えてくれるので、ページが表示されます。コマンドプロンプトで <code>nslookup www.example.lab</code> を打って、答えを確かめるのもよい練習です。</p></li>
+</ol>
+
+<h2>チャレンジ2：Syslogサーバーにログを集める</h2>
+<ol class="pt-steps">
+  <li><h3>サーバーのSyslogを有効にする</h3>
+    <p>Webサーバー → <code>Services</code> → <code>SYSLOG</code> を開き、<b>On</b> にします。</p></li>
+  <li><h3>R1のログを送る</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>service timestamps log datetime msec</code><span>ログに日時を付ける（8-5）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>logging host 198.51.100.10</code><span>Syslogサーバーのアドレス</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>logging trap informational</code><span>重大度6以下を送る</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>interface GigabitEthernet0/0</code><span>試しにポートを上げ下げしてログを出す</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>shutdown</code><span>ポートを止める（%LINK-5-CHANGED などのログが出る）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>no shutdown</code><span>ポートを戻す</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+    <p>サーバーの <code>SYSLOG</code> 画面に、R1のログが届いていれば成功です。ログは「%機能-重大度-名前」の形（5-5）になっていますね。</p></li>
+</ol>
+
+<h2>確認チェックリスト</h2>
+<ul class="pt-check">
+  <li>PC1・PC2がDHCPでアドレスをもらえた（.11 から）</li>
+  <li>R1の <code>show ip dhcp binding</code> に2台が表示された</li>
+  <li>NATの設定前は、PCからサーバーへのpingが失敗した</li>
+  <li>PATの設定後、pingとWebブラウザーが成功した</li>
+  <li><code>show ip nat translations</code> で、Inside global が 203.0.113.2 になっていた</li>
+  <li>（チャレンジ1）名前（www.example.lab）でページを開けた</li>
+  <li>（チャレンジ2）サーバーのSYSLOG画面にR1のログが届いた</li>
+</ul>
+
+<h2>つまずきポイント</h2>
+<div class="table-wrap"><table>
+<tr><th>症状</th><th>よくある原因と対処</th></tr>
+<tr><td>PCが 169.254.x.x になる</td><td>DHCPに失敗してAPIPA（2-3）になっている。R1の G0/0 が up か、プールの network が正しいか確認し、PCでDHCPを選び直す</td></tr>
+<tr><td>アドレスはもらえたが、ゲートウェイが空</td><td>プールの <code>default-router</code> を忘れている</td></tr>
+<tr><td>NATを設定してもpingが失敗する</td><td><code>ip nat inside</code> と <code>ip nat outside</code> が逆になっていないか。ACLのワイルドカード（0.0.0.255）が正しいか。R1のデフォルトルートがあるか</td></tr>
+<tr><td>変換表に何も出ない</td><td><code>overload</code> を含む ip nat inside source の行の打ち間違い。<code>show ip nat statistics</code> で inside/outside のポートを確認</td></tr>
+<tr><td>Webサーバーのページが出ない</td><td>サーバーのゲートウェイ（198.51.100.1）の設定忘れ。HTTPがOnか</td></tr>
+</table></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>DHCPは「除外アドレス → プール → network・default-router・dns-server」</li>
+  <li>PATは「inside/outside → ACLで対象 → ip nat inside source list … overload」</li>
+  <li>プライベートアドレスのままでは返事が戻らない。NATで代表のアドレスに変える</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="8-7"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+</body>
+</html>

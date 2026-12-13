@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8-3 NATとPAT | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="8-3">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-3</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>8-3 NATとPAT</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>静的NAT・動的NAT・PAT（オーバーロード）の違いがわかる</li>
+    <li>inside local／inside global などの用語を区別できる</li>
+    <li>PATを設定し、変換表で確認できる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>2-3で、プライベートアドレスはインターネットで使えないので、出口で<b>NAT</b>がグローバルアドレスに書き換える、と学びました。今回はそのしくみと設定を詳しく見ます。v2.0では「送信元NATとPATの設定と確認」が出題範囲です。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>会社の社員が外部に手紙を出すとき、差出人を個人の机の番号（プライベートアドレス）ではなく、<b>会社の代表住所</b>（グローバルアドレス）にして出します。返事が会社に届いたら、受付が<b>控えのメモ</b>を見て「これは○○さんあて」と社内に配ります。このメモが<b>NAT変換表</b>です。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>NAT</dt><dd>Network Address Translation。パケットのIPアドレスを、ルーターを通るときに書き換える技術。主にプライベート ⇔ グローバルの変換に使う。</dd>
+  <dt>PAT（NATオーバーロード）</dt><dd>Port Address Translation。<b>1つのグローバルアドレス</b>を、<b>ポート番号</b>で区別しながら大勢で共有する方式。家庭や会社でもっとも使われる。</dd>
+</dl></div>
+
+<h2>NATの3つの種類</h2>
+<div class="table-wrap"><table>
+<tr><th>種類</th><th>変換のしかた</th><th>使いどころ</th></tr>
+<tr><td><b>静的NAT</b>（Static）</td><td>内部の1台 ⇔ グローバル1つ を<b>固定</b>で対応させる</td><td>外部に公開するWebサーバーなど（外から来る通信も受けられる）</td></tr>
+<tr><td><b>動的NAT</b>（Dynamic）</td><td>グローバルアドレスの<b>プール</b>から、空いているものを順に割り当てる</td><td>グローバルアドレスが複数あるとき</td></tr>
+<tr><td><b>PAT</b>（Overload）</td><td>グローバル<b>1つ</b>を、ポート番号で区別して全員で共有</td><td>ほとんどの家庭・会社のインターネット出口</td></tr>
+</table></div>
+
+<h2>4つのアドレスの呼び方</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 170" role="img" aria-label="内側のPCのアドレスがinside local、ルーターで変換された後のアドレスがinside global、外側のサーバーのアドレスがoutside global" class="svg-text">
+  <rect x="4" y="20" width="150" height="110" rx="10" fill="#e6ecf6"/><text x="79" y="40" font-size="13" text-anchor="middle" font-weight="800">inside（内側）</text>
+  <rect x="206" y="20" width="150" height="110" rx="10" fill="#fdf2e9"/><text x="281" y="40" font-size="13" text-anchor="middle" font-weight="800">outside（外側）</text>
+  <use href="#ic-pc" x="20" y="60" width="44" height="34"/>
+  <use href="#ic-router" x="152" y="56" width="56" height="40"/>
+  <use href="#ic-server" x="300" y="54" width="44" height="42"/>
+  <path d="M64 77 H152 M208 77 H300" stroke="#334155" stroke-width="3"/>
+  <g font-size="12" text-anchor="middle">
+    <text x="60" y="114" font-weight="700" fill="#0f3d91">inside local</text><text x="60" y="128">192.168.1.10</text>
+    <text x="236" y="114" font-weight="700" fill="#c2410c">inside global</text><text x="236" y="128">203.0.113.2</text>
+    <text x="322" y="114" font-weight="700" fill="#2e8b57">outside</text><text x="322" y="128">198.51.100.7</text>
+  </g>
+  <text x="180" y="156" font-size="12" text-anchor="middle" fill="#5b6475">local＝内側から見たアドレス、global＝外側から見たアドレス</text>
+</svg>
+<figcaption>図：NATのアドレスの呼び方</figcaption>
+</figure>
+<div class="table-wrap"><table>
+<tr><th>呼び方</th><th>意味</th><th>例</th></tr>
+<tr><td><b>inside local</b></td><td>内側の機器の、変換<b>前</b>のアドレス（ふつうプライベート）</td><td>192.168.1.10</td></tr>
+<tr><td><b>inside global</b></td><td>内側の機器が、外から見えるときのアドレス（変換<b>後</b>）</td><td>203.0.113.2</td></tr>
+<tr><td>outside global</td><td>外側の機器の、本当のアドレス</td><td>198.51.100.7</td></tr>
+<tr><td>outside local</td><td>外側の機器が、内側から見えるときのアドレス（ふつうは outside global と同じ）</td><td>198.51.100.7</td></tr>
+</table></div>
+
+<h2>PATの動き</h2>
+<div class="anim" id="anim-pat">
+  <div class="anim-head">アニメーション：1つのアドレスを2台で共有する</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 250" role="img" aria-label="PC1とPC2が同じグローバルアドレスに変換され、ポート番号で区別される。返事は変換表を見て正しいPCに戻されるアニメーション" class="svg-text">
+    <path d="M60 50 L150 80 M60 120 L150 90 M206 85 H296" stroke="#334155" stroke-width="3"/>
+    <use href="#ic-pc" x="14" y="32" width="44" height="34"/><use href="#ic-pc" x="14" y="104" width="44" height="34"/>
+    <use href="#ic-router" x="150" y="64" width="56" height="40"/>
+    <use href="#ic-server" x="296" y="62" width="48" height="44"/>
+    <g font-size="12" font-weight="700" text-anchor="middle"><text x="36" y="80">PC1 .10</text><text x="36" y="152">PC2 .11</text><text x="178" y="120">R1</text><text x="320" y="122">Webサーバー</text></g>
+    <g id="pt-p"><rect x="60" y="6" width="136" height="22" rx="5" fill="#fff1cc" stroke="#d4a017" class="a-fill"/><text class="a-text" x="128" y="22" font-size="11" text-anchor="middle" font-weight="700" font-family="monospace">192.168.1.10:50001</text></g>
+    <rect x="10" y="164" width="340" height="80" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="20" y="182" font-size="12" font-weight="800">R1のNAT変換表</text>
+    <g font-size="11" font-family="monospace"><text x="20" y="200" fill="#5b6475">inside local          inside global</text></g>
+    <text id="pt-t1" x="20" y="218" font-size="12" font-family="monospace" font-weight="700"></text>
+    <text id="pt-t2" x="20" y="236" font-size="12" font-family="monospace" font-weight="700"></text>
+  </svg>
+  </div>
+</div>
+
+<h2>PATの設定</h2>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>ip nat inside</td><td>（内側のインターフェースで）ここは inside</td></tr>
+<tr><td>ip nat outside</td><td>（外側のインターフェースで）ここは outside</td></tr>
+<tr><td>access-list 1 permit 192.168.1.0 0.0.0.255</td><td>変換の対象にする送信元アドレスを決める（ACL：第9章。ワイルドカードマスクを使う）</td></tr>
+<tr><td>ip nat inside source list 1 interface GigabitEthernet0/1 overload</td><td>ACL 1 に合う送信元を、Gi0/1 のアドレス1つに変換（<b>overload＝PAT</b>）</td></tr>
+<tr><td>show ip nat translations</td><td>NAT変換表を表示</td></tr>
+<tr><td>show ip nat statistics</td><td>変換の件数などの統計</td></tr>
+</table></div>
+<h3>静的NAT・動的NATの書き方</h3>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>ip nat inside source static 192.168.1.5 203.0.113.5</td><td><b>静的NAT</b>：192.168.1.5 を常に 203.0.113.5 に変換</td></tr>
+<tr><td>ip nat pool POOL1 203.0.113.10 203.0.113.20 netmask 255.255.255.0</td><td><b>動的NAT</b>用のプール（グローバルアドレスの範囲）を作る</td></tr>
+<tr><td>ip nat inside source list 1 pool POOL1</td><td>ACL 1 に合う送信元を、プールのアドレスに変換（最後に overload を付けるとプールでPAT）</td></tr>
+</table></div>
+
+<div class="box caution"><span class="box-label">つまずきポイント</span>
+<ul>
+  <li><code>ip nat inside</code> と <code>ip nat outside</code> を<b>逆</b>に付けると、変換されない</li>
+  <li>ACLのワイルドカードを間違えると、対象のPCが変換されない</li>
+  <li><code>overload</code> を忘れると、PATではなく（グローバル1つの）動的NATになり、1台しか外に出られない</li>
+</ul></div>
+
+<h2>CLIで練習しよう</h2>
+<p>R1で、内側 192.168.1.0/24（Gi0/0）の通信を、外側 Gi0/1（203.0.113.2）のアドレスでPATします。</p>
+<div class="cli" id="cli-l83"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li><b>inside local</b>＝変換前の内側、<b>inside global</b>＝変換後の内側</li>
+  <li>PAT＝<code>overload</code>。1つのアドレスを<b>ポート番号</b>で区別して共有</li>
+  <li>静的NATは外から内への通信も受けられる（公開サーバー向き）</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>NATはアドレスを書き換え、変換表で行きと帰りを結びつける</li>
+  <li>設定は inside/outside を決める → 対象をACLで決める → ip nat inside source …</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="8-3"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+(function () {
+  function p(t, fill, x, y) { return { show: true, text: t, fill: fill, x: x, y: y }; }
+  Anim.mount("anim-pat", {
+    wait: 2800,
+    init: { "pt-p": { show: false, x: 0, y: 0, text: "", fill: "#fff1cc" }, "pt-t1": { text: "" }, "pt-t2": { text: "" } },
+    steps: [
+      { cap: "PC1（192.168.1.10）とPC2（192.168.1.11）が、同じWebサーバーを見ようとしています。R1の外側のアドレスは <b>203.0.113.2</b> の1つだけです。" },
+      { cap: "PC1が送信元 <b>192.168.1.10:50001</b>（アドレス:ポート番号）でパケットを送ります。",
+        set: { "pt-p": p("192.168.1.10:50001", "#fff1cc", 0, 0) } },
+      { cap: "R1が送信元を <b>203.0.113.2:50001</b> に書き換え、変換表にメモします。",
+        set: { "pt-p": p("203.0.113.2:50001", "#dcf3e7", 150, 40), "pt-t1": { text: "192.168.1.10:50001 ⇔ 203.0.113.2:50001" } } },
+      { cap: "PC2も、たまたま同じポート番号 50001 で送ってきました。そのままだとPC1と区別できないので、R1は<b>ポート番号も変えて</b> 203.0.113.2:<b>1024</b> にします。",
+        set: { "pt-p": p("203.0.113.2:1024", "#dcf3e7", 150, 40), "pt-t2": { text: "192.168.1.11:50001 ⇔ 203.0.113.2:1024" } } },
+      { cap: "サーバーから宛先 203.0.113.2:<b>1024</b> の返事が届きました。R1は変換表を見て「1024はPC2」とわかり、宛先を <b>192.168.1.11:50001</b> に戻して届けます。1つのアドレスを2台で共有できました！",
+        set: { "pt-p": p("→ 192.168.1.11:50001", "#dbeafe", 0, 80) } }
+    ]
+  });
+})();
+CLI.mount("cli-l83", {
+  prompt: "R1#",
+  banner: "R1 にログインしています。Gi0/0＝192.168.1.1/24（内側）、Gi0/1＝203.0.113.2/30（外側）。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "内側のポート Gi0/0 に入ります。", hint: "<code>interface GigabitEthernet0/0</code>",
+      cmd: "interface GigabitEthernet0/0", prompt: "R1(config-if)#", explain: [["interface GigabitEthernet0/0", "LAN側"]] },
+    { text: "ここを inside にします。", hint: "<code>ip nat inside</code>",
+      cmd: "ip nat inside", explain: [["ip nat inside", "このポートはNATの内側"]] },
+    { text: "外側のポート Gi0/1 に移ります。", hint: "<code>interface GigabitEthernet0/1</code>",
+      cmd: "interface GigabitEthernet0/1", explain: [["interface GigabitEthernet0/1", "インターネット側"]] },
+    { text: "ここを outside にします。", hint: "<code>ip nat outside</code>",
+      cmd: "ip nat outside", explain: [["ip nat outside", "このポートはNATの外側"]] },
+    { text: "グローバル設定モードに戻ります。", hint: "<code>exit</code>",
+      cmd: "exit", prompt: "R1(config)#", explain: [["exit", "1つ上のモードへ"]] },
+    { text: "変換の対象（192.168.1.0/24）をACL 1で決めます。", hint: "<code>access-list 1 permit 192.168.1.0 0.0.0.255</code>",
+      cmd: "access-list 1 permit 192.168.1.0 0.0.0.255",
+      explain: [["access-list 1", "番号1の標準ACL"], ["permit 192.168.1.0 0.0.0.255", "192.168.1.0/24 を対象にする"]] },
+    { text: "ACL 1に合う送信元を、Gi0/1のアドレスでPATします。", hint: "<code>ip nat inside source list 1 interface GigabitEthernet0/1 overload</code>",
+      cmd: "ip nat inside source list 1 interface GigabitEthernet0/1 overload",
+      explain: [["ip nat inside source", "内側の送信元を変換する"], ["list 1", "ACL 1 に合うものが対象"], ["interface GigabitEthernet0/1", "Gi0/1 のアドレスに変換"], ["overload", "ポート番号で共有（PAT）"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "（PCがWebを見たあと）変換表を確認します。", hint: "<code>show ip nat translations</code>",
+      cmd: "show ip nat translations",
+      output:
+"Pro Inside global       Inside local          Outside local        Outside global\n" +
+"tcp 203.0.113.2:50001  192.168.1.10:50001    198.51.100.7:443     198.51.100.7:443\n" +
+"tcp 203.0.113.2:1024   192.168.1.11:50001    198.51.100.7:443     198.51.100.7:443",
+      explain: [["show ip nat translations", "NAT変換表"]],
+      note: "2台とも Inside global は <b>203.0.113.2</b>。ポート番号（50001 と 1024）で区別されています。これがPATです。" }
+  ]
+});
+</script>
+</body>
+</html>

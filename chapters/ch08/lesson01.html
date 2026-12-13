@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8-1 DHCP（サーバー・クライアント・リレー） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="8-1">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-1</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>8-1 DHCP（サーバー・クライアント・リレー）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>DHCPでアドレスをもらうまでの4つのやり取り（DORA）がわかる</li>
+    <li>ルーターをDHCPサーバーにする設定ができる</li>
+    <li>DHCPリレー（ip helper-address）が必要な理由がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>家や会社でPCやスマホをつなぐと、IPアドレスを設定しなくても自動で使えますよね。それをしてくれているのが <b>DHCP</b> です。v2.0では、DHCPのクライアント・サーバー・リレーの設定と確認が出題範囲に入っています。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>ホテルのフロントを思い浮かべてください。チェックインに来たお客さん（PC）に、フロント（DHCPサーバー）が「<b>305号室をお使いください。朝食会場は2階、チェックアウトは明日の10時です</b>」と、部屋番号と必要な情報をまとめて貸し出します。チェックアウトの時間（リース期間）が来たら、部屋は返してもらいます。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>DHCP</dt><dd>Dynamic Host Configuration Protocol。IPアドレス・サブネットマスク・デフォルトゲートウェイ・DNSサーバーなどを、端末に<b>自動で貸し出す</b>しくみ。サーバーはUDP 67番、クライアントはUDP 68番を使う。</dd>
+  <dt>リース（Lease）</dt><dd>アドレスの貸し出し。決まった期間（リース期間）が過ぎる前に延長を申し込み、使わなくなったら返す。</dd>
+  <dt>アドレスプール（Pool）</dt><dd>DHCPサーバーが貸し出せるアドレスの範囲。</dd>
+</dl></div>
+
+<h2>アドレスをもらうまで（DORA）</h2>
+<div class="anim" id="anim-dora">
+  <div class="anim-head">アニメーション：DHCPの4つのやり取り</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 210" role="img" aria-label="PCがDiscoverを送り、サーバーがOffer、PCがRequest、サーバーがAckを返してアドレスが決まるアニメーション" class="svg-text">
+    <path d="M78 90 H282" stroke="#334155" stroke-width="3"/>
+    <use href="#ic-pc" x="24" y="70" width="54" height="40"/>
+    <use href="#ic-server" x="282" y="66" width="54" height="48"/>
+    <g font-size="13" font-weight="700" text-anchor="middle"><text x="51" y="130">PC</text><text x="309" y="130">DHCPサーバー</text></g>
+    <text id="dr-ip" x="4" y="148" font-size="12" fill="#c2410c" font-weight="700">IP：なし</text>
+    <g id="dr-msg"><rect x="80" y="40" width="130" height="38" rx="8" fill="#fff1cc" stroke="#d4a017" class="a-fill"/>
+      <text class="a-text" x="145" y="56" font-size="13" text-anchor="middle" font-weight="800">Discover</text>
+      <text id="dr-sub" x="145" y="72" font-size="11" text-anchor="middle">誰かいますか？</text></g>
+    <text id="dr-cast" x="180" y="186" font-size="13" text-anchor="middle" font-weight="700" fill="#0f3d91"></text>
+  </svg>
+  </div>
+</div>
+
+<div class="table-wrap"><table>
+<tr><th>順番</th><th>メッセージ</th><th>向き</th><th>意味</th></tr>
+<tr><td>1</td><td><b>D</b>iscover</td><td>PC → 全員（ブロードキャスト）</td><td>DHCPサーバーはいますか？</td></tr>
+<tr><td>2</td><td><b>O</b>ffer</td><td>サーバー → PC</td><td>このアドレスはいかがですか？</td></tr>
+<tr><td>3</td><td><b>R</b>equest</td><td>PC → 全員（ブロードキャスト）</td><td>そのアドレスをください（ほかのサーバーにも「決めました」と伝わる）</td></tr>
+<tr><td>4</td><td><b>A</b>ck</td><td>サーバー → PC</td><td>どうぞ、確定です</td></tr>
+</table></div>
+<p class="note">PCはまだIPアドレスを持っていないので、送信元 0.0.0.0、宛先 255.255.255.255（ブロードキャスト）で送ります。</p>
+
+<h2>ルーターをDHCPサーバーにする</h2>
+<p>小さな拠点では、専用のサーバーを置かずに、ルーターにDHCPサーバーの役をさせることがよくあります。</p>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>ip dhcp excluded-address 192.168.10.1 192.168.10.20</td><td>貸し出さないアドレスの範囲（ルーターやサーバー用に取っておく）</td></tr>
+<tr><td>ip dhcp pool LAN10</td><td>LAN10 という名前のプールを作り、設定モードに入る</td></tr>
+<tr><td>network 192.168.10.0 255.255.255.0</td><td>貸し出す範囲（このネットワークのアドレス）</td></tr>
+<tr><td>default-router 192.168.10.1</td><td>配るデフォルトゲートウェイ</td></tr>
+<tr><td>dns-server 192.168.10.5</td><td>配るDNSサーバー</td></tr>
+<tr><td>lease 7</td><td>リース期間（日）。初期値は1日</td></tr>
+<tr><td>show ip dhcp binding</td><td>貸し出し中のアドレスとMACアドレスの一覧</td></tr>
+<tr><td>show ip dhcp pool</td><td>プールの状態（使用中の数など）</td></tr>
+</table></div>
+
+<h2>DHCPリレー</h2>
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>DiscoverはLANの中の「全員への呼びかけ」なので、ルーターを越えられません。別の建物にあるフロント（DHCPサーバー）には声が届かないのです。そこで、ルーターに「<b>呼びかけを聞いたら、フロントに電話で伝えてあげて</b>」と頼みます。これがリレーです。</p></div>
+<figure class="figure">
+<svg viewBox="0 0 360 150" role="img" aria-label="PCのブロードキャストを、ルーターがip helper-addressで別のネットワークのDHCPサーバーへユニキャストで転送する図" class="svg-text">
+  <defs><marker id="arr81" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#c2410c"/></marker></defs>
+  <path d="M66 70 H150 M206 70 H290" stroke="#334155" stroke-width="3"/>
+  <use href="#ic-pc" x="14" y="52" width="52" height="38"/>
+  <use href="#ic-router" x="150" y="50" width="56" height="40"/>
+  <use href="#ic-server" x="290" y="46" width="52" height="48"/>
+  <g font-size="13" font-weight="700" text-anchor="middle"><text x="40" y="108">PC</text><text x="178" y="108">ルーター</text><text x="316" y="108">DHCPサーバー</text></g>
+  <path d="M70 40 H146" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arr81)"/>
+  <path d="M210 40 H286" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arr81)"/>
+  <g font-size="12" text-anchor="middle" fill="#c2410c" font-weight="700"><text x="108" y="30">ブロードキャスト</text><text x="248" y="30">ユニキャストで転送</text></g>
+  <text x="178" y="136" font-size="12" text-anchor="middle" fill="#0f3d91" font-family="monospace" font-weight="700">ip helper-address 10.0.0.5</text>
+</svg>
+<figcaption>図：PC側のインターフェースに ip helper-address を設定する</figcaption>
+</figure>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>ip helper-address 10.0.0.5</td><td>（<b>PC側</b>のインターフェースで）届いたDHCPのブロードキャストを 10.0.0.5 へ転送する</td></tr>
+<tr><td>ip address dhcp</td><td>（インターフェースで）ルーター自身がDHCPクライアントになり、アドレスをもらう。プロバイダーにつなぐポートなどで使う</td></tr>
+</table></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>DHCPリレー（DHCP Relay）</dt><dd>別のネットワークにあるDHCPサーバーへ、DHCPのメッセージを中継すること。Ciscoのルーターでは ip helper-address で設定する。</dd>
+</dl></div>
+
+<h2>CLIで練習しよう</h2>
+<p>R1を、VLAN 10（192.168.10.0/24）用のDHCPサーバーにします。</p>
+<div class="cli" id="cli-l81"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>DORA：<b>Discover → Offer → Request → Ack</b>。Discover と Request はブロードキャスト</li>
+  <li>サーバーは UDP 67、クライアントは UDP 68</li>
+  <li><code>ip helper-address</code> は<b>クライアント（PC）側</b>のインターフェースに設定する</li>
+  <li><code>ip dhcp excluded-address</code> はプールの外（グローバル設定モード）で設定する</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>DHCPは、アドレス・マスク・ゲートウェイ・DNSなどを自動で貸し出す</li>
+  <li>サーバーが別のネットワークにあるなら、ルーターで ip helper-address（リレー）</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="8-1"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+(function () {
+  function m(t, sub, fill, x) { return { text: t, fill: fill, x: x, show: true }; }
+  Anim.mount("anim-dora", {
+    wait: 2600,
+    init: { "dr-msg": { show: false, x: 0, text: "Discover", fill: "#fff1cc" }, "dr-sub": { text: "" }, "dr-ip": { text: "IP：なし" }, "dr-cast": { text: "" } },
+    steps: [
+      { cap: "PCをネットワークにつなぎました。まだIPアドレスを持っていません。" },
+      { cap: "<b>① Discover</b>：PCが「DHCPサーバーはいますか？」と、全員あて（ブロードキャスト）に呼びかけます。",
+        set: { "dr-msg": m("Discover", "", "#fff1cc", 0), "dr-sub": { text: "サーバーいますか？" }, "dr-cast": { text: "宛先：255.255.255.255（全員）" } } },
+      { cap: "<b>② Offer</b>：サーバーが「192.168.10.21 はいかがですか？」と提案します。",
+        set: { "dr-msg": m("Offer", "", "#dbeafe", 70), "dr-sub": { text: "192.168.10.21 は？" }, "dr-cast": { text: "サーバー → PC" } } },
+      { cap: "<b>③ Request</b>：PCが「そのアドレスをください」と返します。これもブロードキャストなので、ほかのサーバーにも「この人に決めました」と伝わります。",
+        set: { "dr-msg": m("Request", "", "#fff1cc", 0), "dr-sub": { text: "それをください" }, "dr-cast": { text: "宛先：255.255.255.255（全員）" } } },
+      { cap: "<b>④ Ack</b>：サーバーが「確定です」と返し、ゲートウェイやDNSサーバーの情報もいっしょに渡します。PCのアドレスが決まりました！",
+        set: { "dr-msg": m("Ack", "", "#dcf3e7", 70), "dr-sub": { text: "確定！GWとDNSも" }, "dr-cast": { text: "サーバー → PC" }, "dr-ip": { text: "IP：192.168.10.21" } } }
+    ]
+  });
+})();
+CLI.mount("cli-l81", {
+  prompt: "R1#",
+  banner: "R1 にログインしています。Gi0/0 は 192.168.10.1/24 です。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "192.168.10.1〜192.168.10.20 は貸し出さないようにします（ルーターやプリンター用）。", hint: "<code>ip dhcp excluded-address 192.168.10.1 192.168.10.20</code>",
+      cmd: "ip dhcp excluded-address 192.168.10.1 192.168.10.20",
+      explain: [["ip dhcp excluded-address", "貸し出さないアドレスを決める"], ["192.168.10.1 192.168.10.20", "最初と最後のアドレス"]] },
+    { text: "LAN10 という名前のプールを作ります。", hint: "<code>ip dhcp pool LAN10</code>",
+      cmd: "ip dhcp pool LAN10", prompt: "R1(dhcp-config)#",
+      explain: [["ip dhcp pool LAN10", "プールを作り、DHCP設定モードへ"]] },
+    { text: "貸し出すネットワークを設定します。", hint: "<code>network 192.168.10.0 255.255.255.0</code>",
+      cmd: "network 192.168.10.0 255.255.255.0",
+      explain: [["network 192.168.10.0 255.255.255.0", "このネットワークのアドレスを貸し出す（ここはワイルドカードではなくサブネットマスク）"]] },
+    { text: "配るデフォルトゲートウェイを設定します。", hint: "<code>default-router 192.168.10.1</code>",
+      cmd: "default-router 192.168.10.1", explain: [["default-router 192.168.10.1", "PCのデフォルトゲートウェイになる値"]] },
+    { text: "配るDNSサーバーを設定します。", hint: "<code>dns-server 192.168.10.5</code>",
+      cmd: "dns-server 192.168.10.5", explain: [["dns-server 192.168.10.5", "PCが使うDNSサーバー"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "（しばらくしてPCがつながりました）貸し出し状況を確認します。", hint: "<code>show ip dhcp binding</code>",
+      cmd: "show ip dhcp binding",
+      output:
+"IP address       Client-ID/              Lease expiration        Type\n" +
+"                 Hardware address\n" +
+"192.168.10.21    0100.1a2b.3c4d.01       Mar 04 2027 09:15 AM    Automatic\n" +
+"192.168.10.22    0100.1a2b.3c4d.02       Mar 04 2027 09:16 AM    Automatic",
+      explain: [["show ip dhcp binding", "貸し出し中のアドレスの一覧"]],
+      note: "除外した .1〜.20 の次の <b>.21</b> から貸し出されています。Type＝Automatic は自動で貸し出したという意味です。" }
+  ]
+});
+</script>
+</body>
+</html>
