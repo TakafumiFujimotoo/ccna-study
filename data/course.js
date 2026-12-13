@@ -155,11 +155,13 @@ window.COURSE = {
     {
       no: 10, id: "ch10", color: "#6b8e23", title: "運用管理とAI",
       desc: "管理方式の違い、Ansible、AIエージェント、生成AIへの指示の出し方。",
+      quizFile: "data/quiz/ch10.js",
+      test: "chapters/ch10/test.html",
       lessons: [
-        { id: "10-1", title: "ネットワーク管理の方式（機器・クラウド・コントローラー・IaC）" },
-        { id: "10-2", title: "Ansibleでコマンドを実行する" },
-        { id: "10-3", title: "AIエージェントとネットワーク運用" },
-        { id: "10-4", title: "生成AIへの指示（プロンプト）の組み立て方" }
+        { id: "10-1", title: "ネットワーク管理の方式（機器・クラウド・コントローラー・IaC）", file: "chapters/ch10/lesson01.html", min: 20 },
+        { id: "10-2", title: "Ansibleでコマンドを実行する", file: "chapters/ch10/lesson02.html", min: 20 },
+        { id: "10-3", title: "AIエージェントとネットワーク運用", file: "chapters/ch10/lesson03.html", min: 15 },
+        { id: "10-4", title: "生成AIへの指示（プロンプト）の組み立て方", file: "chapters/ch10/lesson04.html", min: 20 }
       ]
     }
   ]

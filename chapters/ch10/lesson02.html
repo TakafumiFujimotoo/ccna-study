@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10-2 Ansibleでコマンドを実行する | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="10-2">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-2</span><span class="badge">⏱ 約20分</span><span class="badge">ターミナル演習</span></div>
+<h1>10-2 Ansibleでコマンドを実行する</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>Ansibleの特徴（エージェントレス・SSH・YAML・プッシュ型）を説明できる</li>
+    <li>インベントリーとプレイブックの役割がわかり、簡単なものを読める</li>
+    <li>「何度実行しても同じ結果」（べき等性）の意味がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>10-1の「自動化」「IaC」を実際に行う代表的な道具が <b>Ansible（アンシブル）</b>です。v2.0では「Ansibleなどの構成管理のしくみを使ってコマンドを実行する」ことが求められます。プログラミングの経験がなくても読めるように、1行ずつ見ていきましょう。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>Ansibleは「<b>料理のレシピ</b>」と「<b>お店のリスト</b>」を渡すと、全部のお店で同じ料理を作ってくれる<b>出張シェフ</b>です。</p>
+<ul>
+  <li>お店のリスト＝<b>インベントリー</b>（どの機器に）</li>
+  <li>レシピ＝<b>プレイブック</b>（何をするか）</li>
+  <li>シェフはお店に常駐しない（機器に特別なソフトを入れなくてよい）＝<b>エージェントレス</b></li>
+</ul></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>Ansible</dt><dd>たくさんの機器に、同じ作業をまとめて実行する構成管理ツール。<b>機器にソフトを入れず</b>（エージェントレス）、<b>SSH</b>でつないで、管理サーバーから<b>押し出す</b>（プッシュ型）。</dd>
+  <dt>インベントリー（Inventory）</dt><dd>操作する機器の一覧。グループ分けもできる。</dd>
+  <dt>プレイブック（Playbook）</dt><dd>「どのグループに・何を・どの順番で」行うかを書いたファイル。<b>YAML</b>で書く。</dd>
+  <dt>モジュール（Module）</dt><dd>Ansibleの部品。「コマンドを実行する」「設定を入れる」など、1つ1つの作業をする。</dd>
+  <dt>YAML（ヤムル）</dt><dd>字下げ（スペース）で入れ子を表す、人が読みやすいデータの書き方。<b>タブは使えない</b>。</dd>
+</dl></div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 170" role="img" aria-label="管理サーバーのAnsibleが、インベントリーとプレイブックを読み、SSHで複数のスイッチにコマンドを送る図" class="svg-text">
+  <defs><marker id="arr102" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#0f3d91"/></marker></defs>
+  <rect x="4" y="30" width="150" height="110" rx="10" fill="#e8f1ff" stroke="#0f3d91"/>
+  <text x="79" y="50" font-size="13" text-anchor="middle" font-weight="800">管理サーバー</text>
+  <rect x="16" y="60" width="126" height="30" rx="6" fill="#fff"/><text x="79" y="80" font-size="12" text-anchor="middle">📋 インベントリー</text>
+  <rect x="16" y="98" width="126" height="30" rx="6" fill="#fff"/><text x="79" y="118" font-size="12" text-anchor="middle">📖 プレイブック</text>
+  <g stroke="#0f3d91" stroke-width="2.5"><path d="M158 70 L258 32" marker-end="url(#arr102)"/><path d="M158 85 L258 85" marker-end="url(#arr102)"/><path d="M158 100 L258 138" marker-end="url(#arr102)"/></g>
+  <text x="206" y="74" font-size="12" text-anchor="middle" fill="#0f3d91" font-weight="800">SSH</text>
+  <use href="#ic-switch" x="262" y="14" width="50" height="34"/><use href="#ic-switch" x="262" y="68" width="50" height="34"/><use href="#ic-switch" x="262" y="122" width="50" height="34"/>
+  <g font-size="12" font-weight="700"><text x="316" y="36">sw1</text><text x="316" y="90">sw2</text><text x="316" y="144">sw3</text></g>
+  <text x="206" y="166" font-size="12" text-anchor="middle" fill="#5b6475">機器側にはソフト不要（SSHで入れればOK）</text>
+</svg>
+<figcaption>図：Ansibleは管理サーバーから「押し出す」</figcaption>
+</figure>
+
+<h2>構成管理ツールの比較</h2>
+<div class="table-wrap"><table>
+<tr><th></th><th>Ansible</th><th>Puppet</th><th>Chef</th></tr>
+<tr><td>機器側のソフト（エージェント）</td><td><b>不要</b></td><td>必要</td><td>必要</td></tr>
+<tr><td>設定の届け方</td><td><b>プッシュ</b>（サーバーから送る）</td><td>プル（機器が取りに行く）</td><td>プル</td></tr>
+<tr><td>書く言葉</td><td><b>YAML</b>（プレイブック）</td><td>独自の言葉（マニフェスト）</td><td>Ruby（レシピ・クックブック）</td></tr>
+<tr><td>つなぎ方</td><td>SSH（ネットワーク機器）</td><td>専用の通信</td><td>専用の通信</td></tr>
+</table></div>
+<p class="note">ネットワーク機器の多くは専用ソフトを入れられないので、<b>エージェントレスの Ansible</b> がよく使われます。</p>
+
+<h2>インベントリーとプレイブックを読む</h2>
+<h3>inventory.ini（機器の一覧）</h3>
+<pre class="pt-code" style="white-space:pre;overflow-x:auto;font-size:.82rem;padding:12px">[branch_switches]
+sw1 ansible_host=10.20.0.11
+sw2 ansible_host=10.20.0.12
+
+[branch_switches:vars]
+ansible_network_os=cisco.ios.ios
+ansible_connection=ansible.netcommon.network_cli
+ansible_user=netops</pre>
+<div class="table-wrap"><table>
+<tr><th>行</th><th>意味</th></tr>
+<tr><td><code>[branch_switches]</code></td><td>グループ名。この下の機器をまとめて呼べる</td></tr>
+<tr><td><code>sw1 ansible_host=10.20.0.11</code></td><td>sw1 という名前の機器と、そのアドレス</td></tr>
+<tr><td><code>[branch_switches:vars]</code></td><td>このグループ全体に共通の設定（変数）</td></tr>
+<tr><td><code>ansible_network_os=…</code></td><td>機器のOSの種類（どのモジュールを使うかが決まる）</td></tr>
+<tr><td><code>ansible_connection=…network_cli</code></td><td>SSHでCLIにつなぐ方法を使う</td></tr>
+<tr><td><code>ansible_user=netops</code></td><td>ログインするユーザー名（パスワードは別の安全な場所に置く）</td></tr>
+</table></div>
+
+<h3>show_ver.yml（プレイブック）</h3>
+<pre class="pt-code" style="white-space:pre;overflow-x:auto;font-size:.82rem;padding:12px">---
+- name: Collect version from branch switches
+  hosts: branch_switches
+  gather_facts: false
+  tasks:
+    - name: Run show version
+      cisco.ios.ios_command:
+        commands:
+          - show version
+      register: result
+
+    - name: Print the first line
+      ansible.builtin.debug:
+        msg: "{{ result.stdout_lines[0][0] }}"</pre>
+<div class="table-wrap"><table>
+<tr><th>行</th><th>意味</th></tr>
+<tr><td><code>---</code></td><td>YAMLファイルの始まりの印</td></tr>
+<tr><td><code>- name: Collect …</code></td><td>このまとまり（プレイ）の名前。実行中の表示に使われる</td></tr>
+<tr><td><code>hosts: branch_switches</code></td><td>インベントリーのどのグループに対して行うか</td></tr>
+<tr><td><code>gather_facts: false</code></td><td>機器の情報の自動収集をしない（ネットワーク機器ではよくこうする）</td></tr>
+<tr><td><code>tasks:</code></td><td>ここから下が、やること（タスク）の一覧。上から順に実行</td></tr>
+<tr><td><code>cisco.ios.ios_command:</code></td><td>「showなどのコマンドを実行する」モジュール</td></tr>
+<tr><td><code>commands: - show version</code></td><td>実行するコマンド。<code>-</code> で始まる行は一覧の1つ</td></tr>
+<tr><td><code>register: result</code></td><td>実行結果を result という名前で覚えておく</td></tr>
+<tr><td><code>ansible.builtin.debug: msg: …</code></td><td>画面に表示するモジュール。<code>{{ }}</code> の中は覚えておいた結果の一部</td></tr>
+</table></div>
+<div class="box caution"><span class="box-label">YAMLは字下げが命</span>
+<p>YAMLでは、<b>同じ深さの項目は、同じ数のスペース</b>で始めます。ずれると「エラー」か「意図と違う意味」になります。タブは使えません。</p></div>
+
+<h2>ターミナルで練習しよう</h2>
+<p>管理サーバー（Linux）で、プレイブックを実行してみます。2本目のプレイブック <code>ntp.yml</code> は、設定を入れる <code>ios_config</code> モジュールを使います。</p>
+<div class="cli" id="cli-l102"></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>べき等性（Idempotency）</dt><dd>何回実行しても、結果が同じになる性質。Ansibleは「もうその設定になっているなら、何もしない（changed=0）」ので、安心して何度でも実行できる。</dd>
+</dl></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>Ansible：<b>エージェントレス・SSH・YAML・プッシュ型</b></li>
+  <li>Puppet・Chef：<b>エージェントあり・プル型</b></li>
+  <li><b>インベントリー＝どこに</b>、<b>プレイブック＝何を</b>、モジュール＝1つ1つの作業</li>
+  <li>実行は <code>ansible-playbook -i インベントリー プレイブック</code>。結果の <code>changed</code>・<code>failed</code> を見る</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>プレイブックに書いた作業を、インベントリーの全機器にまとめて実行できる</li>
+  <li>2回目は changed=0。すでに正しい設定なら何もしない（べき等性）</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="10-2"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l102", {
+  prompt: "netops@ctl:~$",
+  banner: "管理サーバー（Linux）にログインしています。Ansibleは準備済みです。",
+  tasks: [
+    { text: "インベントリーの中身を表示します。", hint: "<code>cat inventory.ini</code>",
+      cmd: "cat inventory.ini",
+      output: "[branch_switches]\nsw1 ansible_host=10.20.0.11\nsw2 ansible_host=10.20.0.12\n\n[branch_switches:vars]\nansible_network_os=cisco.ios.ios\nansible_connection=ansible.netcommon.network_cli\nansible_user=netops",
+      explain: [["cat", "ファイルの中身を表示する（Linuxのコマンド）"], ["inventory.ini", "表示するファイル"]] },
+    { text: "インベントリーに入っている機器を、Ansibleに一覧表示させます。", hint: "<code>ansible-inventory -i inventory.ini --graph</code>",
+      cmd: "ansible-inventory -i inventory.ini --graph",
+      output: "@all:\n  |--@ungrouped:\n  |--@branch_switches:\n  |  |--sw1\n  |  |--sw2",
+      explain: [["ansible-inventory", "インベントリーを調べるコマンド"], ["-i inventory.ini", "使うインベントリー"], ["--graph", "グループの木の形で表示"]],
+      note: "branch_switches グループに sw1・sw2 がいることが確認できました。" },
+    { text: "show_ver.yml を実行して、2台の show version をまとめて集めます。", hint: "<code>ansible-playbook -i inventory.ini show_ver.yml</code>",
+      cmd: "ansible-playbook -i inventory.ini show_ver.yml",
+      output:
+"PLAY [Collect version from branch switches] ***************************\n\n" +
+"TASK [Run show version] ***********************************************\n" +
+"ok: [sw1]\nok: [sw2]\n\n" +
+"TASK [Print the first line] *******************************************\n" +
+"ok: [sw1] => {\n    \"msg\": \"Network OS Software, Version 17.9.4\"\n}\n" +
+"ok: [sw2] => {\n    \"msg\": \"Network OS Software, Version 17.9.4\"\n}\n\n" +
+"PLAY RECAP ************************************************************\n" +
+"sw1  : ok=2  changed=0  unreachable=0  failed=0  skipped=0\n" +
+"sw2  : ok=2  changed=0  unreachable=0  failed=0  skipped=0",
+      explain: [["ansible-playbook", "プレイブックを実行するコマンド"], ["-i inventory.ini", "対象の機器の一覧"], ["show_ver.yml", "実行するプレイブック"]],
+      note: "<b>PLAY RECAP</b>（まとめ）を見ます。show は設定を変えないので <b>changed=0</b>。unreachable（つながらない）や failed（失敗）が0なら成功です。" },
+    { text: "NTPサーバーを設定するプレイブック ntp.yml の中身を表示します。", hint: "<code>cat ntp.yml</code>",
+      cmd: "cat ntp.yml",
+      output:
+"---\n- name: Set NTP server\n  hosts: branch_switches\n  gather_facts: false\n  tasks:\n" +
+"    - name: Add NTP server\n      cisco.ios.ios_config:\n        lines:\n          - ntp server 192.0.2.123\n        save_when: modified",
+      explain: [["cat ntp.yml", "プレイブックの中身を表示"]],
+      note: "<code>ios_config</code> は設定を入れるモジュール。<code>lines</code> に入れたい設定を書きます。<code>save_when: modified</code> は「変更したときだけ保存する」。" },
+    { text: "ntp.yml を実行して、2台にNTPサーバーを設定します。", hint: "<code>ansible-playbook -i inventory.ini ntp.yml</code>",
+      cmd: "ansible-playbook -i inventory.ini ntp.yml",
+      output:
+"PLAY [Set NTP server] *************************************************\n\n" +
+"TASK [Add NTP server] *************************************************\n" +
+"changed: [sw1]\nchanged: [sw2]\n\n" +
+"PLAY RECAP ************************************************************\n" +
+"sw1  : ok=1  changed=1  unreachable=0  failed=0  skipped=0\n" +
+"sw2  : ok=1  changed=1  unreachable=0  failed=0  skipped=0",
+      explain: [["ntp.yml", "設定を入れるプレイブック"]],
+      note: "設定が変わったので <b>changed=1</b>。2台に1回の操作で同じ設定が入りました。" },
+    { text: "同じプレイブックを、もう一度実行してみます。", hint: "<code>ansible-playbook -i inventory.ini ntp.yml</code>",
+      cmd: "ansible-playbook -i inventory.ini ntp.yml",
+      output:
+"PLAY [Set NTP server] *************************************************\n\n" +
+"TASK [Add NTP server] *************************************************\n" +
+"ok: [sw1]\nok: [sw2]\n\n" +
+"PLAY RECAP ************************************************************\n" +
+"sw1  : ok=1  changed=0  unreachable=0  failed=0  skipped=0\n" +
+"sw2  : ok=1  changed=0  unreachable=0  failed=0  skipped=0",
+      explain: [["（2回目）", "同じ作業をもう一度"]],
+      note: "今度は <b>changed=0</b>。すでにその設定が入っているので、何もしませんでした。これが<b>べき等性</b>です。" }
+  ]
+});
+</script>
+</body>
+</html>

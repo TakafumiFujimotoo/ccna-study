@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10-1 ネットワーク管理の方式（機器・クラウド・コントローラー・IaC） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="10-1">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-1</span><span class="badge">⏱ 約20分</span><span class="badge">アニメーション</span></div>
+<h1>10-1 ネットワーク管理の方式（機器・クラウド・コントローラー・IaC）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>5つの管理方式（機器ごと・クラウド・コントローラー・自動化・IaC）の違いを説明できる</li>
+    <li>コントローラーの「上向き（ノースバウンド）」「下向き（サウスバウンド）」のAPIがわかる</li>
+    <li>JSONの簡単な読み方がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>ここまでは、1台ずつCLIで設定してきました。でも、スイッチが500台ある会社で、全部にVLANを1つ足すとしたら？ 最後の章では、<b>たくさんの機器をまとめて管理する方法</b>と、そこに<b>AI</b>がどう関わるかを学びます。v2.0で新しく大きく取り上げられた分野です。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>学校の全教室の時計を合わせるとします。</p>
+<ul>
+  <li><b>機器ごと</b>：先生が1つずつ教室を回って、時計の針を合わせる</li>
+  <li><b>コントローラー</b>：放送室から「全部の時計を10時に」と1回指示すると、全教室の時計がそろう</li>
+  <li><b>IaC</b>：「時計は常に正しい時刻」という<b>ルールを紙に書いて保管</b>し、ずれていたら自動でそのルール通りに直す</li>
+</ul></div>
+
+<h2>1台ずつ vs まとめて</h2>
+<div class="anim" id="anim-mgmt">
+  <div class="anim-head">アニメーション：4台のスイッチに VLAN 30 を追加する</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 230" role="img" aria-label="管理者が1台ずつ設定する方法と、コントローラーに1回指示して全台に配る方法を比べるアニメーション" class="svg-text">
+    <use href="#ic-laptop" x="4" y="90" width="54" height="40"/>
+    <text x="31" y="146" font-size="12" text-anchor="middle" font-weight="700">管理者</text>
+    <g stroke="#0f3d91" stroke-width="2.5" fill="none">
+      <path id="mg-a1" d="M58 104 C120 60 180 30 228 30"/>
+      <path id="mg-a2" d="M58 108 C120 90 180 80 228 80"/>
+      <path id="mg-a3" d="M58 114 C120 125 180 130 228 130"/>
+      <path id="mg-a4" d="M58 118 C120 160 180 180 228 180"/>
+    </g>
+    <g id="mg-ctl"><path d="M58 110 H110" stroke="#2e8b57" stroke-width="3"/>
+      <rect x="110" y="88" width="84" height="44" rx="8" fill="#dcf3e7" stroke="#2e8b57"/>
+      <text x="152" y="107" font-size="11" text-anchor="middle" font-weight="800">コントローラー</text><text x="152" y="123" font-size="11" text-anchor="middle">（司令塔）</text>
+      <path d="M194 104 L228 30 M194 106 L228 80 M194 114 L228 130 M194 118 L228 180" stroke="#2e8b57" stroke-width="2.5"/></g>
+    <g id="mg-s1"><use href="#ic-switch" x="228" y="14" width="46" height="32"/><rect class="a-fill" x="280" y="18" width="76" height="24" rx="6" fill="#f1f5f9"/><text class="a-text" x="318" y="35" font-size="12" text-anchor="middle" font-weight="700">未設定</text></g>
+    <g id="mg-s2"><use href="#ic-switch" x="228" y="64" width="46" height="32"/><rect class="a-fill" x="280" y="68" width="76" height="24" rx="6" fill="#f1f5f9"/><text class="a-text" x="318" y="85" font-size="12" text-anchor="middle" font-weight="700">未設定</text></g>
+    <g id="mg-s3"><use href="#ic-switch" x="228" y="114" width="46" height="32"/><rect class="a-fill" x="280" y="118" width="76" height="24" rx="6" fill="#f1f5f9"/><text class="a-text" x="318" y="135" font-size="12" text-anchor="middle" font-weight="700">未設定</text></g>
+    <g id="mg-s4"><use href="#ic-switch" x="228" y="164" width="46" height="32"/><rect class="a-fill" x="280" y="168" width="76" height="24" rx="6" fill="#f1f5f9"/><text class="a-text" x="318" y="185" font-size="12" text-anchor="middle" font-weight="700">未設定</text></g>
+    <text id="mg-cnt" x="180" y="222" font-size="13" text-anchor="middle" font-weight="800" fill="#c2410c"></text>
+  </svg>
+  </div>
+</div>
+
+<h2>5つの管理方式</h2>
+<div class="table-wrap"><table>
+<tr><th>方式</th><th>ひとことで言うと</th><th>よいところ</th><th>気をつけること</th></tr>
+<tr><td><b>機器ごと</b>（Device-based）</td><td>1台ずつCLIやWeb画面で設定</td><td>道具が要らない。小さな環境なら手軽</td><td>台数が増えると大変。設定のばらつき・打ち間違い</td></tr>
+<tr><td><b>クラウド</b>（Cloud-based）</td><td>インターネット上の管理画面から、機器をまとめて管理</td><td>管理サーバーを自分で持たなくてよい。どこからでも管理できる</td><td>インターネット接続が必要。データを社外に置く</td></tr>
+<tr><td><b>コントローラー</b>（Controller-based）</td><td>社内に置いた管理役（コントローラー）が、全台に設定を配る</td><td>ネットワーク全体を1か所で見て、まとめて変更できる</td><td>コントローラーの準備・冗長化が必要</td></tr>
+<tr><td><b>自動化</b>（Automation-based）</td><td>スクリプトやAnsibleなどのツールで、決まった作業を自動実行</td><td>速い・同じ作業を正確に繰り返せる</td><td>ツールやスクリプトを作る・直す手間</td></tr>
+<tr><td><b>IaC</b>（Infrastructure as Code）</td><td>「あるべき設定」をファイル（コード）に書き、それをもとに機器を設定する</td><td>変更の記録が残る（Gitで履歴管理）。同じ環境を何度でも作れる。レビューができる</td><td>コードの書き方を覚える必要がある</td></tr>
+</table></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>コントローラー（Controller）</dt><dd>ネットワーク全体の情報を集め、各機器に設定や指示を配る「司令塔」のソフトウェア。</dd>
+  <dt>IaC（Infrastructure as Code）</dt><dd>ネットワークやサーバーの「あるべき姿」をコードで書いて管理するやり方。手作業の代わりに、コードから設定を作る。</dd>
+  <dt>API</dt><dd>Application Programming Interface。プログラム同士がやり取りするための「窓口」と「決まりごと」。</dd>
+  <dt>REST API</dt><dd>Webと同じHTTPのしくみ（GET＝取得、POST＝作成、PUT／PATCH＝変更、DELETE＝削除）でやり取りするAPI。</dd>
+</dl></div>
+
+<h2>コントローラーのしくみ</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 230" role="img" aria-label="上にアプリや管理者、真ん中にコントローラー、下にネットワーク機器があり、上とはノースバウンドAPI、下とはサウスバウンドAPIでつながる図" class="svg-text">
+  <defs><marker id="arr101" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker></defs>
+  <rect x="60" y="6" width="240" height="40" rx="8" fill="#e8f1ff" stroke="#0f3d91"/>
+  <text x="180" y="31" font-size="13" text-anchor="middle" font-weight="800">アプリ・スクリプト・管理者</text>
+  <path d="M104 50 V82" stroke="#334155" stroke-width="2.5" marker-start="url(#arr101)" marker-end="url(#arr101)"/>
+  <text x="114" y="70" font-size="12" fill="#0f3d91" font-weight="700">ノースバウンドAPI（REST・JSON）</text>
+  <rect x="90" y="86" width="180" height="44" rx="8" fill="#dcf3e7" stroke="#2e8b57"/>
+  <text x="180" y="105" font-size="13" text-anchor="middle" font-weight="800">コントローラー</text>
+  <text x="180" y="122" font-size="11" text-anchor="middle">全体を見て、設定を作って配る</text>
+  <path d="M104 134 V166" stroke="#334155" stroke-width="2.5" marker-start="url(#arr101)" marker-end="url(#arr101)"/>
+  <text x="114" y="154" font-size="12" fill="#c2410c" font-weight="700">サウスバウンドAPI（NETCONFなど）</text>
+  <use href="#ic-switch" x="30" y="172" width="54" height="36"/><use href="#ic-router" x="130" y="170" width="54" height="40"/><use href="#ic-switch" x="230" y="172" width="54" height="36"/><use href="#ic-ap" x="300" y="174" width="44" height="32"/>
+  <text x="180" y="226" font-size="12" text-anchor="middle" fill="#5b6475">ネットワーク機器</text>
+</svg>
+<figcaption>図：コントローラーは「上」と「下」に窓口を持つ</figcaption>
+</figure>
+<ul>
+  <li><b>ノースバウンドAPI</b>（上向き）：管理者のアプリやスクリプトが、コントローラーに「VLAN 30を全台に作って」と頼む窓口</li>
+  <li><b>サウスバウンドAPI</b>（下向き）：コントローラーが、各機器に実際の設定を送る窓口</li>
+</ul>
+<p class="note">機器の役割は3つに分けて考えられます。<b>データプレーン</b>（実際にパケットを転送する）、<b>コントロールプレーン</b>（ルートやMACを学んで転送のしかたを決める）、<b>管理プレーン</b>（SSHやSNMPで管理する）。コントローラー方式では、コントロールや管理の一部を、コントローラーに集めます。</p>
+
+<h2>JSONを読んでみよう</h2>
+<p>APIでやり取りするデータは、<b>JSON</b>という書き方がよく使われます。人にもプログラムにも読みやすい形です。</p>
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>JSON（ジェイソン）</dt><dd>JavaScript Object Notation。<code>{ }</code> の中に「<b>"名前": 値</b>」の組を、カンマで区切って並べるデータの書き方。<code>[ ]</code> は一覧（配列）。</dd>
+</dl></div>
+<pre class="pt-code" style="white-space:pre;overflow-x:auto;font-size:.85rem;padding:12px">{
+  "hostname": "SW-FLOOR2",
+  "managementIp": "10.20.0.12",
+  "reachable": true,
+  "vlans": [10, 20, 30],
+  "uplink": { "interface": "Gi1/0/48", "speedMbps": 10000 }
+}</pre>
+<ul>
+  <li><code>"hostname": "SW-FLOOR2"</code>：文字は <b>" "</b> で囲む</li>
+  <li><code>"reachable": true</code>：true（はい）／false（いいえ）。数字や true は " " で囲まない</li>
+  <li><code>"vlans": [10, 20, 30]</code>：<b>[ ]</b> は複数の値の一覧</li>
+  <li><code>"uplink": { … }</code>：<b>{ }</b> の中にさらに組を入れられる（入れ子）</li>
+</ul>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>機器ごと＝1台ずつ／クラウド＝ネット上の画面から／コントローラー＝社内の司令塔／自動化＝ツールで実行／<b>IaC＝あるべき姿をコードで管理（Gitで履歴）</b></li>
+  <li>ノースバウンド＝アプリ↔コントローラー（REST API）、サウスバウンド＝コントローラー↔機器</li>
+  <li>REST：GET 取得・POST 作成・PUT/PATCH 変更・DELETE 削除</li>
+  <li>JSON：<code>{ }</code> オブジェクト、<code>[ ]</code> 配列、<code>"名前": 値</code></li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>台数が増えるほど、まとめて・自動で・コードで管理する方式が強くなる</li>
+  <li>コントローラーはAPIで上（アプリ）と下（機器）につながる</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="10-1"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script>
+(function () {
+  var ng = "#f1f5f9", ok = "#dcf3e7";
+  function st(t, f) { return { text: t, fill: f }; }
+  var off = { show: false };
+  Anim.mount("anim-mgmt", {
+    wait: 2600,
+    init: { "mg-a1": off, "mg-a2": off, "mg-a3": off, "mg-a4": off, "mg-ctl": off,
+      "mg-s1": st("未設定", ng), "mg-s2": st("未設定", ng), "mg-s3": st("未設定", ng), "mg-s4": st("未設定", ng), "mg-cnt": { text: "" } },
+    steps: [
+      { cap: "4台のスイッチに VLAN 30 を追加します。まずは<b>機器ごと</b>の方法から。" },
+      { cap: "SW1にログインして、vlan 30 → name SALES … と打ちます。1台終わりました。",
+        set: { "mg-a1": { show: true }, "mg-s1": st("✅ VLAN 30", ok), "mg-cnt": { text: "ログイン＆設定：1回" } } },
+      { cap: "次はSW2。同じコマンドをもう一度打ちます。",
+        set: { "mg-a1": off, "mg-a2": { show: true }, "mg-s2": st("✅ VLAN 30", ok), "mg-cnt": { text: "ログイン＆設定：2回" } } },
+      { cap: "SW3、SW4…。台数が500台なら500回。途中で<b>打ち間違い</b>や<b>やり忘れ</b>も起きやすくなります。",
+        set: { "mg-a2": off, "mg-a3": { show: true }, "mg-a4": { show: true }, "mg-s3": st("✅ VLAN 30", ok), "mg-s4": st("⚠ 入力ミス", "#fde2e2"), "mg-cnt": { text: "ログイン＆設定：4回（ミス1件）" } } },
+      { cap: "最初からやり直し。今度は<b>コントローラー</b>を使います。",
+        set: { "mg-a3": off, "mg-a4": off, "mg-s1": st("未設定", ng), "mg-s2": st("未設定", ng), "mg-s3": st("未設定", ng), "mg-s4": st("未設定", ng), "mg-cnt": { text: "" } } },
+      { cap: "管理者は、コントローラーに「全台に VLAN 30 を」と<b>1回だけ</b>指示します。コントローラーが全台に<b>同じ設定</b>を配ります。",
+        set: { "mg-ctl": { show: true }, "mg-s1": st("✅ VLAN 30", ok), "mg-s2": st("✅ VLAN 30", ok), "mg-s3": st("✅ VLAN 30", ok), "mg-s4": st("✅ VLAN 30", ok), "mg-cnt": { text: "指示：1回・ばらつきなし" } } },
+      { cap: "コントローラーがインターネットの向こう（クラウド）にあるのが<b>クラウド管理</b>。考え方は同じです。" }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

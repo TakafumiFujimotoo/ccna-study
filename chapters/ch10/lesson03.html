@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10-3 AIエージェントとネットワーク運用 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="10-3">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-3</span><span class="badge">⏱ 約15分</span><span class="badge">アニメーション</span></div>
+<h1>10-3 AIエージェントとネットワーク運用</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>生成AIと「AIエージェント（エージェント型AI）」の違いを説明できる</li>
+    <li>AIエージェントが動く流れ（目標 → 計画 → 道具を使う → 結果を見る → 次を決める）がわかる</li>
+    <li>ネットワーク運用でAIエージェントを安全に使うための注意点を言える</li>
+  </ul>
+</div>
+
+<div class="talk"><p>v2.0で新しく加わったのが「<b>エージェント型AI（Agentic AI）</b>がネットワーク運用で果たす役割」です。設定コマンドは出ませんが、<b>何ができて、何に気をつけるか</b>を、自分の言葉で説明できるようにしましょう。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>ふつうの生成AIは「<b>物知りな相談相手</b>」です。質問すれば答えてくれますが、自分では動きません。</p>
+<p>AIエージェントは「<b>仕事を任せられる新人アシスタント</b>」です。「支店の通信が遅い原因を調べて」と頼むと、自分で調べる手順を考え、機器の状態を確かめ、結果を見て次の調べ方を決め、報告してくれます。ただし新人なので、<b>大事な変更は先輩（人）の承認</b>をもらってから行います。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>生成AI（Generative AI）</dt><dd>文章・コード・画像などを作り出すAI。質問（プロンプト）に答えを返す。</dd>
+  <dt>AIエージェント（AI Agent）</dt><dd>目標を与えると、<b>自分で計画を立て、道具（ツール）を使い、結果を見ながら</b>作業を進めるAI。このような働き方をするAIを「エージェント型AI（Agentic AI）」という。</dd>
+  <dt>ツール（Tool）</dt><dd>エージェントが使える道具。例：show コマンドの実行、監視システムのAPI、チケットシステム、ドキュメント検索。</dd>
+  <dt>ヒューマン・イン・ザ・ループ（Human-in-the-loop）</dt><dd>大事な判断や変更の前に、<b>人が確認・承認する</b>しくみ。</dd>
+</dl></div>
+
+<h2>AIエージェントの動き方</h2>
+<div class="anim" id="anim-agent">
+  <div class="anim-head">アニメーション：「支店Bが遅い」を調べるAIエージェント</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 240" role="img" aria-label="AIエージェントが、目標を受け取り、計画し、ツールで情報を集め、結果を見て判断し、人の承認を得て対処し、確認する流れのアニメーション" class="svg-text">
+    <g font-size="12" font-weight="800" text-anchor="middle">
+      <g id="ag-1"><rect class="a-fill" x="128" y="4" width="104" height="30" rx="15" fill="#f1f5f9" stroke="#94a3b8"/><text x="180" y="24">① 目標</text></g>
+      <g id="ag-2"><rect class="a-fill" x="250" y="48" width="104" height="30" rx="15" fill="#f1f5f9" stroke="#94a3b8"/><text x="302" y="68">② 計画</text></g>
+      <g id="ag-3"><rect class="a-fill" x="250" y="112" width="104" height="30" rx="15" fill="#f1f5f9" stroke="#94a3b8"/><text x="302" y="132">③ ツール実行</text></g>
+      <g id="ag-4"><rect class="a-fill" x="128" y="150" width="104" height="30" rx="15" fill="#f1f5f9" stroke="#94a3b8"/><text x="180" y="170">④ 結果を見る</text></g>
+      <g id="ag-5"><rect class="a-fill" x="6" y="112" width="104" height="30" rx="15" fill="#f1f5f9" stroke="#94a3b8"/><text x="58" y="132">⑤ 人の承認</text></g>
+      <g id="ag-6"><rect class="a-fill" x="6" y="48" width="104" height="30" rx="15" fill="#f1f5f9" stroke="#94a3b8"/><text x="58" y="68">⑥ 対処・確認</text></g>
+    </g>
+    <path d="M232 22 Q290 26 300 46 M302 80 V110 M262 144 Q250 160 234 162 M128 162 Q70 160 60 144 M58 110 V80 M60 46 Q70 26 126 22" stroke="#94a3b8" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+    <use href="#ic-mascot" x="152" y="56" width="56" height="56"/>
+    <text x="180" y="126" font-size="11" text-anchor="middle" fill="#5b6475">AIエージェント</text>
+    <rect x="4" y="190" width="352" height="46" rx="8" fill="#fff" stroke="#cbd5e1"/>
+    <text id="ag-say" x="14" y="210" font-size="12" font-weight="700" fill="#0f3d91"></text>
+    <text id="ag-say2" x="14" y="228" font-size="12" font-family="monospace"></text>
+  </svg>
+  </div>
+</div>
+
+<h2>ネットワーク運用での使いどころ</h2>
+<div class="table-wrap"><table>
+<tr><th>場面</th><th>AIエージェントがすること</th></tr>
+<tr><td>障害の調査</td><td>アラートを受けて、関係する機器の show コマンドやログを自動で集め、原因の候補をしぼって報告する</td></tr>
+<tr><td>設定のチェック</td><td>全機器の設定を読み、会社のルール（例：Telnet禁止、NTP必須）に違反している機器を見つける</td></tr>
+<tr><td>変更作業の準備</td><td>作業手順・設定案・元に戻す手順（切り戻し）の下書きを作る</td></tr>
+<tr><td>いつもと違う動きの発見</td><td>通信量やエラーの増え方を見張り、「いつもと違う」ことに早く気づく</td></tr>
+<tr><td>問い合わせ対応</td><td>チケットの内容を読み、似た過去の事例や手順書を探して、対応案をまとめる</td></tr>
+</table></div>
+
+<h2>安全に使うための注意点</h2>
+<div class="box caution"><span class="box-label">AIは間違えることがある</span>
+<ul>
+  <li><b>もっともらしい間違い（ハルシネーション）</b>：存在しないコマンドや、間違った原因をそれらしく答えることがある。<b>結果は必ず人が確かめる</b>。</li>
+  <li><b>権限は最小限に</b>：はじめは「見るだけ（読み取り専用）」の権限で使う。設定変更ができる権限は、必要なときだけ。</li>
+  <li><b>大事な変更は人が承認</b>（ヒューマン・イン・ザ・ループ）：本番機器への変更の前に、内容を人がチェックする。</li>
+  <li><b>記録を残す</b>：AIが何を見て、何をしたかを、ログとして残す（あとで確かめられるように）。</li>
+  <li><b>秘密の情報に注意</b>：パスワードや鍵、お客さまの情報を、許可されていないAIに渡さない（10-4）。</li>
+</ul></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>ハルシネーション（Hallucination）</dt><dd>AIが、事実ではないことを、もっともらしく答えてしまうこと。</dd>
+  <dt>ガードレール（Guardrail）</dt><dd>AIが危ないことをしないように設ける決まりや制限。例：使えるコマンドを限る、変更前に承認を必須にする。</dd>
+</dl></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>生成AI＝<b>答える</b>／AIエージェント＝<b>目標に向かって自分で計画し、ツールを使って行動する</b></li>
+  <li>流れ：<b>目標 → 計画 → ツール実行 → 結果を見て判断 → （人の承認）→ 対処・確認</b>を繰り返す</li>
+  <li>安全策：<b>最小権限・人の承認・記録・結果の検証</b></li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>AIエージェントは、調査・チェック・下書きを速くしてくれる「アシスタント」</li>
+  <li>最後に責任を持って判断するのは人</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="10-3"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script>
+(function () {
+  var off = "#f1f5f9", on = "#ffe2c7", done = "#dcf3e7";
+  function f(c) { return { fill: c }; }
+  function all(c) { return { "ag-1": f(c), "ag-2": f(c), "ag-3": f(c), "ag-4": f(c), "ag-5": f(c), "ag-6": f(c) }; }
+  function m(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
+  Anim.mount("anim-agent", {
+    wait: 2800,
+    init: m(all(off), { "ag-say": { text: "" }, "ag-say2": { text: "" } }),
+    steps: [
+      { cap: "<b>① 目標</b>：運用担当者がAIエージェントに頼みます。「支店Bの通信が遅いという連絡があった。原因を調べて」",
+        set: { "ag-1": f(on), "ag-say": { text: "目標：支店Bが遅い原因を調べる" } } },
+      { cap: "<b>② 計画</b>：エージェントが調べる順番を考えます。「回線の使用率 → インターフェースのエラー → ルートの変化、の順に見よう」",
+        set: { "ag-1": f(done), "ag-2": f(on), "ag-say": { text: "計画：使用率 → エラー → ルート" } } },
+      { cap: "<b>③ ツール実行</b>：使ってよい道具（読み取り専用）で、支店Bのルーターの情報を集めます。",
+        set: { "ag-2": f(done), "ag-3": f(on), "ag-say": { text: "ツール：show interfaces を実行" }, "ag-say2": { text: "> show interfaces g0/1" } } },
+      { cap: "<b>④ 結果を見る</b>：CRCエラーが増え続けていることを見つけました。「ケーブルか光モジュールの不良かもしれない。念のためログも見よう」と<b>次の行動を自分で決めます</b>（③と④を繰り返す）。",
+        set: { "ag-3": f(done), "ag-4": f(on), "ag-say": { text: "発見：CRCエラーが1時間で 4,812 増加" }, "ag-say2": { text: "> show logging | include G0/1" } } },
+      { cap: "<b>⑤ 人の承認</b>：エージェントは「予備のポートG0/2に切り替える」案を作り、<b>人に承認を求めます</b>。本番の変更は勝手にしません。",
+        set: { "ag-4": f(done), "ag-5": f(on), "ag-say": { text: "提案：G0/2 へ切り替え（承認待ち）" }, "ag-say2": { text: "担当者：OK、実施してください" } } },
+      { cap: "<b>⑥ 対処・確認</b>：承認後に切り替え、通信が速くなったか、エラーが止まったかを確かめて報告します。やったことはすべて記録に残ります。",
+        set: { "ag-5": f(done), "ag-6": f(on), "ag-say": { text: "確認：エラー増加なし・遅延 正常に" }, "ag-say2": { text: "報告：原因と対処を記録しました" } } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

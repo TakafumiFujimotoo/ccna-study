@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10-4 生成AIへの指示（プロンプト）の組み立て方 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="10-4">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-4</span><span class="badge">⏱ 約20分</span><span class="badge">組み立て演習</span></div>
+<h1>10-4 生成AIへの指示（プロンプト）の組み立て方</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>プロンプトの4つの部品（役割・指示・出力形式・データの分類）を説明できる</li>
+    <li>AIに渡してはいけない情報を見分け、伏せ字にできる</li>
+    <li>いくつかのプロンプトから、運用に役立つものを選べる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>いよいよ最後のレッスンです。v2.0では「ネットワーク運用を助けるために、生成AIに送るプロンプトを選ぶ」という出題があります。ポイントは<b>役割（ペルソナ）・指示・出力形式・データの分類</b>の4つ。よいプロンプトは、よい答えを引き出します。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>出前を頼むとき、「何かおいしいもの」とだけ言っても、何が届くか分かりませんよね。「<b>中華屋さんに</b>（相手）、<b>ラーメン2つを</b>（何を）、<b>麺かためで、19時に</b>（どんな形で）。<b>住所はこちら、カード番号は電話では言いません</b>（渡す情報の線引き）」と伝えれば、ほしいものが確実に届きます。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>プロンプト（Prompt）</dt><dd>生成AIに送る指示や質問の文章。</dd>
+  <dt>ペルソナ（Persona）</dt><dd>AIに演じてもらう<b>役割</b>。例：「経験豊富なネットワークエンジニアとして」。答えの視点や専門の深さが決まる。</dd>
+  <dt>指示（Instructions）</dt><dd>AIに<b>何をしてほしいか</b>。具体的な作業・条件・やってはいけないこと。</dd>
+  <dt>出力形式（Output Format）</dt><dd>答えの<b>形</b>。表、箇条書き、JSON、コマンドだけ、文字数など。</dd>
+  <dt>データの分類（Data Classification）</dt><dd>渡す情報が<b>どれくらい秘密か</b>を分けて考え、渡してよい情報だけを（必要なら伏せ字にして）渡すこと。</dd>
+</dl></div>
+
+<h2>4つの部品を組み立ててみよう</h2>
+<p>部品をタップして入れたり外したりすると、下のプロンプトが変わります。全部そろうと、どう変わるかを見てください。</p>
+<div class="pbuild" id="pbuild">
+  <div class="pbuild-parts">
+    <label><input type="checkbox" data-k="persona"> 👤 役割（ペルソナ）</label>
+    <label><input type="checkbox" data-k="data"> 🔒 データの分類</label>
+    <label><input type="checkbox" data-k="inst"> 📝 指示</label>
+    <label><input type="checkbox" data-k="format"> 📊 出力形式</label>
+  </div>
+  <div class="pbuild-out" id="pbuild-out" aria-live="polite"></div>
+  <div class="pbuild-meter" id="pbuild-meter"></div>
+</div>
+
+<h2>データの分類：渡してよい？ いけない？</h2>
+<div class="table-wrap"><table>
+<tr><th>分類（例）</th><th>中身の例</th><th>生成AIに渡すとき</th></tr>
+<tr><td><b>公開</b></td><td>RFCの内容、一般的なコマンドの使い方</td><td>そのまま渡してよい</td></tr>
+<tr><td><b>社内</b></td><td>社内のネットワーク構成、ホスト名、プライベートIPアドレス</td><td>会社が<b>許可したAIだけ</b>に。必要なら名前やアドレスを置き換える</td></tr>
+<tr><td><b>機密</b></td><td>パスワード、secret のハッシュ、事前共有鍵、SNMPコミュニティ名、APIキー、お客さまの個人情報</td><td><b>渡さない</b>（必ず消す・伏せ字にする）</td></tr>
+</table></div>
+<p class="note">分類の名前や決まりは会社によって違います。まず<b>自分の会社のルール</b>（使ってよいAIサービス、渡してよい情報）を確認するのが第一歩です。</p>
+
+<h3>伏せ字にしてから渡す</h3>
+<div class="table-wrap"><table>
+<tr><th>元の設定（そのまま渡すのはNG）</th><th>伏せ字にしたもの（OK）</th></tr>
+<tr><td><code>hostname TOKYO-HQ-CORE1</code></td><td><code>hostname SITE-A-CORE1</code></td></tr>
+<tr><td><code>enable secret 9 $9$mERr4kQ1…</code></td><td><code>enable secret 9 &lt;削除&gt;</code></td></tr>
+<tr><td><code>snmp-server community Kz7#pRiv RO</code></td><td><code>snmp-server community &lt;削除&gt; RO</code></td></tr>
+<tr><td><code>ip address 203.0.113.18 255.255.255.252</code></td><td><code>ip address &lt;WAN-IP-1&gt; 255.255.255.252</code></td></tr>
+</table></div>
+
+<h2>どのプロンプトがいちばんよい？</h2>
+<p>状況：あるスイッチのポートで、通信がときどき切れる。<code>show interfaces</code> の出力をAIに見てもらいたい。</p>
+<div class="table-wrap"><table>
+<tr><th></th><th>プロンプト</th><th>評価</th></tr>
+<tr><td>A</td><td>「これ見て」＋出力を全部貼る（設定ファイルも、パスワードの行も含めて）</td><td>❌ 指示も形式もない。<b>機密情報を含む</b></td></tr>
+<tr><td>B</td><td>「ネットワークに詳しい人として、遅い理由を教えて」</td><td>△ 役割はあるが、データがなく、何を・どんな形で答えるかがあいまい</td></tr>
+<tr><td>C</td><td>「あなたはネットワーク運用エンジニアです。以下は社内のスイッチの show interfaces の出力で、ホスト名とIPは置き換え済みです。リンクが不安定になる原因を可能性の高い順に3つ、根拠の行と次に確認するコマンドを付けて、表で答えてください。推測の場合は推測と書いてください。」</td><td>✅ <b>役割・データの分類・指示・出力形式</b>がそろっている</td></tr>
+</table></div>
+
+<div class="box caution"><span class="box-label">答えを受け取ったら</span>
+<ul>
+  <li>AIの答えは<b>下書き</b>。コマンドや設定案は、本番に入れる前に<b>自分で意味を確かめ</b>、検証環境（Packet Tracerなど）で試す</li>
+  <li>「推測なら推測と書いて」「わからなければわからないと書いて」と頼むと、ハルシネーションに気づきやすくなる</li>
+  <li>答えが期待と違ったら、条件を足して<b>聞き直す</b>（プロンプトは何度でも改善できる）</li>
+</ul></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>よいプロンプト＝<b>役割（ペルソナ）・指示・出力形式・データの分類</b>がそろっている</li>
+  <li><b>パスワード・鍵・コミュニティ名・個人情報は渡さない</b>（消す・伏せ字）</li>
+  <li>出力形式を決めると、表・JSON・コマンドだけ、など<b>そのまま使いやすい</b>答えになる</li>
+  <li>選択問題では「具体的で、安全で、形が決まっている」ものを選ぶ</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>だれとして（役割）・何を（指示）・どんな形で（出力形式）・どの情報を（データの分類）</li>
+  <li>AIは便利な相棒。最後の判断と責任は人が持つ</li>
+</ul></div>
+
+<div class="talk"><p>🎉 <b>これで全レッスンが終わりです！</b> 第10章の章末テストに合格したら、「学習の記録」で苦手な分野を確かめて、「復習モード」で間違えた問題に何度でも挑戦しましょう。ここまで本当によくがんばりました。</p></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="10-4"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script>
+(function () {
+  var P = {
+    persona: { tag: "役割", c: "#7c3aed", t: "あなたは、企業ネットワークの運用を担当する経験豊富なネットワークエンジニアです。" },
+    data:    { tag: "データの分類", c: "#c2410c", t: "以下は社内のスイッチの出力です（社内情報）。ホスト名とIPアドレスは置き換え済みで、パスワードや鍵は含めていません。" },
+    inst:    { tag: "指示", c: "#0f3d91", t: "この出力から、リンクが不安定になる原因として考えられるものを、可能性の高い順に3つ挙げてください。推測の場合は推測と書いてください。" },
+    format:  { tag: "出力形式", c: "#2e8b57", t: "「原因・根拠となる行・次に確認するコマンド」の3列の表で、日本語で答えてください。" }
+  };
+  var order = ["persona", "data", "inst", "format"];
+  var tips = {
+    persona: "役割がないと、答えの専門の深さや視点がばらつきます。",
+    data: "データの分類がないと、うっかり機密情報を渡してしまう心配があります。",
+    inst: "指示がないと、AIは何をすればよいか分かりません。",
+    format: "出力形式がないと、長い文章が返ってきて、使いにくくなりがちです。"
+  };
+  var box = document.getElementById("pbuild"), out = document.getElementById("pbuild-out"), meter = document.getElementById("pbuild-meter");
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+  function render() {
+    var on = {}, n = 0, html = [];
+    box.querySelectorAll("input").forEach(function (i) { on[i.dataset.k] = i.checked; i.parentNode.classList.toggle("on", i.checked); if (i.checked) n++; });
+    order.forEach(function (k) { if (on[k]) html.push('<span class="tag" style="background:' + P[k].c + '">' + P[k].tag + "</span>" + esc(P[k].t)); });
+    html.push('<span class="tag" style="background:#64748b">データ</span>' + esc("GigabitEthernet1/0/7 is up, line protocol is up\n  ...\n  1532 input errors, 1498 CRC, 0 frame\n  42 interface resets"));
+    if (!n) html.unshift(esc("これ見て。"));
+    out.innerHTML = html.join("\n");
+    var miss = order.filter(function (k) { return !on[k]; });
+    meter.innerHTML = miss.length
+      ? "部品 " + n + " / 4　💡 " + esc(tips[miss[0]])
+      : "部品 4 / 4　✅ 役割・データの分類・指示・出力形式がそろった、よいプロンプトです！";
+  }
+  box.addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>
