@@ -527,6 +527,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    var help = document.getElementById("open-help");
+    if (help) help.remove();   // 正しく読み込めたので「開き方の案内」を消す
     Store.load();
     decorate();
     buildFrame();
