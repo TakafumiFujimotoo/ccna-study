@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2-9 CLI：インターフェースにIPを設定する | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="2-9">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-9</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>2-9 CLI：インターフェースにIPを設定する</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>ルーターのインターフェースにIPv4アドレス・IPv6アドレスを設定できる</li>
+    <li><code>show ip interface brief</code> などで設定を確認できる</li>
+    <li><code>ping</code> で通信を確認し、設定ミスを見つけて直せる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>第2章の仕上げです！ 学んだIPアドレスを、実際にルーターに設定してみましょう。1-8で使ったモードの移動（enable → configure terminal → interface）も復習できます。</p></div>
+
+<h2>今回の構成</h2>
+
+<figure class="figure">
+<svg viewBox="0 0 360 170" role="img" aria-label="ルーターR1のGi0/0がスイッチを通してPC1につながっている構成図。R1はIPv4 192.168.10.1/24とIPv6 2001:db8:10::1/64、PC1は192.168.10.11" class="svg-text">
+  <use href="#ic-router" x="14" y="40" width="64" height="44"/>
+  <text x="46" y="32" font-size="15" text-anchor="middle" font-weight="700">R1</text>
+  <use href="#ic-switch" x="148" y="40" width="64" height="44"/>
+  <text x="180" y="32" font-size="15" text-anchor="middle" font-weight="700">SW1</text>
+  <use href="#ic-pc" x="282" y="40" width="64" height="44"/>
+  <text x="314" y="32" font-size="15" text-anchor="middle" font-weight="700">PC1</text>
+  <path d="M78 62 H148 M212 62 H282" stroke="#334155" stroke-width="3"/>
+  <text x="92" y="56" font-size="13" fill="#e0533d" font-weight="700">Gi0/0</text>
+  <g font-size="13" font-family="monospace">
+    <text x="6" y="112">192.168.10.1/24</text>
+    <text x="6" y="132">2001:db8:10::1/64</text>
+    <text x="354" y="112" text-anchor="end">192.168.10.11/24</text>
+    <text x="354" y="132" text-anchor="end">GW 192.168.10.1</text>
+  </g>
+  <text x="180" y="160" font-size="13" text-anchor="middle" fill="#5b6475">ネットワーク 192.168.10.0/24</text>
+</svg>
+<figcaption>図：完成したときの構成</figcaption>
+</figure>
+
+<h2>使うコマンド</h2>
+
+<div class="table-wrap">
+<table class="cmd-table">
+  <tr><th>コマンド</th><th>意味</th></tr>
+  <tr><td>ip address 192.168.10.1 255.255.255.0</td><td>インターフェースにIPv4アドレスとサブネットマスクを設定する（<b>「/24」ではなくマスクで書く</b>）</td></tr>
+  <tr><td>ipv6 unicast-routing</td><td>ルーターとしてIPv6パケットを転送する機能をONにする（グローバル設定モード）</td></tr>
+  <tr><td>ipv6 address 2001:db8:10::1/64</td><td>インターフェースにIPv6アドレスを設定する（<b>IPv6は「/64」で書く</b>）</td></tr>
+  <tr><td>ipv6 address 2001:db8:10::/64 eui-64</td><td>（参考）後半をEUI-64で自動作成する書き方</td></tr>
+  <tr><td>no shutdown</td><td>インターフェースを有効にする（ルーターのインターフェースは最初は止まっている）</td></tr>
+  <tr><td>show ip interface brief</td><td>IPv4アドレスと状態の一覧</td></tr>
+  <tr><td>show ipv6 interface brief</td><td>IPv6アドレス（リンクローカル含む）と状態の一覧</td></tr>
+  <tr><td>ping 192.168.10.11</td><td>相手に「届く？」と確認する信号を送る</td></tr>
+</table>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>ping（ピング）</dt><dd>相手に確認用の小さなパケットを送り、返事が来るかで「通信できるか」を調べるコマンド。返事が来ると「!」、来ないと「.」が表示される。</dd></dl>
+</div>
+
+<h2>演習①：IPv4とIPv6を設定する</h2>
+<p>R1にコンソール接続しています。指示どおりにコマンドを入力してください。</p>
+
+<div id="cli-l29"></div>
+
+<h2>演習②：つながらない原因を探す</h2>
+<p>別の拠点で「R2からPC2にpingが通らない」という相談がありました。PC2のアドレスは <b>172.16.5.20/24</b> です。R2の設定を確認して直しましょう。</p>
+
+<div id="cli-l29b"></div>
+
+<div class="box caution">
+  <span class="box-label">つまずきポイント</span>
+  <ul>
+    <li>IPv4は <code>ip address アドレス マスク</code>（マスクは255.255.255.0の形）、IPv6は <code>ipv6 address アドレス/長さ</code>。書き方が違います。</li>
+    <li><code>no shutdown</code> を忘れると、状態が <b>administratively down</b> のままです。</li>
+    <li><code>ping</code> の最初の1つが「.」になるのはよくあること（相手のMACアドレスを調べている間に1つ目が間に合わない）。2つ目以降が「!」ならOKです。</li>
+  </ul>
+</div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li><code>show ip interface brief</code> の Status（L1）と Protocol（L2）が両方 up なら正常</li>
+    <li>IPv6を有効にすると、fe80で始まるリンクローカルアドレスも自動で付く</li>
+    <li>設定ミスは「アドレスとマスクのサブネット計算」で見つける</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>interface モードで <code>ip address</code>、<code>ipv6 address</code>、<code>no shutdown</code></li>
+    <li>確認は <code>show ip interface brief</code>、<code>show ipv6 interface brief</code>、<code>ping</code></li>
+    <li>マスクの書きまちがいは、サブネット計算で見抜ける</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="2-9"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l29", {
+  prompt: "R1>",
+  banner: "R1 にコンソール接続しました。",
+  tasks: [
+    { text: "特権EXECモードに入ります。", hint: "<code>enable</code>（省略形 <code>en</code>）",
+      cmd: "enable", prompt: "R1#",
+      explain: [["enable", "特権EXECモードへ。プロンプトが「#」に変わる"]] },
+    { text: "まず、今のインターフェースの状態を確認しましょう。", hint: "<code>show ip interface brief</code>（省略形 <code>sh ip int br</code>）",
+      cmd: "show ip interface brief",
+      output:
+"Interface              IP-Address      OK? Method Status                Protocol\n" +
+"GigabitEthernet0/0     unassigned      YES unset  administratively down down\n" +
+"GigabitEthernet0/1     unassigned      YES unset  administratively down down",
+      explain: [["show ip interface brief", "インターフェースごとのIPv4アドレスと状態を1行ずつ表示"]],
+      note: "IP-Address が <b>unassigned（未設定）</b>、Status が <b>administratively down（管理者が止めている）</b>。まだ何も設定されていません。" },
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>（省略形 <code>conf t</code>）",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      explain: [["configure terminal", "設定を変えるためのグローバル設定モードへ"]] },
+    { text: "IPv6のパケットをルーターとして転送できるようにします。", hint: "<code>ipv6 unicast-routing</code>",
+      cmd: "ipv6 unicast-routing",
+      explain: [["ipv6 unicast-routing", "IPv6のルーティング（転送）機能をONにする。IPv4は最初からONだが、IPv6はこのコマンドが必要"]] },
+    { text: "GigabitEthernet0/0 のインターフェース設定モードに入ります。", hint: "<code>interface GigabitEthernet0/0</code>（省略形 <code>int g0/0</code>）",
+      cmd: "interface GigabitEthernet0/0", prompt: "R1(config-if)#",
+      explain: [["interface", "インターフェースを設定するモードへ"], ["GigabitEthernet0/0", "設定したいポートの名前"]] },
+    { text: "IPv4アドレス 192.168.10.1/24 を設定します。マスクは10進数で書きます。", hint: "<code>ip address 192.168.10.1 255.255.255.0</code>",
+      cmd: "ip address 192.168.10.1 255.255.255.0",
+      explain: [["ip address", "IPv4アドレスを設定する"], ["192.168.10.1", "このインターフェースのアドレス（PCから見たデフォルトゲートウェイになる）"], ["255.255.255.0", "サブネットマスク（/24）"]] },
+    { text: "IPv6アドレス 2001:db8:10::1/64 を設定します。", hint: "<code>ipv6 address 2001:db8:10::1/64</code>",
+      cmd: "ipv6 address 2001:db8:10::1/64",
+      explain: [["ipv6 address", "IPv6アドレスを設定する"], ["2001:db8:10::1/64", "アドレスとプレフィックス長を「/」でつなげて書く"]] },
+    { text: "インターフェースを有効にします。", hint: "<code>no shutdown</code>（省略形 <code>no shut</code>）",
+      cmd: "no shutdown",
+      output:
+"%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up\n" +
+"%LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to up",
+      explain: [["no shutdown", "「止める（shutdown）」を取り消す＝インターフェースを動かす"]],
+      note: "「changed state to up」のメッセージが出れば、ケーブルの先の機器ともつながっています。" },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#",
+      explain: [["end", "設定モードを抜けて特権EXECモードへ一気に戻る"]] },
+    { text: "IPv4の設定を確認します。", hint: "<code>show ip interface brief</code>",
+      cmd: "show ip interface brief",
+      output:
+"Interface              IP-Address      OK? Method Status                Protocol\n" +
+"GigabitEthernet0/0     192.168.10.1    YES manual up                    up\n" +
+"GigabitEthernet0/1     unassigned      YES unset  administratively down down",
+      explain: [["show ip interface brief", "IPv4の一覧"]],
+      note: "Gi0/0 に <b>192.168.10.1</b>、Status・Protocol とも <b>up</b>。Method の <b>manual</b> は手動で設定したという意味です。" },
+    { text: "IPv6の設定を確認します。", hint: "<code>show ipv6 interface brief</code>（省略形 <code>sh ipv6 int br</code>）",
+      cmd: "show ipv6 interface brief",
+      output:
+"GigabitEthernet0/0     [up/up]\n" +
+"    FE80::A8B:CFF:FE11:2201\n" +
+"    2001:DB8:10::1\n" +
+"GigabitEthernet0/1     [administratively down/down]\n" +
+"    unassigned",
+      explain: [["show ipv6 interface brief", "IPv6アドレスの一覧"]],
+      note: "設定した <b>2001:DB8:10::1</b> のほかに、<b>FE80:: で始まるリンクローカルアドレス</b>が自動で付いています（2-8）。後半はMACアドレスからEUI-64で作られています。" },
+    { text: "PC1（192.168.10.11）に通信できるか確認します。", hint: "<code>ping 192.168.10.11</code>",
+      cmd: "ping 192.168.10.11",
+      output:
+"Type escape sequence to abort.\n" +
+"Sending 5, 100-byte ICMP Echos to 192.168.10.11, timeout is 2 seconds:\n" +
+".!!!!\n" +
+"Success rate is 80 percent (4/5), round-trip min/avg/max = 1/1/2 ms",
+      explain: [["ping", "相手に確認用のパケットを送る"], ["192.168.10.11", "確認したい相手のIPアドレス"]],
+      note: "「!」は返事が来た、「.」は時間切れ。最初の「.」は、PC1のMACアドレスを調べている（3-2のARP）間に1つ目が間に合わなかったためで、<b>問題ありません</b>。" }
+  ]
+});
+CLI.mount("cli-l29b", {
+  prompt: "R2#",
+  banner: "R2 にコンソール接続しました（特権EXECモード）。",
+  tasks: [
+    { text: "まず pingで症状を確認します。", hint: "<code>ping 172.16.5.20</code>",
+      cmd: "ping 172.16.5.20",
+      output:
+"Sending 5, 100-byte ICMP Echos to 172.16.5.20, timeout is 2 seconds:\n" +
+".....\n" +
+"Success rate is 0 percent (0/5)",
+      explain: [["ping 172.16.5.20", "PC2に確認用のパケットを送る"]],
+      note: "全部「.」＝まったく届いていません。" },
+    { text: "インターフェースの状態とアドレスを確認します。", hint: "<code>show ip interface brief</code>",
+      cmd: "show ip interface brief",
+      output:
+"Interface              IP-Address      OK? Method Status                Protocol\n" +
+"GigabitEthernet0/0     172.16.5.1      YES manual up                    up\n" +
+"GigabitEthernet0/1     unassigned      YES unset  administratively down down",
+      explain: [["show ip interface brief", "状態とアドレスの一覧"]],
+      note: "Gi0/0 は up/up でアドレスもそれらしく見えます。でも、この一覧には<b>マスクが表示されません</b>。設定そのものを見てみましょう。" },
+    { text: "Gi0/0 の設定内容だけを表示します。", hint: "<code>show running-config interface GigabitEthernet0/0</code>（省略形 <code>sh run int g0/0</code>）",
+      cmd: "show running-config interface GigabitEthernet0/0",
+      output:
+"interface GigabitEthernet0/0\n" +
+" ip address 172.16.5.1 255.255.255.252\n" +
+"end",
+      explain: [["show running-config", "今動いている設定を表示"], ["interface GigabitEthernet0/0", "そのうちGi0/0の部分だけ"]],
+      note: "原因発見！ マスクが <b>255.255.255.252（/30）</b> です。/30のブロックサイズは4なので、R2のサブネットは <b>172.16.5.0〜172.16.5.3</b>。PC2（.20）は<b>別のネットワーク</b>に見えてしまいます。" },
+    { text: "設定を直すため、グローバル設定モードに入ります。", hint: "<code>configure terminal</code>（省略形 <code>conf t</code>）",
+      cmd: "configure terminal", prompt: "R2(config)#",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "GigabitEthernet0/0 に入ります。", hint: "<code>interface GigabitEthernet0/0</code>",
+      cmd: "interface GigabitEthernet0/0", prompt: "R2(config-if)#",
+      explain: [["interface GigabitEthernet0/0", "Gi0/0の設定モードへ"]] },
+    { text: "正しいマスク（/24）で設定し直します。", hint: "<code>ip address 172.16.5.1 255.255.255.0</code>",
+      cmd: "ip address 172.16.5.1 255.255.255.0",
+      explain: [["ip address 172.16.5.1 255.255.255.0", "同じコマンドをもう一度入れると、上書きされる"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R2#",
+      explain: [["end", "特権EXECモードへ戻る"]] },
+    { text: "もう一度 ping で確認します。", hint: "<code>ping 172.16.5.20</code>",
+      cmd: "ping 172.16.5.20",
+      output:
+"Sending 5, 100-byte ICMP Echos to 172.16.5.20, timeout is 2 seconds:\n" +
+"!!!!!\n" +
+"Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/3 ms",
+      explain: [["ping 172.16.5.20", "直ったか確認"]],
+      note: "全部「!」になりました。解決です！ 最後に <code>copy running-config startup-config</code> で保存するのも忘れずに（1-8）。" }
+  ]
+});
+</script>
+</body>
+</html>

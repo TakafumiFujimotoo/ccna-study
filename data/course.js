@@ -39,16 +39,18 @@ window.COURSE = {
     {
       no: 2, id: "ch02", color: "#f0a500", title: "IPアドレスとサブネット",
       desc: "2進数、IPv4、サブネット計算、IPv6とEUI-64。",
+      quizFile: "data/quiz/ch02.js",
+      test: "chapters/ch02/test.html",
       lessons: [
-        { id: "2-1", title: "2進数入門" },
-        { id: "2-2", title: "IPv4アドレスのしくみ" },
-        { id: "2-3", title: "プライベートアドレスとパブリックアドレス" },
-        { id: "2-4", title: "サブネットマスクとプレフィックス" },
-        { id: "2-5", title: "サブネット計算ドリル①" },
-        { id: "2-6", title: "サブネット計算ドリル②" },
-        { id: "2-7", title: "IPv6の基礎" },
-        { id: "2-8", title: "IPv6アドレスの種類とEUI-64" },
-        { id: "2-9", title: "CLI：インターフェースにIPを設定する" }
+        { id: "2-1", title: "2進数入門", file: "chapters/ch02/lesson01.html", min: 20 },
+        { id: "2-2", title: "IPv4アドレスのしくみ", file: "chapters/ch02/lesson02.html", min: 20 },
+        { id: "2-3", title: "プライベートアドレスとパブリックアドレス", file: "chapters/ch02/lesson03.html", min: 15 },
+        { id: "2-4", title: "サブネットマスクとプレフィックス", file: "chapters/ch02/lesson04.html", min: 20 },
+        { id: "2-5", title: "サブネット計算ドリル①", file: "chapters/ch02/lesson05.html", min: 20 },
+        { id: "2-6", title: "サブネット計算ドリル②", file: "chapters/ch02/lesson06.html", min: 20 },
+        { id: "2-7", title: "IPv6の基礎", file: "chapters/ch02/lesson07.html", min: 20 },
+        { id: "2-8", title: "IPv6アドレスの種類とEUI-64", file: "chapters/ch02/lesson08.html", min: 20 },
+        { id: "2-9", title: "CLI：インターフェースにIPを設定する", file: "chapters/ch02/lesson09.html", min: 20 }
       ]
     },
     {

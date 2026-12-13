@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2-5 サブネット計算ドリル① | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="2-5">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-5</span><span class="badge">⏱ 約20分</span><span class="badge">ドリルあり</span></div>
+<h1>2-5 サブネット計算ドリル①</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>「ブロックサイズ」を使って、2進数を使わずにサブネットを計算できる</li>
+    <li>IPアドレス/プレフィックスから、ネットワークアドレス・ブロードキャストアドレス・使える範囲・台数を求められる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>いよいよサブネット計算です。試験では<b>時間との勝負</b>なので、2進数に直さずに暗算でできる「<b>ブロックサイズ</b>」の方法を身につけましょう。慣れれば1問30秒でとけます！</p></div>
+
+<h2>ブロックサイズの考え方</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：同じ長さで区切られた駐車場</span>
+  <p>256台分の長い駐車場を、<b>64台ずつ</b>のブロックに区切ったとします。ブロックの始まりは 0番・64番・128番・192番です。100番に停めた車は、64番から始まるブロック（64〜127番）にいます。</p>
+  <p>この「1ブロックの大きさ（64）」が<b>ブロックサイズ</b>です。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>ブロックサイズ（Block Size）</dt><dd>1つのサブネットの大きさ。<b>256 − マスクの値</b>（区切りのあるオクテットの値）で求める。「魔法の数（マジックナンバー）」とも呼ばれる。</dd></dl>
+</div>
+
+<div class="anim" id="anim-block">
+  <div class="anim-head">アニメーション：192.168.10.100/26 を計算する</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 230" role="img" aria-label="0から256までの数直線を64ずつ区切り、100が64から127のブロックに入ることを示すアニメーション" class="svg-text">
+    <text x="180" y="22" font-size="15" text-anchor="middle" font-weight="700" fill="#1f3a6e">第4オクテット（0〜255）</text>
+    <line x1="20" y1="110" x2="340" y2="110" stroke="#334155" stroke-width="3"/>
+    <g id="bk-seg"><rect x="100" y="92" width="80" height="36" rx="4" fill="#fde7e2" stroke="#e0533d" stroke-width="2"/></g>
+    <g id="bk-ticks" stroke="#334155" stroke-width="3">
+      <line x1="20" y1="96" x2="20" y2="124"/><line x1="100" y1="96" x2="100" y2="124"/><line x1="180" y1="96" x2="180" y2="124"/><line x1="260" y1="96" x2="260" y2="124"/><line x1="340" y1="96" x2="340" y2="124"/>
+    </g>
+    <g id="bk-nums" font-size="14" text-anchor="middle" font-weight="700">
+      <text x="20" y="146">0</text><text x="100" y="146">64</text><text x="180" y="146">128</text><text x="260" y="146">192</text><text x="340" y="146">256</text>
+    </g>
+    <g id="bk-size" font-size="13" text-anchor="middle" fill="#8a5a00">
+      <text x="60" y="84">64個</text><text x="140" y="84">64個</text><text x="220" y="84">64個</text><text x="300" y="84">64個</text>
+    </g>
+    <g id="bk-ip"><path d="M145 40 V88" stroke="#1d4ed8" stroke-width="3"/><path d="M138 80 L145 92 L152 80 Z" fill="#1d4ed8"/>
+      <rect x="112" y="30" width="66" height="22" rx="11" fill="#1d4ed8"/><text x="145" y="46" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">100</text></g>
+    <g id="bk-res" font-size="14">
+      <text x="20" y="176"><tspan font-weight="700" fill="#c2410c">ネットワーク</tspan>：192.168.10.<tspan font-weight="800">64</tspan></text>
+      <text x="20" y="198"><tspan font-weight="700" fill="#c2410c">ブロードキャスト</tspan>：192.168.10.<tspan font-weight="800">127</tspan></text>
+      <text x="20" y="220"><tspan font-weight="700" fill="#1d4ed8">使える範囲</tspan>：.65 〜 .126（62台）</text>
+    </g>
+  </svg>
+  </div>
+</div>
+
+<h2>4ステップの解き方</h2>
+
+<div class="box formal">
+  <span class="box-label">手順（例：192.168.10.100/26）</span>
+  <ol>
+    <li><b>区切りのあるオクテットを見つける</b>：/26 は 8＋8＋8＋<b>2</b>。区切りは<b>第4オクテット</b>。マスクは 255.255.255.<b>192</b>。</li>
+    <li><b>ブロックサイズを出す</b>：256 − 192 ＝ <b>64</b>。</li>
+    <li><b>64の倍数を並べ、IPの値（100）を超えない一番大きいもの</b>を探す：0, <b>64</b>, 128 … → ネットワークアドレスは <b>192.168.10.64</b>。</li>
+    <li><b>次の倍数の1つ前がブロードキャスト</b>：128 − 1 ＝ <b>127</b> → 192.168.10.127。<br>使える範囲はその間：<b>.65〜.126</b>、台数は 64 − 2 ＝ <b>62台</b>。</li>
+  </ol>
+</div>
+
+<h2>早見表（/24〜/30）</h2>
+<p>よく出る範囲です。ブロックサイズと台数の関係を見てみましょう。</p>
+<div class="table-wrap">
+<table>
+  <tr><th>プレフィックス</th><th>第4オクテットのマスク</th><th>ブロックサイズ</th><th>使えるホスト数</th></tr>
+  <tr><td>/24</td><td>0</td><td>256</td><td>254</td></tr>
+  <tr><td>/25</td><td>128</td><td>128</td><td>126</td></tr>
+  <tr><td>/26</td><td>192</td><td>64</td><td>62</td></tr>
+  <tr><td>/27</td><td>224</td><td>32</td><td>30</td></tr>
+  <tr><td>/28</td><td>240</td><td>16</td><td>14</td></tr>
+  <tr><td>/29</td><td>248</td><td>8</td><td>6</td></tr>
+  <tr><td>/30</td><td>252</td><td>4</td><td>2</td></tr>
+</table>
+</div>
+<p class="note">※ /30 は使えるアドレスがちょうど2つなので、ルーターどうしを1対1でつなぐ線によく使われます。/31（2つとも使える特別な使い方）や /32（1台だけを表す）もあります。</p>
+
+<h2>例題：区切りが第3オクテットにある場合</h2>
+
+<div class="box formal">
+  <span class="box-label">例：172.16.45.200/20</span>
+  <ol>
+    <li>/20 は 8＋8＋<b>4</b>。区切りは<b>第3オクテット</b>。マスクは 255.255.<b>240</b>.0。</li>
+    <li>ブロックサイズ：256 − 240 ＝ <b>16</b>（第3オクテットが16ずつ進む）。</li>
+    <li>16の倍数：…, 32, <b>48</b>… → 45 を超えない一番大きいのは <b>32</b>。ネットワークアドレスは <b>172.16.32.0</b>（第4オクテットは0）。</li>
+    <li>次の倍数は48 → ブロードキャストは <b>172.16.47.255</b>（第3オクテットは48−1＝47、第4は255）。<br>使える範囲は <b>172.16.32.1 〜 172.16.47.254</b>。台数は 2<sup>12</sup> − 2 ＝ <b>4094台</b>（ホスト部は32−20＝12ビット）。</li>
+  </ol>
+</div>
+
+<div class="box caution">
+  <span class="box-label">つまずきポイント</span>
+  <ul>
+    <li>区切りが第3オクテットのときは、<b>その後ろの第4オクテットはネットワークでは0、ブロードキャストでは255</b>になります。</li>
+    <li>台数は「ブロックサイズ−2」ではなく、<b>2<sup>ホスト部のビット数</sup>−2</b>で計算します（区切りが第4オクテットのときだけ一致します）。</li>
+  </ul>
+</div>
+
+<h2>ドリルで練習しよう</h2>
+<p>問題は毎回ランダムに作られます。まずは5問、ヒントの「解き方」を見ながらでOK。慣れてきたら見ないで解いてみましょう。</p>
+
+<div class="drill" data-mode="subnet" data-title="ドリル：サブネットを求める"></div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>ブロックサイズ ＝ 256 − 区切りのオクテットのマスク値</li>
+    <li>ネットワーク＝ブロックの始まり、ブロードキャスト＝次のブロックの1つ前</li>
+    <li>「このアドレスは機器に設定できるか？」という問題は、ネットワーク・ブロードキャストアドレスでないかを確認</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>①区切りのオクテットを探す ②ブロックサイズ ③IPを超えない倍数＝ネットワーク ④次の倍数−1＝ブロードキャスト</li>
+    <li>使えるホスト数は 2<sup>h</sup>−2</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="2-5"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/drill.js"></script>
+<script>
+(function () {
+  var hide = { show: false }, on = { show: true };
+  Anim.mount("anim-block", {
+    init: { "bk-ticks": hide, "bk-nums": hide, "bk-size": hide, "bk-seg": hide, "bk-ip": hide, "bk-res": hide },
+    steps: [
+      { cap: "① /26 は 8＋8＋8＋<b>2</b>。区切りがあるのは<b>第4オクテット</b>で、マスクは 255.255.255.<b>192</b> です。第4オクテットの0〜255を、横に並べて考えます。" },
+      { cap: "② ブロックサイズは 256 − 192 ＝ <b>64</b>。0〜255 を <b>64ずつ</b>に区切ります。区切りは 0・64・128・192 です。",
+        set: { "bk-ticks": on, "bk-nums": on, "bk-size": on } },
+      { cap: "③ IPアドレスの第4オクテット <b>100</b> がどのブロックにあるか探します。100は <b>64〜127</b> のブロックに入っています。",
+        set: { "bk-ip": on, "bk-seg": { show: true, hl: true } } },
+      { cap: "④ ブロックの始まり（64）が<b>ネットワークアドレス</b>、次のブロックの1つ前（127）が<b>ブロードキャストアドレス</b>。その間が機器に付けられる範囲です。",
+        set: { "bk-seg": { hl: false }, "bk-res": on } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

@@ -27,7 +27,7 @@
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
-  function norm(s) { return String(s).trim().toLowerCase().replace(/\s+/g, " ").replace(/[　]/g, " "); }
+  function norm(s) { return String(s).replace(/[０-９Ａ-Ｚａ-ｚ．：／]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }).trim().toLowerCase().replace(/[　\s]+/g, " "); }
   /* 問題文の中の `コード` を <code> に、**太字** を <b> に */
   function fmt(s) {
     return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");

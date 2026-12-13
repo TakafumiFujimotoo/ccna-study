@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2-3 プライベートアドレスとパブリックアドレス | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="2-3">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-3</span><span class="badge">⏱ 約15分</span></div>
+<h1>2-3 プライベートアドレスとパブリックアドレス</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>パブリックアドレスとプライベートアドレスの違いを説明できる</li>
+    <li>プライベートアドレスの3つの範囲を答えられる</li>
+    <li>ループバックアドレス・APIPAなど、特別なアドレスを見分けられる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>家のWi-Fiにつないだスマホを見ると、IPアドレスが「192.168.〜」になっていることが多いです。実は、世界中の家で<b>同じアドレスが使われている</b>んです。なぜぶつからないのか、見ていきましょう。</p></div>
+
+<h2>アドレスが足りない問題</h2>
+
+<p>IPv4アドレスは32ビットなので、全部で約43億個（2<sup>32</sup>）しかありません。世界の人口より少なく、パソコン・スマホ・家電まで全部に配るには<b>まったく足りません</b>。そこで考えられたのが、「<b>世界で1つの番号</b>」と「<b>建物の中だけで使う番号</b>」を分ける方法です。</p>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：会社の代表番号と内線番号</span>
+  <p>会社には、外から誰でもかけられる<b>代表番号</b>（世界で1つ）があります。社内では「内線101」「内線102」のような<b>内線番号</b>を使います。内線番号はほかの会社でも同じ番号を使っていますが、社内だけで使うので困りません。</p>
+  <p>外に電話をかけるときは、交換機が代表番号に切り替えてくれます。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>パブリックアドレス（Public Address）</dt><dd>インターネットで使う、世界で1つだけのIPアドレス。代表番号にあたる。グローバルアドレスとも呼ぶ。</dd>
+    <dt>プライベートアドレス（Private Address）</dt><dd>家や会社の中（LAN）だけで自由に使えるIPアドレス。内線番号にあたる。インターネットにはそのまま出られない。</dd>
+  </dl>
+</div>
+
+<h2>プライベートアドレスの範囲（必ず覚える）</h2>
+
+<p>プライベートアドレスとして使ってよい範囲は、<b>RFC 1918</b>という決まりで次の3つと決められています。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>範囲</th><th>書き方</th><th>イメージ</th></tr>
+  <tr><td><b>10</b>.0.0.0 〜 10.255.255.255</td><td>10.0.0.0/8</td><td>大きな会社向け（とても広い）</td></tr>
+  <tr><td><b>172.16</b>.0.0 〜 <b>172.31</b>.255.255</td><td>172.16.0.0/12</td><td>中くらい</td></tr>
+  <tr><td><b>192.168</b>.0.0 〜 192.168.255.255</td><td>192.168.0.0/16</td><td>家庭や小さな事務所でおなじみ</td></tr>
+</table>
+</div>
+
+<div class="box caution">
+  <span class="box-label">ひっかけ注意</span>
+  <p>172で始まるアドレスは、<b>172.16〜172.31 だけ</b>がプライベートです。<b>172.32.1.1</b> や <b>172.15.0.1</b> はパブリックアドレスです。試験でよくねらわれます。</p>
+</div>
+
+<h2>プライベートからインターネットへ出るには</h2>
+
+<p>プライベートアドレスのままでは、インターネットから返事が戻ってこられません（世界中に同じアドレスがあるため）。そこで、家や会社の出口のルーターが、<b>プライベートアドレスをパブリックアドレスに付け替えて</b>から送り出します。この仕組みを<a class="term" data-t="nat">NAT（ナット）</a>と呼びます。くわしくは第8章で学びます。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 360 210" role="img" aria-label="家の中のプライベートアドレスのPCが、ルーターでパブリックアドレスに付け替えられてインターネットに出ていく図" class="svg-text">
+  <rect x="4" y="4" width="186" height="200" rx="12" fill="#fff8e6" stroke="#f0a500" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="14" y="24" font-size="13" font-weight="700" fill="#8a5a00">家の中（LAN）</text>
+  <use href="#ic-pc" x="12" y="34" width="64" height="44"/>
+  <text x="44" y="94" font-size="13" text-anchor="middle" font-family="monospace">192.168.1.10</text>
+  <use href="#ic-laptop" x="12" y="112" width="64" height="44"/>
+  <text x="44" y="172" font-size="13" text-anchor="middle" font-family="monospace">192.168.1.11</text>
+  <text x="44" y="194" font-size="12" text-anchor="middle" fill="#8a5a00">プライベート</text>
+  <path d="M80 60 L122 100 M80 134 L122 108" stroke="#94a3b8" stroke-width="3"/>
+  <use href="#ic-router" x="120" y="82" width="64" height="44"/>
+  <text x="152" y="142" font-size="13" text-anchor="middle" font-weight="700">ルーター</text>
+  <text x="152" y="158" font-size="12" text-anchor="middle" fill="#e0533d" font-weight="700">ここでNAT</text>
+  <path d="M186 104 H236" stroke="#94a3b8" stroke-width="3"/>
+  <text x="212" y="96" font-size="12" text-anchor="middle" font-family="monospace" fill="#1d4ed8">203.0.113.5</text>
+  <text x="212" y="124" font-size="12" text-anchor="middle" fill="#1d4ed8">パブリック</text>
+  <use href="#ic-cloud" x="236" y="80" width="120" height="66"/>
+  <text x="296" y="160" font-size="14" text-anchor="middle" font-weight="700">インターネット</text>
+</svg>
+<figcaption>図：出口のルーターでアドレスを付け替える（NAT）</figcaption>
+</figure>
+
+<h2>ほかにもある「特別なアドレス」</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>アドレス</th><th>名前</th><th>意味</th></tr>
+  <tr><td>127.0.0.1<br><small>（127.0.0.0/8）</small></td><td><b>ループバックアドレス</b></td><td>「自分自身」を表す。自分のパソコンのネットワーク機能が動いているかの確認に使う</td></tr>
+  <tr><td>169.254.x.x<br><small>（169.254.0.0/16）</small></td><td><b>APIPA</b><br><small>（リンクローカル）</small></td><td>アドレスを自動でもらえなかったPCが、自分で仮に付けるアドレス</td></tr>
+  <tr><td>0.0.0.0</td><td>未指定</td><td>「まだアドレスがない」「すべて」を表す特別な書き方</td></tr>
+  <tr><td>255.255.255.255</td><td>限定ブロードキャスト</td><td>自分のいるネットワークの全員宛て</td></tr>
+</table>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>ループバックアドレス（Loopback Address）</dt><dd>127.0.0.1 など、自分自身を指すアドレス。送ったデータは外に出ず、自分に戻ってくる。</dd>
+    <dt>APIPA（エーピーパ）</dt><dd>Automatic Private IP Addressing の略。自動設定（DHCP）に失敗したPCが付ける 169.254.x.x のアドレス。</dd>
+  </dl>
+</div>
+
+<div class="box exam-point">
+  <span class="box-label">トラブル診断のコツ</span>
+  <p>PCのIPアドレスが <b>169.254.x.x</b> になっていたら、「<b>アドレスを配る係（DHCPサーバー）と話せていない</b>」というサインです。ケーブル・Wi-Fi接続・DHCPサーバーの状態を確認します（DHCPは第8章、PC側の確認方法は3-6で学びます）。</p>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>パブリック＝世界で1つ、プライベート＝LANの中だけで自由に使える</li>
+    <li>プライベートは <b>10.0.0.0/8、172.16.0.0/12（172.16〜31）、192.168.0.0/16</b></li>
+    <li>プライベートからインターネットへは、ルーターのNATでパブリックに付け替える</li>
+    <li>127.x.x.x＝自分自身、169.254.x.x＝自動設定に失敗したサイン</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="2-3"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2-2 IPv4アドレスのしくみ | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="2-2">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-2</span><span class="badge">⏱ 約20分</span></div>
+<h1>2-2 IPv4アドレスのしくみ</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>IPv4アドレスが「32ビット・4つのオクテット」でできていることがわかる</li>
+    <li>ネットワーク部とホスト部の役割を説明できる</li>
+    <li>ネットワークアドレス・ブロードキャストアドレスが「機器に付けられない」理由がわかる</li>
+    <li>ユニキャスト・ブロードキャスト・マルチキャストの違いがわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>IPアドレスは、ネットワークの世界の「住所」でした（1-2）。このレッスンでは、その住所が<b>どんなルールで書かれているか</b>を見ていきます。前回の2進数がさっそく役に立ちますよ。</p></div>
+
+<h2>IPv4アドレスの形</h2>
+
+<p>いま最も広く使われているIPアドレスは<a class="term" data-t="ipv4">IPv4（アイピー・ブイフォー）</a>です。<b>32ビット</b>の数で、人間が読みやすいように<b>8ビットずつ4つ</b>に区切り、それぞれを10進数にして「.（ドット）」でつないで書きます。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 360 200" role="img" aria-label="IPv4アドレス 192.168.10.25 を4つのオクテットに分け、それぞれ2進数で表した図" class="svg-text">
+  <text x="180" y="26" font-size="22" font-weight="800" text-anchor="middle" fill="#1f3a6e">192 . 168 . 10 . 25</text>
+  <g font-size="14" text-anchor="middle">
+    <rect x="6" y="44" width="81" height="34" rx="6" fill="#fde7e2"/><text x="46" y="67" font-weight="700">192</text>
+    <rect x="95" y="44" width="81" height="34" rx="6" fill="#fff1cc"/><text x="135" y="67" font-weight="700">168</text>
+    <rect x="184" y="44" width="81" height="34" rx="6" fill="#dcf3e7"/><text x="224" y="67" font-weight="700">10</text>
+    <rect x="273" y="44" width="81" height="34" rx="6" fill="#dbeafe"/><text x="313" y="67" font-weight="700">25</text>
+    <g font-family="monospace" font-size="13">
+      <text x="46" y="100">11000000</text><text x="135" y="100">10101000</text><text x="224" y="100">00001010</text><text x="313" y="100">00011001</text>
+    </g>
+    <text x="46" y="124" fill="#5b6475">第1オクテット</text><text x="135" y="124" fill="#5b6475">第2</text><text x="224" y="124" fill="#5b6475">第3</text><text x="313" y="124" fill="#5b6475">第4</text>
+  </g>
+  <path d="M8 140 H352" stroke="#1f3a6e" stroke-width="2"/>
+  <path d="M8 134 V146 M352 134 V146" stroke="#1f3a6e" stroke-width="2"/>
+  <text x="180" y="168" font-size="15" text-anchor="middle" font-weight="700" fill="#1f3a6e">全部で 8ビット × 4 ＝ 32ビット</text>
+  <text x="180" y="190" font-size="14" text-anchor="middle" fill="#5b6475">1つのオクテットは 0〜255</text>
+</svg>
+<figcaption>図：IPv4アドレスは8ビット×4つ（ドット付き10進表記）</figcaption>
+</figure>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>IPv4アドレス</dt><dd>32ビットの「ネットワーク上の住所」。0〜255の数を4つ、ドットで区切って書く。</dd>
+  </dl>
+</div>
+
+<div class="box caution">
+  <span class="box-label">よくある間違い</span>
+  <p>「192.168.1.<b>256</b>」のようなアドレスはありえません。1つのオクテットは8ビットなので、<b>最大は255</b>です。</p>
+</div>
+
+<h2>ネットワーク部とホスト部</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：住所の「町名」と「番地」</span>
+  <p>「桜町 3番地」という住所は、<b>どの町か（桜町）</b>と、<b>町の中のどの家か（3番地）</b>の2つでできています。郵便局はまず町名を見て「どの町の局へ運ぶか」を決め、町に着いてから番地で家を探します。</p>
+  <p>IPアドレスも同じで、前半が<b>どのネットワーク（町）か</b>、後半が<b>その中のどの機器（家）か</b>を表しています。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>ネットワーク部（Network Portion）</dt><dd>IPアドレスの前半。「どのネットワークか」を表す。同じネットワークの機器は全員同じ値。</dd>
+    <dt>ホスト部（Host Portion）</dt><dd>IPアドレスの後半。「そのネットワークの中のどの機器か」を表す。機器ごとに違う値。</dd>
+  </dl>
+</div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 230" role="img" aria-label="192.168.10.0/24のネットワークに3台のPCがあり、前の3オクテットがネットワーク部、最後のオクテットがホスト部であることを示す図" class="svg-text">
+  <rect x="4" y="4" width="352" height="150" rx="12" fill="#fff8e6" stroke="#f0a500" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="16" y="26" font-size="14" font-weight="700" fill="#8a5a00">ネットワーク「192.168.10.0」（町）</text>
+  <g>
+    <use href="#ic-pc" x="22" y="40" width="64" height="44"/>
+    <use href="#ic-pc" x="148" y="40" width="64" height="44"/>
+    <use href="#ic-pc" x="274" y="40" width="64" height="44"/>
+  </g>
+  <g font-size="14" text-anchor="middle" font-family="monospace">
+    <text x="54" y="108"><tspan fill="#c2410c" font-weight="700">192.168.10</tspan>.<tspan fill="#1d4ed8" font-weight="700">11</tspan></text>
+    <text x="180" y="108"><tspan fill="#c2410c" font-weight="700">192.168.10</tspan>.<tspan fill="#1d4ed8" font-weight="700">12</tspan></text>
+    <text x="306" y="108"><tspan fill="#c2410c" font-weight="700">192.168.10</tspan>.<tspan fill="#1d4ed8" font-weight="700">13</tspan></text>
+  </g>
+  <text x="180" y="138" font-size="13" text-anchor="middle" fill="#5b6475">前半はみんな同じ、最後だけちがう</text>
+  <g font-size="14">
+    <rect x="10" y="170" width="20" height="16" rx="3" fill="#c2410c"/><text x="38" y="183">ネットワーク部＝町名（全員同じ）</text>
+    <rect x="10" y="198" width="20" height="16" rx="3" fill="#1d4ed8"/><text x="38" y="211">ホスト部＝番地（1台ずつちがう）</text>
+  </g>
+</svg>
+<figcaption>図：同じネットワークの機器は、ネットワーク部が同じ</figcaption>
+</figure>
+
+<p>では「どこまでがネットワーク部か」は、どうやって決まるのでしょうか？ それを示すのが、2-4で学ぶ<b>サブネットマスク</b>（例：255.255.255.0、または「/24」）です。このレッスンでは、<b>「/24」なら前から24ビット（3オクテット）がネットワーク部</b>とだけ覚えておきましょう。</p>
+
+<h2>機器に付けられない2つのアドレス</h2>
+
+<p>ネットワークの中には、<b>特別な役割があって機器には付けられない</b>アドレスが2つあります。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>名前</th><th>ホスト部</th><th>例（192.168.10.0/24）</th><th>役割</th></tr>
+  <tr><td><b>ネットワークアドレス</b></td><td>全部 0</td><td>192.168.10.<b>0</b></td><td>ネットワークそのものを表す「町の名前」</td></tr>
+  <tr><td><b>ブロードキャストアドレス</b></td><td>全部 1</td><td>192.168.10.<b>255</b></td><td>そのネットワークの<b>全員宛て</b>の「回覧板」</td></tr>
+</table>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>ネットワークアドレス（Network Address）</dt><dd>ホスト部のビットが全部0のアドレス。ネットワーク全体の名前として使う。</dd>
+    <dt>ブロードキャストアドレス（Broadcast Address）</dt><dd>ホスト部のビットが全部1のアドレス。ここに送ると同じネットワークの全員に届く。</dd>
+  </dl>
+</div>
+
+<p>そのため、/24のネットワークで機器に付けられるのは <b>.1〜.254 の254個</b>です。ホスト部が8ビットなら 2<sup>8</sup>＝256通りのうち、2つ（全部0と全部1）を引いて <b>256−2＝254</b>。この「<b>−2</b>」はサブネット計算で毎回出てくる大事な考え方です。</p>
+
+<div class="box formal">
+  <span class="box-label">正式な説明：使えるホストの数</span>
+  <p>ホスト部が h ビットのとき、機器に付けられるアドレスの数は <b>2<sup>h</sup> − 2</b> 個です。</p>
+</div>
+
+<h2>デフォルトゲートウェイ ― 町の外への出口</h2>
+
+<p>同じネットワーク（町）の中なら、相手に直接届けられます。でも<b>ほかのネットワークに送るとき</b>は、町の出口にいるルーターに頼む必要があります。この「出口のルーター」のIPアドレスを、PCに<a class="term" data-t="dgw">デフォルトゲートウェイ（Default Gateway）</a>として設定します。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>デフォルトゲートウェイ</dt><dd>自分のネットワークの外へ送るときに、まず渡す相手（ルーター）のIPアドレス。</dd></dl>
+</div>
+
+<div class="box caution">
+  <span class="box-label">トラブルの定番</span>
+  <p>「同じネットワークの機器とは通信できるのに、インターネットにつながらない」ときは、<b>デフォルトゲートウェイの設定まちがい</b>（未設定・別ネットワークのアドレスを入れている など）を疑います。デフォルトゲートウェイは、<b>自分と同じネットワーク</b>のアドレスでなければなりません。</p>
+</div>
+
+<h2>届け方の3種類</h2>
+
+<p>宛先の指定のしかたによって、通信は大きく3種類に分かれます。アニメーションで違いを見てみましょう。</p>
+
+<div class="anim" id="anim-cast">
+  <div class="anim-head">アニメーション：ユニキャスト・ブロードキャスト・マルチキャスト</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 250" role="img" aria-label="送信元PCから、1台だけ・全員・グループにだけ届ける違いのアニメーション" class="svg-text">
+    <use href="#ic-pc" x="148" y="6" width="64" height="44"/>
+    <text x="180" y="66" font-size="14" text-anchor="middle" font-weight="700">送信元</text>
+    <g stroke="#cbd5e1" stroke-width="3">
+      <line x1="180" y1="74" x2="45" y2="170"/><line x1="180" y1="74" x2="135" y2="170"/>
+      <line x1="180" y1="74" x2="225" y2="170"/><line x1="180" y1="74" x2="315" y2="170"/>
+    </g>
+    <g stroke="#e0533d" stroke-width="5" stroke-linecap="round">
+      <line id="c-l1" x1="180" y1="74" x2="45" y2="170"/>
+      <line id="c-l2" x1="180" y1="74" x2="135" y2="170"/>
+      <line id="c-l3" x1="180" y1="74" x2="225" y2="170"/>
+      <line id="c-l4" x1="180" y1="74" x2="315" y2="170"/>
+    </g>
+    <use href="#ic-pc" x="13" y="172" width="64" height="44"/>
+    <use href="#ic-pc" x="103" y="172" width="64" height="44"/>
+    <use href="#ic-pc" x="193" y="172" width="64" height="44"/>
+    <use href="#ic-pc" x="283" y="172" width="64" height="44"/>
+    <g font-size="14" text-anchor="middle">
+      <text x="45" y="236">A</text><text x="135" y="236">B</text><text x="225" y="236">C</text><text x="315" y="236">D</text>
+    </g>
+    <g id="c-grp"><rect x="98" y="166" width="164" height="78" rx="10" fill="none" stroke="#8e5bd6" stroke-width="2.5" stroke-dasharray="5 4"/>
+      <text x="180" y="160" font-size="13" text-anchor="middle" fill="#8e5bd6" font-weight="700">動画を見たいグループ</text></g>
+    <text id="c-name" x="180" y="122" stroke="#fff" stroke-width="6" paint-order="stroke" font-size="18" text-anchor="middle" font-weight="800" fill="#1f3a6e"></text>
+  </svg>
+  </div>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>ユニキャスト（Unicast）</dt><dd>1対1の通信。手紙を1人に送るイメージ。ふだんの通信のほとんどがこれ。</dd>
+    <dt>ブロードキャスト（Broadcast）</dt><dd>1対全員の通信。同じネットワークの全員に届く校内放送のイメージ。<b>ルーターは越えない</b>。</dd>
+    <dt>マルチキャスト（Multicast）</dt><dd>1対グループの通信。参加を申し込んだ人だけに届く。IPv4では 224.0.0.0〜239.255.255.255 を使う。</dd>
+  </dl>
+</div>
+
+<h2>参考：アドレスの「クラス」</h2>
+
+<p>昔は、第1オクテットの値で「ネットワーク部の長さ」を決める<b>クラス</b>という考え方がありました。いまは使われていませんが、言葉としては今も出てくるので、表だけ見ておきましょう。</p>
+<div class="table-wrap">
+<table>
+  <tr><th>クラス</th><th>第1オクテット</th><th>もともとのネットワーク部</th><th>用途</th></tr>
+  <tr><td>A</td><td>1〜126</td><td>/8</td><td>大規模向け</td></tr>
+  <tr><td>B</td><td>128〜191</td><td>/16</td><td>中規模向け</td></tr>
+  <tr><td>C</td><td>192〜223</td><td>/24</td><td>小規模向け</td></tr>
+  <tr><td>D</td><td>224〜239</td><td>―</td><td>マルチキャスト</td></tr>
+  <tr><td>E</td><td>240〜255</td><td>―</td><td>研究用（予約）</td></tr>
+</table>
+</div>
+<p class="note">※ 127で始まるアドレスは「自分自身」を表す特別なアドレスです（2-3で学習）。</p>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>IPv4は32ビット。オクテットは0〜255</li>
+    <li>ホスト部が全部0＝ネットワークアドレス、全部1＝ブロードキャストアドレス。どちらも機器に付けられない</li>
+    <li>使えるホスト数は 2<sup>h</sup>−2</li>
+    <li>デフォルトゲートウェイは、PCと同じネットワークのルーターのアドレス</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>IPv4アドレス＝32ビットを8ビットずつ4つに分け、10進数で書いたもの</li>
+    <li>前半のネットワーク部が「町名」、後半のホスト部が「番地」</li>
+    <li>ユニキャスト＝1対1、ブロードキャスト＝全員、マルチキャスト＝グループ</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="2-2"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script>
+(function () {
+  var hide = { show: false }, on = { show: true };
+  Anim.mount("anim-cast", {
+    init: { "c-l1": hide, "c-l2": hide, "c-l3": hide, "c-l4": hide, "c-grp": hide, "c-name": { text: "" } },
+    steps: [
+      { cap: "送信元のPCと、同じネットワークにいるA〜Dの4台があります。宛先の指定のしかたで、届く相手が変わります。" },
+      { cap: "<b>ユニキャスト</b>：宛先にCのIPアドレスを指定すると、<b>Cだけ</b>に届きます。Webページを見る、メールを送るなど、ふだんの通信はほとんどこれです。",
+        set: { "c-l3": on, "c-name": { text: "ユニキャスト（1対1）" } } },
+      { cap: "<b>ブロードキャスト</b>：宛先をブロードキャストアドレス（例：192.168.10.255）にすると、<b>同じネットワークの全員</b>に届きます。「この住所の人いますか？」と全員に聞くときに使います（3-2のARPなど）。",
+        set: { "c-l1": on, "c-l2": on, "c-l3": on, "c-l4": on, "c-name": { text: "ブロードキャスト（全員）" } } },
+      { cap: "<b>マルチキャスト</b>：宛先をマルチキャストアドレス（224〜239で始まる）にすると、<b>参加を申し込んだグループ（BとC）だけ</b>に届きます。動画配信や、ルーターどうしの情報交換（7章のOSPFなど）で使います。",
+        set: { "c-l1": hide, "c-l4": hide, "c-grp": on, "c-name": { text: "マルチキャスト（グループ）" } } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

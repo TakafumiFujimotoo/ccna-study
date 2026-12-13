@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2-1 2進数入門 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="2-1">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-1</span><span class="badge">⏱ 約20分</span><span class="badge">ドリルあり</span></div>
+<h1>2-1 2進数入門</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>コンピューターが0と1（2進数）で数を表す理由がわかる</li>
+    <li>8ビットの2進数と10進数（0〜255）を、表を使って相互に変換できる</li>
+    <li>16進数の読み方の基本がわかる（MACアドレスやIPv6で使う）</li>
+  </ul>
+</div>
+
+<div class="talk"><p>第2章は<b>IPアドレス</b>の章です。CCNAで一番「計算」が出てくるところですが、使う計算は<b>足し算と引き算だけ</b>。まずは土台の2進数から、ゆっくり進めましょう。手を動かすドリルもあります！</p></div>
+
+<h2>なぜ0と1なの？</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：電気のスイッチ</span>
+  <p>部屋の電気は「ついている」か「消えている」かの2つの状態しかありません。コンピューターの中も、電気が「流れている（1）」か「流れていない（0）」かの2つで情報を表しています。</p>
+  <p>電気のスイッチを8個並べると、ON/OFFの組み合わせで<b>256通り</b>の状態を作れます。これで0〜255の数を表すのが、IPアドレスの基本です。</p>
+</div>
+
+<p>0と1だけで数を表す方法を<b>2進数</b>、ふだん使っている0〜9の数え方を<b>10進数</b>と呼びます。2進数の1桁が<a class="term" data-t="bit">ビット（Bit）</a>で、8ビットのまとまりを<a class="term" data-t="byte">バイト（Byte）</a>と呼びます。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>2進数（Binary）</dt><dd>0と1の2種類だけで数を表す方法。</dd>
+    <dt>バイト（Byte）</dt><dd>8ビットのまとまり。8ビットで0〜255の256通りを表せる。</dd>
+    <dt>オクテット（Octet）</dt><dd>「8ビットのかたまり」をネットワークの世界ではこう呼ぶ。IPv4アドレスは4つのオクテットでできている。</dd>
+  </dl>
+</div>
+
+<h2>桁の「重み」を覚えよう</h2>
+
+<p>10進数では、右から「1の位、10の位、100の位…」と、桁が1つ左に行くたびに<b>10倍</b>になります。2進数では、桁が1つ左に行くたびに<b>2倍</b>になります。</p>
+
+<div class="table-wrap">
+<table style="text-align:center">
+  <tr><th>左から</th><td>1桁目</td><td>2桁目</td><td>3桁目</td><td>4桁目</td><td>5桁目</td><td>6桁目</td><td>7桁目</td><td>8桁目</td></tr>
+  <tr><th>重み</th><td><b>128</b></td><td><b>64</b></td><td><b>32</b></td><td><b>16</b></td><td><b>8</b></td><td><b>4</b></td><td><b>2</b></td><td><b>1</b></td></tr>
+</table>
+</div>
+
+<div class="box exam-point">
+  <span class="box-label">これだけは暗記</span>
+  <p style="font-size:1.2rem;text-align:center;font-weight:800;letter-spacing:.05em">128 ・ 64 ・ 32 ・ 16 ・ 8 ・ 4 ・ 2 ・ 1</p>
+  <p>右の1から「倍、倍、倍…」と覚えるのがコツです。全部足すと<b>255</b>になります（8ビットで表せる最大の数）。</p>
+</div>
+
+<h3>さわって体験：8つのビット</h3>
+<p>下のボタンをタップしてON（1）にすると、その重みが足されます。「お題を出す」で、指定の数を作る練習もできます。</p>
+<div class="drill" data-mode="bits"></div>
+
+<h2>2進数 → 10進数</h2>
+
+<p><b>1が立っている桁の重みを足すだけ</b>です。</p>
+
+<div class="box formal">
+  <span class="box-label">例：11000000 を10進数に</span>
+  <div class="table-wrap"><table style="text-align:center">
+    <tr><th>重み</th><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr>
+    <tr><th>ビット</th><td><b>1</b></td><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+  </table></div>
+  <p>128 ＋ 64 ＝ <b>192</b>。よく見る「192.168…」の192は、2進数で 11000000 です。</p>
+</div>
+
+<div class="drill" data-mode="bin2dec" data-title="ドリル：2進数 → 10進数"></div>
+
+<h2>10進数 → 2進数</h2>
+
+<p>大きい重み（128）から順に、<b>「引けるなら1、引けないなら0」</b>と決めていきます。</p>
+
+<div class="box formal">
+  <span class="box-label">例：172 を2進数に</span>
+  <ul>
+    <li>172 から128は引ける → <b>1</b>（残り44）</li>
+    <li>44 から64は引けない → <b>0</b></li>
+    <li>44 から32は引ける → <b>1</b>（残り12）</li>
+    <li>12 から16は引けない → <b>0</b></li>
+    <li>12 から8は引ける → <b>1</b>（残り4）</li>
+    <li>4 から4は引ける → <b>1</b>（残り0）</li>
+    <li>残りの2と1 → <b>0、0</b></li>
+  </ul>
+  <p>答え：<b>10101100</b></p>
+</div>
+
+<div class="drill" data-mode="dec2bin" data-title="ドリル：10進数 → 2進数"></div>
+
+<h2>よく出る数は覚えてしまおう</h2>
+<p>サブネットマスク（2-4で学習）では、<b>左から1が続く</b>形の数がよく出ます。次の表は、何度も使ううちに自然に覚えられます。</p>
+<div class="table-wrap">
+<table class="cmd-table">
+  <tr><th>2進数</th><th>10進数</th><th>左からの1の数</th></tr>
+  <tr><td>10000000</td><td>128</td><td>1</td></tr>
+  <tr><td>11000000</td><td>192</td><td>2</td></tr>
+  <tr><td>11100000</td><td>224</td><td>3</td></tr>
+  <tr><td>11110000</td><td>240</td><td>4</td></tr>
+  <tr><td>11111000</td><td>248</td><td>5</td></tr>
+  <tr><td>11111100</td><td>252</td><td>6</td></tr>
+  <tr><td>11111110</td><td>254</td><td>7</td></tr>
+  <tr><td>11111111</td><td>255</td><td>8</td></tr>
+</table>
+</div>
+
+<h2>16進数もちょっとだけ</h2>
+
+<p>MACアドレス（例：00-1A-2B-3C-4D-5E）や、2-7で学ぶIPv6アドレスは<a class="term" data-t="hex">16進数（Hexadecimal）</a>で書かれています。16進数は、0〜9のあとに<b>a（10）、b（11）、c（12）、d（13）、e（14）、f（15）</b>を使って、1桁で0〜15を表します。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>16進数（Hexadecimal）</dt><dd>0〜9とa〜fの16種類で数を表す方法。<b>16進数の1桁＝2進数の4ビット</b>にぴったり対応する。</dd></dl>
+</div>
+
+<div class="table-wrap">
+<table style="text-align:center;font-family:var(--mono)">
+  <tr><th>16進</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>a</td><td>b</td><td>c</td><td>d</td><td>e</td><td>f</td></tr>
+  <tr><th>10進</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr>
+</table>
+</div>
+<p>4ビットずつ区切ると、2進数と16進数はすぐ変換できます。例：<code>1010 1100</code> → <code>a</code> と <code>c</code> → <b>ac</b>（10進数の172）。</p>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>2進数の桁の重みは、左から 128・64・32・16・8・4・2・1</li>
+    <li>2進数→10進数は「1の桁の重みを足す」、10進数→2進数は「大きい重みから引けるなら1」</li>
+    <li>8ビット（1オクテット）で0〜255を表せる</li>
+    <li>16進数の1桁＝4ビット。a〜fは10〜15</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="2-1"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/drill.js"></script>
+</body>
+</html>

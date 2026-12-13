@@ -621,3 +621,35 @@ a.term.chip:hover { background: #f1eaff; }
 .q-choices label.correct { border-color: var(--c-ok); background: var(--c-ok-soft); }
 .q-choices label.wrong { border-color: var(--c-ng); background: var(--c-ng-soft); }
 .grid-2 .card { margin: 0; }
+
+/* ---------- 計算ドリル ---------- */
+.drill { background: #fff; border: 2px solid #e9e2d2; border-radius: var(--radius); padding: 0 0 14px; margin: 1.3em 0; overflow: hidden; }
+.drill > * { margin-left: 14px; margin-right: 14px; }
+.drill .dr-head { margin: 0 0 10px; padding: 8px 14px; background: var(--c-gold); color: #3b2a00; font-weight: 700; font-size: .92rem; }
+.drill .dr-stat { font-weight: 500; font-size: .82rem; }
+.drill .dr-q { font-weight: 700; }
+.drill .dr-show { text-align: center; margin: 8px 0 12px; }
+.dr-big { font-family: var(--mono); font-size: 1.45rem; font-weight: 700; letter-spacing: .04em; color: var(--c-primary); word-break: break-all; }
+.dr-big.dr-v6 { font-size: 1.05rem; }
+.drill .dr-fields { display: grid; gap: 8px; margin-bottom: 10px; }
+.drill .dr-field { display: grid; grid-template-columns: minmax(9em, 13em) 1fr 3.5em; gap: 8px; align-items: center; font-size: .9rem; }
+.drill .dr-field input { font-family: var(--mono); font-size: 16px; padding: 8px 10px; border: 1.5px solid var(--c-line); border-radius: 8px; min-width: 0; }
+.drill .dr-mark { font-style: normal; font-weight: 800; font-size: .85rem; }
+.drill .dr-mark.ok { color: var(--c-ok); } .drill .dr-mark.ng { color: var(--c-ng); }
+@media (max-width: 600px) { .drill .dr-field { grid-template-columns: 1fr 3.2em; } .drill .dr-field span { grid-column: 1 / -1; } }
+.drill .dr-explain { display: none; margin-top: 10px; border-radius: 10px; padding: 10px 14px; font-size: .93rem; }
+.drill .dr-explain.show { display: block; }
+.drill .dr-explain.ok { background: var(--c-ok-soft); } .drill .dr-explain.ng { background: #fff4dc; }
+.bits { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin: 6px 14px; }
+.bit { border: 2px solid #cfc7b6; background: #fff; border-radius: 10px; padding: 6px 0; cursor: pointer; font-family: var(--mono); display: grid; gap: 2px; }
+.bit .bit-v { font-size: 1.4rem; font-weight: 800; color: #b8b1a2; }
+.bit .bit-w { font-size: .72rem; color: var(--c-sub); }
+.bit.on { background: var(--c-primary); border-color: var(--c-primary); }
+.bit.on .bit-v { color: var(--c-gold); } .bit.on .bit-w { color: #dfe6f3; }
+.bits-sum { text-align: center; margin: 8px 0; }
+.bits-goal { text-align: center; margin-top: 8px; font-weight: 700; color: var(--c-accent); }
+
+/* ---------- 補足の小さな文字 ---------- */
+.note { font-size: .88rem; color: var(--c-sub); }
+/* 長いIPv6アドレスなどが画面からはみ出さないように */
+.q-choices label, .q-text, .q-feedback, .dr-show, .box, .anim-caption { overflow-wrap: anywhere; }

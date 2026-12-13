@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2-7 IPv6の基礎 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="2-7">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-7</span><span class="badge">⏱ 約20分</span><span class="badge">ドリルあり</span></div>
+<h1>2-7 IPv6の基礎</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>IPv6が作られた理由と、IPv4との違いがわかる</li>
+    <li>IPv6アドレスの書き方（16進数・8グループ）が読める</li>
+    <li>省略ルール（先頭の0を省く・「::」は1回だけ）を使って正しく省略できる</li>
+    <li>/64 のプレフィックスとインターフェースIDの役割がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>2-3で「IPv4アドレスは約43億個しかなくて足りない」と学びました。その根本的な解決策が <b>IPv6</b> です。見た目はちょっとこわいですが、ルールはシンプルです。</p></div>
+
+<h2>IPv6ってどれくらい多いの？</h2>
+
+<p><a class="term" data-t="ipv6">IPv6（アイピー・ブイシックス）</a>のアドレスは<b>128ビット</b>。IPv4（32ビット）の4倍の長さです。数にすると約340澗（かん）個 ＝ 3.4×10<sup>38</sup>個。地球上の砂粒すべてに配っても余るほどの量です。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>IPv6</dt><dd>128ビットの新しいIPアドレス。ほぼ無限にあるので、NATで付け替えなくても全部の機器に世界で1つのアドレスを配れる。</dd></dl>
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>IPv4</th><th>IPv6</th></tr>
+  <tr><td>長さ</td><td>32ビット</td><td><b>128ビット</b></td></tr>
+  <tr><td>書き方</td><td>10進数・4つ・「.」区切り</td><td><b>16進数・8つ・「:」区切り</b></td></tr>
+  <tr><td>例</td><td>192.168.1.10</td><td>2001:db8:1:1::10</td></tr>
+  <tr><td>ネットワーク部の表し方</td><td>サブネットマスク または /24</td><td><b>/64 などのプレフィックス長だけ</b></td></tr>
+  <tr><td>ブロードキャスト</td><td>あり</td><td><b>なし</b>（マルチキャストで代用）</td></tr>
+</table>
+</div>
+
+<h2>IPv6アドレスの書き方</h2>
+
+<p>128ビットを<b>16ビットずつ8つのグループ</b>に区切り、それぞれを<b>4桁の16進数</b>（2-1で学習）で書いて、「:（コロン）」でつなぎます。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 360 200" role="img" aria-label="IPv6アドレスを8つのグループに分け、前半64ビットがプレフィックス、後半64ビットがインターフェースIDであることを示す図" class="svg-text">
+  <g font-family="monospace" font-size="14" text-anchor="middle" font-weight="700">
+    <rect x="4" y="14" width="40" height="30" rx="4" fill="#fde7e2"/><text x="24" y="34">2001</text>
+    <rect x="48" y="14" width="40" height="30" rx="4" fill="#fde7e2"/><text x="68" y="34">0db8</text>
+    <rect x="92" y="14" width="40" height="30" rx="4" fill="#fde7e2"/><text x="112" y="34">0001</text>
+    <rect x="136" y="14" width="40" height="30" rx="4" fill="#fde7e2"/><text x="156" y="34">0001</text>
+    <rect x="184" y="14" width="40" height="30" rx="4" fill="#dbeafe"/><text x="204" y="34">0000</text>
+    <rect x="228" y="14" width="40" height="30" rx="4" fill="#dbeafe"/><text x="248" y="34">0000</text>
+    <rect x="272" y="14" width="40" height="30" rx="4" fill="#dbeafe"/><text x="292" y="34">0000</text>
+    <rect x="316" y="14" width="40" height="30" rx="4" fill="#dbeafe"/><text x="336" y="34">0010</text>
+  </g>
+  <text x="180" y="66" font-size="13" text-anchor="middle" fill="#5b6475">1グループ＝16進数4桁＝16ビット　×8グループ＝128ビット</text>
+  <path d="M6 82 H174" stroke="#c2410c" stroke-width="2.5"/><path d="M6 76 V88 M174 76 V88" stroke="#c2410c" stroke-width="2.5"/>
+  <path d="M186 82 H354" stroke="#1d4ed8" stroke-width="2.5"/><path d="M186 76 V88 M354 76 V88" stroke="#1d4ed8" stroke-width="2.5"/>
+  <g font-size="14" text-anchor="middle" font-weight="700">
+    <text x="90" y="108" fill="#c2410c">プレフィックス（64ビット）</text>
+    <text x="90" y="128" font-size="13" font-weight="500" fill="#5b6475">＝どのネットワークか</text>
+    <text x="270" y="108" fill="#1d4ed8">インターフェースID</text>
+    <text x="270" y="128" font-size="13" font-weight="500" fill="#5b6475">＝どの機器か（64ビット）</text>
+  </g>
+  <rect x="30" y="148" width="300" height="40" rx="10" fill="#1f3a6e"/>
+  <text x="180" y="174" font-size="16" text-anchor="middle" fill="#fff" font-weight="800" font-family="monospace">省略すると 2001:db8:1:1::10</text>
+</svg>
+<figcaption>図：IPv6アドレスの形（/64 の場合）</figcaption>
+</figure>
+
+<p>IPv4のネットワーク部・ホスト部にあたるのが、<b>プレフィックス</b>と<a class="term" data-t="ifid">インターフェースID</a>です。ふつうの端末がつながるネットワークでは、<b>前半64ビット・後半64ビット（/64）</b>で分けるのが基本です。</p>
+
+<h2>省略のルール（2つだけ）</h2>
+
+<p>そのままでは長すぎるので、2つのルールで短く書けます。</p>
+
+<div class="box formal">
+  <span class="box-label">ルール①：各グループの「先頭の0」は省略できる</span>
+  <p><code>0db8</code> → <code>db8</code>、<code>0001</code> → <code>1</code>、<code>0000</code> → <code>0</code></p>
+  <p>※ <b>後ろの0は省略できません</b>。<code>0010</code> は <code>10</code> になりますが、<code>1</code> にはなりません。</p>
+</div>
+
+<div class="box formal">
+  <span class="box-label">ルール②：0だけのグループが続くところは「::」にまとめられる</span>
+  <p><code>2001:db8:1:1:0:0:0:10</code> → <code>2001:db8:1:1::10</code></p>
+  <p>※ 「::」は<b>1つのアドレスで1回だけ</b>。2回使うと、それぞれ何グループ省いたのかわからなくなるからです。</p>
+</div>
+
+<div class="box caution">
+  <span class="box-label">細かいルール（最も短い正式な書き方）</span>
+  <ul>
+    <li>0のグループが続く場所が2か所あるときは、<b>長いほう</b>を「::」にする。同じ長さなら<b>左側</b>。</li>
+    <li>0のグループが<b>1つだけ</b>のときは「::」にせず「0」と書く。</li>
+    <li>16進数のa〜fは<b>小文字</b>で書くのが推奨（大文字でも同じアドレス）。</li>
+  </ul>
+</div>
+
+<div class="box analogy">
+  <span class="box-label">「::」を元に戻すコツ</span>
+  <p>「::」は「<b>ここに0のグループが何個か入っています</b>」という意味の折りたたみ記号です。戻すときは、見えているグループを数えて、<b>8から引いた数</b>だけ「0000」を入れます。</p>
+  <p>例：<code>2001:db8::1</code> → 見えているのは3グループ → 8−3＝<b>5グループ</b>の0を入れる → <code>2001:0db8:0000:0000:0000:0000:0000:0001</code></p>
+</div>
+
+<div class="drill" data-mode="v6short" data-title="ドリル：IPv6アドレスを省略する"></div>
+
+<h2>IPv4とIPv6の共存</h2>
+
+<p>世界中の機器がいっせいにIPv6に切り替わることはできません。そこで、1台の機器に<b>IPv4とIPv6の両方のアドレスを設定</b>して、相手に合わせて使い分ける<a class="term" data-t="dualstack">デュアルスタック（Dual Stack）</a>という方法がよく使われます。</p>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>IPv6は128ビット、16進数4桁×8グループ、「:」区切り</li>
+    <li>先頭の0は省略OK、後ろの0はNG。「::」は1回だけ</li>
+    <li>端末のネットワークは /64（前半プレフィックス、後半インターフェースID）</li>
+    <li>IPv6にブロードキャストはない</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>IPv6は、IPv4のアドレス不足を解決するために作られた128ビットのアドレス</li>
+    <li>2つの省略ルールで短く書ける（先頭の0、連続する0のグループ→::）</li>
+    <li>移行期はデュアルスタックで両方を使う</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="2-7"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/drill.js"></script>
+</body>
+</html>

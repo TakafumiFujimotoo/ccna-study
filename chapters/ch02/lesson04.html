@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2-4 サブネットマスクとプレフィックス | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="2-4">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-4</span><span class="badge">⏱ 約20分</span><span class="badge">ドリルあり</span></div>
+<h1>2-4 サブネットマスクとプレフィックス</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>サブネットマスクが「ネットワーク部の長さ」を表すことがわかる</li>
+    <li>「255.255.255.0」と「/24」の書き方を相互に変換できる</li>
+    <li>IPアドレスとマスクから、ネットワークアドレスを求める手順がわかる</li>
+    <li>「サブネット（ネットワークを小分けにする）」の考え方がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>2-2で「/24なら前の3オクテットがネットワーク部」と学びました。このレッスンでは、その「/24」の正体＝<b>サブネットマスク</b>を学びます。ここがわかると、サブネット計算の準備は完了です！</p></div>
+
+<h2>サブネットマスクとは</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：住所に当てる「目隠しシート」</span>
+  <p>「桜町3丁目 15番地」のうち、<b>どこまでが町の名前か</b>は、住所を見ただけではわかりません。そこで、町の名前の部分だけ穴があいた<b>シート</b>をかぶせて、「ここまでが町名だよ」と示すことにします。</p>
+  <p>IPアドレスに対するこのシートが<b>サブネットマスク</b>です。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>サブネットマスク（Subnet Mask）</dt><dd>IPアドレスのどこまでがネットワーク部かを示す32ビットの値。<b>ネットワーク部を1、ホスト部を0</b>で表す。</dd>
+    <dt>プレフィックス長（Prefix Length）</dt><dd>サブネットマスクの「1の数」を「/24」のように書いたもの。短く書けて便利。</dd>
+  </dl>
+</div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 196" role="img" aria-label="サブネットマスク255.255.255.0は、2進数で1が24個、0が8個並んだもので、/24と書けることを示す図" class="svg-text">
+  <g font-size="14" text-anchor="middle">
+    <text x="180" y="22" font-weight="800" font-size="17" fill="#1f3a6e">255 . 255 . 255 . 0</text>
+    <g font-family="monospace" font-size="13">
+      <rect x="6" y="36" width="81" height="28" rx="5" fill="#fde7e2"/><text x="46" y="55">11111111</text>
+      <rect x="95" y="36" width="81" height="28" rx="5" fill="#fde7e2"/><text x="135" y="55">11111111</text>
+      <rect x="184" y="36" width="81" height="28" rx="5" fill="#fde7e2"/><text x="224" y="55">11111111</text>
+      <rect x="273" y="36" width="81" height="28" rx="5" fill="#dbeafe"/><text x="313" y="55">00000000</text>
+    </g>
+    <path d="M8 76 H263" stroke="#c2410c" stroke-width="2.5"/><path d="M8 70 V82 M263 70 V82" stroke="#c2410c" stroke-width="2.5"/>
+    <text x="135" y="100" fill="#c2410c" font-weight="700">1が24個 ＝ ネットワーク部</text>
+    <path d="M275 76 H352" stroke="#1d4ed8" stroke-width="2.5"/><path d="M275 70 V82 M352 70 V82" stroke="#1d4ed8" stroke-width="2.5"/>
+    <text x="313" y="100" fill="#1d4ed8" font-weight="700">ホスト部</text>
+    <rect x="70" y="120" width="220" height="44" rx="10" fill="#1f3a6e"/>
+    <text x="180" y="149" fill="#fff" font-size="17" font-weight="800">→ 「/24」と書ける</text>
+    <text x="180" y="186" fill="#5b6475" font-size="13">1は必ず左から連続し、途中に0は混ざらない</text>
+  </g>
+</svg>
+<figcaption>図：255.255.255.0 ＝ 1が24個 ＝ /24</figcaption>
+</figure>
+
+<p>たとえば「192.168.10.25 / 255.255.255.0」は、短く「<b>192.168.10.25/24</b>」と書けます。この「/」を使う書き方を<a class="term" data-t="cidr">CIDR表記（サイダー）</a>と呼びます。</p>
+
+<h2>マスクの値はたったの9種類</h2>
+
+<p>マスクの1は<b>必ず左から連続</b>するので、1つのオクテットに出てくる値は、2-1で見た次の9種類だけです。</p>
+
+<div class="table-wrap">
+<table class="cmd-table">
+  <tr><th>オクテットの値</th><th>2進数</th><th>1の数</th></tr>
+  <tr><td>0</td><td>00000000</td><td>0</td></tr>
+  <tr><td>128</td><td>10000000</td><td>1</td></tr>
+  <tr><td>192</td><td>11000000</td><td>2</td></tr>
+  <tr><td>224</td><td>11100000</td><td>3</td></tr>
+  <tr><td>240</td><td>11110000</td><td>4</td></tr>
+  <tr><td>248</td><td>11111000</td><td>5</td></tr>
+  <tr><td>252</td><td>11111100</td><td>6</td></tr>
+  <tr><td>254</td><td>11111110</td><td>7</td></tr>
+  <tr><td>255</td><td>11111111</td><td>8</td></tr>
+</table>
+</div>
+
+<div class="box formal">
+  <span class="box-label">変換のしかた</span>
+  <ul>
+    <li><b>マスク → /○</b>：オクテットごとに1の数を足す。<br>例：255.255.<b>240</b>.0 → 8＋8＋<b>4</b>＋0 ＝ <b>/20</b></li>
+    <li><b>/○ → マスク</b>：8ずつ「255」で埋め、余りをこの表で変換。<br>例：/27 → 8＋8＋8＋<b>3</b> → 255.255.255.<b>224</b></li>
+  </ul>
+</div>
+
+<div class="drill" data-mode="mask" data-title="ドリル：プレフィックス長 ⇔ サブネットマスク"></div>
+
+<h2>ネットワークアドレスの求め方（AND）</h2>
+
+<p>機器は、IPアドレスとマスクを<b>1ビットずつ見比べて</b>、ネットワークアドレスを求めています。ルールは「<b>マスクが1のところはIPアドレスのビットをそのまま残す、0のところは0にする</b>」だけ。これを<a class="term" data-t="and">AND演算（論理積）</a>と呼びます。</p>
+
+<div class="anim" id="anim-and">
+  <div class="anim-head">アニメーション：192.168.10.100/26 のネットワークアドレスを求める</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 250" role="img" aria-label="第4オクテット100と、マスクの192をビットごとに比べて、ネットワークアドレスの64を求めるアニメーション" class="svg-text">
+    <text x="180" y="20" font-size="13" text-anchor="middle" fill="#5b6475">第4オクテットだけ比べます（前の3つはそのまま）</text>
+    <g font-size="14" font-weight="700">
+      <text x="4" y="62">IP</text><text x="4" y="78" font-size="12" font-weight="500">100</text>
+      <text x="4" y="122">マスク</text><text x="4" y="138" font-size="12" font-weight="500">192</text>
+      <g id="nd-rlab"><text x="4" y="196" fill="#c2410c">結果</text><text x="4" y="212" font-size="12" font-weight="500" fill="#c2410c">＝ 64</text></g>
+    </g>
+    <g font-family="monospace" font-size="18" font-weight="700" text-anchor="middle">
+      <g id="nd-ip">
+        <rect x="80" y="44" width="272" height="36" rx="6" fill="#fff1cc"/>
+        <text x="97" y="69">0</text><text x="131" y="69">1</text><text x="165" y="69">1</text><text x="199" y="69">0</text><text x="233" y="69">0</text><text x="267" y="69">1</text><text x="301" y="69">0</text><text x="335" y="69">0</text>
+      </g>
+      <g id="nd-mask">
+        <rect x="80" y="104" width="272" height="36" rx="6" fill="#e2e8f0"/>
+        <rect x="80" y="104" width="68" height="36" rx="6" fill="#fde7e2"/>
+        <text x="97" y="129">1</text><text x="131" y="129">1</text><text x="165" y="129">0</text><text x="199" y="129">0</text><text x="233" y="129">0</text><text x="267" y="129">0</text><text x="301" y="129">0</text><text x="335" y="129">0</text>
+      </g>
+      <g id="nd-cover"><rect x="148" y="40" width="208" height="104" rx="6" fill="#1f3a6e" opacity=".18"/></g>
+      <g id="nd-res">
+        <rect x="80" y="178" width="272" height="36" rx="6" fill="#fde7e2" stroke="#c2410c" stroke-width="2"/>
+        <text x="97" y="203">0</text><text x="131" y="203">1</text><text x="165" y="203">0</text><text x="199" y="203">0</text><text x="233" y="203">0</text><text x="267" y="203">0</text><text x="301" y="203">0</text><text x="335" y="203">0</text>
+      </g>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#5b6475">
+      <text x="97" y="160">128</text><text x="131" y="160">64</text><text x="165" y="160">32</text><text x="199" y="160">16</text><text x="233" y="160">8</text><text x="267" y="160">4</text><text x="301" y="160">2</text><text x="335" y="160">1</text>
+    </g>
+    <text id="nd-ans" x="180" y="240" font-size="16" text-anchor="middle" font-weight="800" fill="#1f3a6e">ネットワークアドレス ＝ 192.168.10.64</text>
+  </svg>
+  </div>
+</div>
+
+<div class="box formal">
+  <span class="box-label">正式な説明</span>
+  <p>ネットワークアドレス ＝ IPアドレス AND サブネットマスク。AND演算は「<b>両方が1のときだけ1</b>」になる計算です（1 AND 1＝1、それ以外は0）。</p>
+  <p>手で計算するときは、2進数にしなくても、2-5で学ぶ<b>ブロックサイズ</b>を使えばすぐ求められます。</p>
+</div>
+
+<h2>サブネット ― ネットワークを小分けにする</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：大きな町を「丁目」に分ける</span>
+  <p>家が何万軒もある大きな町だと、回覧板（ブロードキャスト）を回すのが大変です。そこで町を「1丁目」「2丁目」…と小さく分け、丁目ごとに管理します。</p>
+</div>
+
+<p>1つのネットワークを、マスクを長くすることで小さく分けたものを<a class="term" data-t="subnet">サブネット（Subnet）</a>と呼びます。分けることで、ブロードキャストが届く範囲が小さくなり、部署ごとに管理しやすくなります。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 360 170" role="img" aria-label="192.168.10.0/24を、/26の4つのサブネットに分ける図" class="svg-text">
+  <rect x="4" y="6" width="352" height="40" rx="8" fill="#fff1cc" stroke="#f0a500" stroke-width="2"/>
+  <text x="180" y="32" font-size="15" text-anchor="middle" font-weight="700">192.168.10.0/24（256個）</text>
+  <text x="180" y="72" font-size="14" text-anchor="middle" fill="#5b6475">↓ マスクを2ビット長くして /26 に</text>
+  <g font-size="13" text-anchor="middle">
+    <rect x="4" y="86" width="84" height="74" rx="8" fill="#fde7e2"/><text x="46" y="108" font-weight="700">.0/26</text><text x="46" y="128">.0〜.63</text><text x="46" y="148" fill="#5b6475">営業部</text>
+    <rect x="93" y="86" width="84" height="74" rx="8" fill="#dcf3e7"/><text x="135" y="108" font-weight="700">.64/26</text><text x="135" y="128">.64〜.127</text><text x="135" y="148" fill="#5b6475">開発部</text>
+    <rect x="182" y="86" width="84" height="74" rx="8" fill="#dbeafe"/><text x="224" y="108" font-weight="700">.128/26</text><text x="224" y="128">.128〜.191</text><text x="224" y="148" fill="#5b6475">総務部</text>
+    <rect x="271" y="86" width="85" height="74" rx="8" fill="#ede9fe"/><text x="313" y="108" font-weight="700">.192/26</text><text x="313" y="128">.192〜.255</text><text x="313" y="148" fill="#5b6475">予備</text>
+  </g>
+</svg>
+<figcaption>図：/24を4つの/26に分ける（それぞれ64個ずつ）</figcaption>
+</figure>
+
+<p>マスクを1ビット長くするたびに、ネットワークの数は2倍、1つあたりの大きさは半分になります。2ビット長くすると 2<sup>2</sup>＝<b>4つ</b>に分かれ、1つあたり 256÷4＝<b>64個</b>（使えるホストは64−2＝62台）です。</p>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>マスクの1＝ネットワーク部、0＝ホスト部。/○は1の数</li>
+    <li>マスクのオクテットの値は 0・128・192・224・240・248・252・254・255 の9種類</li>
+    <li>マスクを n ビット長くすると、サブネットは 2<sup>n</sup> 個できる</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>サブネットマスクは「どこまでがネットワーク部か」を示すシート</li>
+    <li>255.255.255.0 ＝ /24。1の数を数えれば変換できる</li>
+    <li>IPアドレス AND マスク ＝ ネットワークアドレス</li>
+    <li>マスクを長くすると、ネットワークを小さなサブネットに分けられる</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="2-4"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/drill.js"></script>
+<script>
+(function () {
+  var hide = { show: false }, on = { show: true };
+  Anim.mount("anim-and", {
+    init: { "nd-ip": on, "nd-mask": hide, "nd-cover": hide, "nd-res": hide, "nd-rlab": hide, "nd-ans": hide },
+    steps: [
+      { cap: "IPアドレス <b>192.168.10.100</b> の第4オクテット「100」を2進数にすると <b>01100100</b> です（64＋32＋4）。" },
+      { cap: "/26 のマスクは <b>255.255.255.192</b>。第4オクテット「192」は <b>11000000</b> で、左の2ビットだけが1です。",
+        set: { "nd-mask": on } },
+      { cap: "マスクが<b>0のところ（ホスト部）</b>は、IPアドレスが何であっても<b>0にします</b>。暗くしたところが消える部分です。",
+        set: { "nd-cover": on } },
+      { cap: "マスクが<b>1のところ</b>は、IPアドレスのビット（0と1）を<b>そのまま残します</b>。結果は <b>01000000</b> ＝ 64。",
+        set: { "nd-res": on, "nd-rlab": on } },
+      { cap: "前の3オクテットと合わせて、ネットワークアドレスは <b>192.168.10.64</b>。つまり 192.168.10.100 は「192.168.10.64/26」というサブネットの一員です。",
+        set: { "nd-ans": on, "nd-res": { hl: true } } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
