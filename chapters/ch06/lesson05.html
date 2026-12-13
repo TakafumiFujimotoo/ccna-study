@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6-5 スタティックルート（IPv6）とフローティング | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="6-5">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第6章 ルーティングの基本</span><span class="badge">レッスン 6-5</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>6-5 スタティックルート（IPv6）とフローティング</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>IPv6のスタティックルート（<code>ipv6 route</code>）を書ける</li>
+    <li>リンクローカルアドレスをネクストホップにするときの注意がわかる</li>
+    <li>ADを使って「予備のルート」（フローティングスタティック）を作れる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>IPv6のスタティックルートは、IPv4とほとんど同じ考え方です。後半では、6-3で学んだ<b>AD</b>を逆手にとった、ちょっとかしこい「予備の看板」の立て方を学びます。</p></div>
+
+<h2>IPv6のスタティックルート</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 130" role="img" aria-label="R1とR2が2001:db8:12::/64でつながり、R2の先に2001:db8:2::/64のネットワークがある構成図" class="svg-text">
+  <path d="M40 60 H96 M152 60 H208 M264 60 H320" stroke="#334155" stroke-width="3"/>
+  <use href="#ic-router" x="96" y="40" width="56" height="40"/>
+  <use href="#ic-router" x="208" y="40" width="56" height="40"/>
+  <g font-size="13" font-weight="700" text-anchor="middle"><text x="124" y="98">R1</text><text x="236" y="98">R2</text></g>
+  <g font-size="12" fill="#0f3d91" text-anchor="middle"><text x="60" y="30">2001:db8:1::/64</text><text x="180" y="30">2001:db8:12::/64</text><text x="300" y="30">2001:db8:2::/64</text></g>
+  <g font-size="12" fill="#c2410c" text-anchor="middle"><text x="166" y="54">::1</text><text x="196" y="54">::2</text></g>
+  <text x="180" y="122" font-size="12" text-anchor="middle" fill="#5b6475">R2のG0/1のリンクローカル：fe80::2</text>
+</svg>
+<figcaption>図：R1から 2001:db8:2::/64 へのルートを作る</figcaption>
+</figure>
+
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>ipv6 unicast-routing</td><td><b>IPv6のルーティングを有効にする</b>（これがないとIPv6のパケットを転送しない）</td></tr>
+<tr><td>ipv6 route 2001:db8:2::/64 2001:db8:12::2</td><td>ネクストホップ指定（グローバルアドレス）</td></tr>
+<tr><td>ipv6 route 2001:db8:2::/64 GigabitEthernet0/1</td><td>出口インターフェース指定</td></tr>
+<tr><td>ipv6 route 2001:db8:2::/64 GigabitEthernet0/1 fe80::2</td><td>ネクストホップが<b>リンクローカル</b>のときは、<b>出口インターフェースも必ず書く</b></td></tr>
+<tr><td>ipv6 route ::/0 2001:db8:12::2</td><td><b>デフォルトルート</b>（::/0）</td></tr>
+<tr><td>ipv6 route 2001:db8:2::10/128 2001:db8:12::2</td><td>ホストルート（/128）</td></tr>
+<tr><td>show ipv6 route static</td><td>IPv6のスタティックルートを表示</td></tr>
+</table></div>
+
+<div class="box formal"><span class="box-label">なぜリンクローカルには出口が必要？</span>
+<p>リンクローカルアドレス（fe80::/10、2-9）は、<b>どのリンクにも同じ fe80::2 が存在しうる</b>アドレスです。「fe80::2 に渡せ」だけでは、どのポートの先の fe80::2 なのかルーターにはわかりません。だから<b>出口インターフェースとセット</b>で書きます。</p></div>
+
+<div class="table-wrap"><table>
+<tr><th></th><th>IPv4</th><th>IPv6</th></tr>
+<tr><td>ルーティングを有効に</td><td>最初から有効</td><td><code>ipv6 unicast-routing</code> が必要</td></tr>
+<tr><td>コマンド</td><td><code>ip route</code></td><td><code>ipv6 route</code></td></tr>
+<tr><td>宛先の書き方</td><td>アドレス＋マスク（255.255.255.0）</td><td>アドレス/プレフィックス長（/64）</td></tr>
+<tr><td>デフォルトルート</td><td>0.0.0.0 0.0.0.0</td><td>::/0</td></tr>
+<tr><td>ホストルート</td><td>255.255.255.255（/32）</td><td>/128</td></tr>
+</table></div>
+
+<h2>フローティングスタティックルート</h2>
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>いつもの通勤路（高速道路）が通行止めになったときのために、「<b>ふだんは使わないけど、いざとなったら下道で行く</b>」というメモを持っておくようなものです。ふだんはメモは引き出しにしまってあり、通行止めのときだけ取り出します。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>フローティングスタティックルート（Floating Static Route）</dt><dd>わざと<b>ADを大きく</b>したスタティックルート。ふだんはADの小さいメインのルートに負けて表に出ず、メインが消えたときだけ<b>浮かび上がって</b>使われる予備のルート。</dd>
+</dl></div>
+
+<div class="anim" id="anim-float">
+  <div class="anim-head">アニメーション：予備のルートが浮かび上がる</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 230" role="img" aria-label="R1からR2へのメイン回線と、R3を通る予備回線。メイン回線が切れると、ADの大きいフローティングスタティックルートがルーティングテーブルに現れるアニメーション" class="svg-text">
+    <g id="fl-main"><path d="M84 54 H276" stroke="#2e8b57" stroke-width="5"/><text x="180" y="44" font-size="12" text-anchor="middle" fill="#2e8b57" font-weight="700">メイン回線（10.0.12.0/30）</text></g>
+    <text id="fl-x" x="180" y="64" font-size="30" font-weight="900" text-anchor="middle" fill="#e0533d">✕</text>
+    <path d="M60 76 L160 130 M200 130 L300 76" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 5"/>
+    <use href="#ic-router" x="28" y="34" width="56" height="40"/>
+    <use href="#ic-router" x="276" y="34" width="56" height="40"/>
+    <use href="#ic-router" x="152" y="112" width="56" height="40"/>
+    <g font-size="13" font-weight="700" text-anchor="middle"><text x="56" y="92">R1</text><text x="304" y="92">R2</text><text x="180" y="166">R3（予備の道）</text></g>
+    <rect x="10" y="176" width="340" height="50" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="20" y="194" font-size="12" font-weight="700">R1のルーティングテーブル（192.168.2.0/24）</text>
+    <g id="fl-t1"><text x="20" y="216" font-size="13" font-family="monospace" font-weight="700" fill="#2e8b57">S [1/0] via 10.0.12.2（メイン）</text></g>
+    <g id="fl-t2"><text x="20" y="216" font-size="13" font-family="monospace" font-weight="700" fill="#c2410c">S [5/0] via 10.0.13.3（予備）</text></g>
+  </svg>
+  </div>
+</div>
+
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>R1の設定</th><th>意味</th></tr>
+<tr><td>ip route 192.168.2.0 255.255.255.0 10.0.12.2</td><td>メイン。ADは省略＝<b>1</b></td></tr>
+<tr><td>ip route 192.168.2.0 255.255.255.0 10.0.13.3 <b>5</b></td><td>予備。最後の数字が<b>AD</b>。1より大きいので、ふだんは表に出ない</td></tr>
+</table></div>
+
+<div class="box caution"><span class="box-label">つまずきポイント</span>
+<ul>
+  <li>メインがOSPF（AD 110）なら、予備のスタティックのADは<b>110より大きく</b>（例：120）しないと、予備の方が勝ってしまう</li>
+  <li>予備が表に出るのは、メインのルートが<b>表から消えたとき</b>。メインのネクストホップの先が壊れても、自分のインターフェースが up のままだと切り替わらないことがある</li>
+</ul></div>
+
+<h2>CLIで練習しよう</h2>
+<p>R1に、IPv6のルートと、IPv4の予備ルートを設定します。</p>
+<div class="cli" id="cli-l65"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>IPv6のルーティングには <code>ipv6 unicast-routing</code> が必要</li>
+  <li>ネクストホップがリンクローカル（fe80::）なら<b>出口インターフェースも指定</b></li>
+  <li>フローティングスタティック＝<b>メインより大きいAD</b>を最後に付けたスタティックルート</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li><code>ipv6 route 宛先/長さ 渡し先</code>。デフォルトは ::/0</li>
+  <li>ADを大きくしたスタティックは「ふだん隠れている予備のルート」になる</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="6-5"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+(function () {
+  var hide = { show: false }, on = { show: true };
+  Anim.mount("anim-float", {
+    wait: 2800,
+    init: { "fl-x": hide, "fl-t1": on, "fl-t2": hide, "fl-main": { show: true, hl: false } },
+    steps: [
+      { cap: "R1から192.168.2.0/24へは、メイン回線（AD 1）と、R3を通る予備の道（AD 5）の2つのスタティックルートを設定しました。" },
+      { cap: "宛先もプレフィックス長も同じなので、<b>ADの小さいメイン（1）</b>だけがルーティングテーブルに入ります。予備（5）は引き出しにしまわれた状態です。",
+        set: { "fl-t1": { show: true, hl: true } } },
+      { cap: "あっ、メイン回線が切れました！ インターフェースが down になり、メインのルートは<b>表から消えます</b>。",
+        set: { "fl-x": on, "fl-main": { show: true, hl: false }, "fl-t1": hide } },
+      { cap: "すると、しまわれていた<b>予備のルート（AD 5）が浮かび上がって</b>表に入りました。通信はR3を通って続きます。これがフローティングスタティックルートです。",
+        set: { "fl-t2": { show: true, hl: true } } },
+      { cap: "メイン回線が直ると、AD 1 のメインが表に戻り、予備はまた引き出しへ。<b>自動で</b>元に戻ります。",
+        set: { "fl-x": hide, "fl-t1": on, "fl-t2": hide } }
+    ]
+  });
+})();
+CLI.mount("cli-l65", {
+  prompt: "R1#",
+  banner: "R1 にログインしています。IPv6アドレスはインターフェースに設定済みです。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>（conf t）",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "IPv6のルーティングを有効にします。", hint: "<code>ipv6 unicast-routing</code>",
+      cmd: "ipv6 unicast-routing",
+      explain: [["ipv6 unicast-routing", "IPv6のパケットを転送できるようにする"]] },
+    { text: "2001:db8:2::/64 へは 2001:db8:12::2 に渡す、というルートを書きます。", hint: "<code>ipv6 route 2001:db8:2::/64 2001:db8:12::2</code>",
+      cmd: "ipv6 route 2001:db8:2::/64 2001:db8:12::2",
+      explain: [["ipv6 route", "IPv6のスタティックルートを作る"], ["2001:db8:2::/64", "宛先（プレフィックス長で書く）"], ["2001:db8:12::2", "ネクストホップ（R2）"]] },
+    { text: "次はIPv4の予備ルートです。192.168.2.0/24 へ、R3（10.0.13.3）経由・AD 5 のルートを書きます（メインはAD 1で設定済み）。", hint: "<code>ip route 192.168.2.0 255.255.255.0 10.0.13.3 5</code>",
+      cmd: "ip route 192.168.2.0 255.255.255.0 10.0.13.3 5",
+      explain: [["ip route 192.168.2.0 255.255.255.0", "宛先は同じ 192.168.2.0/24"], ["10.0.13.3", "予備の道（R3）"], ["5", "AD。メイン（1）より大きくして予備にする"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "IPv4のスタティックルートを確認します。", hint: "<code>show ip route static</code>",
+      cmd: "show ip route static",
+      output: "S     192.168.2.0/24 [1/0] via 10.0.12.2",
+      explain: [["show ip route static", "スタティックルートだけを表示"]],
+      note: "表に入っているのは <b>[1/0] のメインだけ</b>。予備（AD 5）は隠れています。これで正しい状態です。" },
+    { text: "メイン回線の故障を再現するため、Gi0/1（R2側）を止めます。まず設定モードへ。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "Gi0/1 のインターフェース設定モードに入ります。", hint: "<code>interface GigabitEthernet0/1</code>（int g0/1）",
+      cmd: "interface GigabitEthernet0/1", prompt: "R1(config-if)#",
+      explain: [["interface GigabitEthernet0/1", "メイン回線のポートを選ぶ"]] },
+    { text: "ポートを止めます。", hint: "<code>shutdown</code>",
+      cmd: "shutdown",
+      output: "%LINK-5-CHANGED: Interface GigabitEthernet0/1, changed state to administratively down",
+      explain: [["shutdown", "ポートを止める（故障の代わり）"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "もう一度、スタティックルートを確認します。", hint: "<code>show ip route static</code>",
+      cmd: "show ip route static",
+      output: "S     192.168.2.0/24 [5/0] via 10.0.13.3",
+      explain: [["show ip route static", "スタティックルートを表示"]],
+      note: "<b>[5/0] via 10.0.13.3</b> に切り替わりました！ 予備のルートが浮かび上がりました。本番なら、この後 <code>no shutdown</code> で戻します。" }
+  ]
+});
+</script>
+</body>
+</html>

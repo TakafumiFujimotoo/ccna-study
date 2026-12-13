@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6-1 ルーティングとは | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="6-1">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第6章 ルーティングの基本</span><span class="badge">レッスン 6-1</span><span class="badge">⏱ 約15分</span></div>
+<h1>6-1 ルーティングとは</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>ルーティングが「宛先のネットワークを見て、次に渡す相手を決めること」だとわかる</li>
+    <li>ルーターを通るたびに、MACアドレスは変わり、IPアドレスは変わらないことがわかる</li>
+    <li>ルーターがルートを覚える3つの方法（直接接続・スタティック・ダイナミック）を言える</li>
+  </ul>
+</div>
+
+<div class="talk"><p>第4〜5章では、同じネットワークの中（L2）で届けるしくみを学びました。第6章からは、<b>別のネットワークへ届ける</b>しくみ、つまりルーター（L3）の主役の仕事を学びます。CCNAの配点の20%を占める大事な分野です。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>荷物を遠くの町へ送るとき、配送センターは「宛先の<b>町名</b>」だけを見て、「この町なら次は○○センターへ」と<b>次の中継地</b>に渡します。最終的な家の場所までは知りません。各センターがそれぞれ「次はどこ？」を判断して、バケツリレーのように届けます。</p>
+<p>ルーターも同じで、宛先IPアドレスの<b>ネットワーク部分</b>（町名）を見て、<b>次に渡すルーター</b>を決めます。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>ルーティング（Routing）</dt><dd>宛先IPアドレスのネットワークを見て、パケットを<b>次にどこへ渡すか</b>を決め、転送すること。</dd>
+  <dt>ルーティングテーブル（Routing Table）</dt><dd>ルーターが持っている「宛先ネットワーク → 次の渡し先」の一覧表。道案内の看板の集まり。</dd>
+  <dt>ネクストホップ（Next Hop）</dt><dd>パケットを次に渡す、隣のルーターのIPアドレス。「次の中継地」。</dd>
+</dl></div>
+
+<h2>ルーターを通るとき、何が起きる？</h2>
+<p>PC1（192.168.1.10）から、2台のルーターの先にあるサーバー（192.168.2.10）へパケットを送る様子を見てみましょう。</p>
+
+<div class="anim" id="anim-hop">
+  <div class="anim-head">アニメーション：ルーターのバケツリレー</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 220" role="img" aria-label="PC1からルーターR1、R2を経由してサーバーへパケットが届く。ルーターを通るたびに宛先MACアドレスとTTLが変わり、宛先IPアドレスは変わらないことを示すアニメーション" class="svg-text">
+    <path d="M58 134 H100 M156 134 H210 M266 134 H302" stroke="#334155" stroke-width="3"/>
+    <use href="#ic-pc" x="10" y="116" width="48" height="36"/>
+    <use href="#ic-router" x="100" y="114" width="56" height="40"/>
+    <use href="#ic-router" x="210" y="114" width="56" height="40"/>
+    <use href="#ic-server" x="302" y="112" width="48" height="44"/>
+    <g font-size="13" font-weight="700" text-anchor="middle"><text x="34" y="172">PC1</text><text x="128" y="172">R1</text><text x="238" y="172">R2</text><text x="326" y="172">サーバー</text></g>
+    <g font-size="11" text-anchor="middle" fill="#5b6475"><text x="34" y="186">192.168.1.10</text><text x="326" y="186">192.168.2.10</text></g>
+    <g id="hp-pkt">
+      <rect x="4" y="8" width="132" height="70" rx="8" fill="#fff" stroke="#1f3a6e" stroke-width="2"/>
+      <rect x="4" y="8" width="132" height="22" rx="8" fill="#fde7e2"/>
+      <text id="hp-mac" x="70" y="24" font-size="12" text-anchor="middle" font-weight="700">宛先MAC：R1</text>
+      <text x="70" y="48" font-size="12" text-anchor="middle" font-weight="700" fill="#0f3d91">宛先IP：192.168.2.10</text>
+      <text id="hp-ttl" x="70" y="68" font-size="12" text-anchor="middle">TTL：64</text>
+    </g>
+    <text id="hp-msg" x="180" y="210" font-size="13" text-anchor="middle" font-weight="800" fill="#c2410c"></text>
+  </svg>
+  </div>
+</div>
+
+<p>ポイントは次の2つです。</p>
+<div class="table-wrap"><table>
+<tr><th>情報</th><th>ルーターを通ると？</th><th>たとえ</th></tr>
+<tr><td>宛先<b>IPアドレス</b>（L3）</td><td><b>変わらない</b>（最初から最後まで同じ）</td><td>荷物の最終的な宛先の住所</td></tr>
+<tr><td>宛先<b>MACアドレス</b>（L2）</td><td><b>毎回変わる</b>（次に渡す相手のMAC）</td><td>「次の中継地」あての送り状。中継地ごとに貼り替える</td></tr>
+<tr><td>TTL</td><td>1ずつ減る。0になったら捨てられる</td><td>「中継できる回数」の残り。ループ対策</td></tr>
+</table></div>
+<p class="note">NAT（第8章）を使う場合は、IPアドレスも書き換えられます。ここでは基本の動きとして覚えましょう。</p>
+
+<h2>ルーターがルートを覚える3つの方法</h2>
+<p>ルーターは、ルーティングテーブルにのっていないネットワークへは届けられません（パケットを捨てます）。では、どうやってテーブルにルートを入れるのでしょうか。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 360 200" role="img" aria-label="ルートを覚える3つの方法。直接接続は自動、スタティックは人が手で書く、ダイナミックはルーター同士が教え合う" class="svg-text">
+  <g font-size="13">
+    <rect x="6" y="8" width="348" height="56" rx="10" fill="#dcf3e7"/>
+    <text x="18" y="30" font-weight="800">① 直接接続（Connected）</text>
+    <text x="18" y="52">IPアドレスを設定して有効にすると<tspan font-weight="700">自動</tspan>で入る</text>
+    <rect x="6" y="72" width="348" height="56" rx="10" fill="#fff1cc"/>
+    <text x="18" y="94" font-weight="800">② スタティック（Static）</text>
+    <text x="18" y="116">人が <tspan font-family="monospace">ip route</tspan> コマンドで<tspan font-weight="700">手で書く</tspan>（6-4）</text>
+    <rect x="6" y="136" width="348" height="56" rx="10" fill="#dbeafe"/>
+    <text x="18" y="158" font-weight="800">③ ダイナミック（Dynamic）</text>
+    <text x="18" y="180">ルーター同士が<tspan font-weight="700">教え合う</tspan>（OSPFなど：第7章）</text>
+  </g>
+</svg>
+<figcaption>図：ルートを覚える3つの方法</figcaption>
+</figure>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>直接接続ルート（Connected Route）</dt><dd>ルーター自身のインターフェースがつながっているネットワークへのルート。設定したIPアドレスから自動で作られる。</dd>
+  <dt>スタティックルート（Static Route）</dt><dd>管理者が手で設定するルート。「静的ルート」とも呼ぶ。</dd>
+  <dt>ダイナミックルーティング（Dynamic Routing）</dt><dd>ルーティングプロトコル（OSPFなど）を使い、ルーター同士がルートを自動で教え合うこと。</dd>
+</dl></div>
+
+<div class="table-wrap"><table>
+<tr><th></th><th>スタティック</th><th>ダイナミック</th></tr>
+<tr><td>設定の手間</td><td>ルートを1つずつ書く。ネットワークが増えると大変</td><td>最初に設定すれば自動で覚える</td></tr>
+<tr><td>故障したとき</td><td>自動では切り替わらない（工夫は 6-5）</td><td>別の道に自動で切り替わる</td></tr>
+<tr><td>ルーターの負担</td><td>小さい</td><td>情報交換のぶん、少し大きい</td></tr>
+<tr><td>向いている場所</td><td>小さなネットワーク、出口が1つの拠点</td><td>中〜大規模のネットワーク</td></tr>
+</table></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>ルーターを通るたびに<b>MACは変わる・IPは変わらない</b>・TTLは1減る</li>
+  <li>テーブルに一致するルートがなければ、パケットは<b>捨てられる</b>（デフォルトルートがあればそれを使う：6-4）</li>
+  <li>PCは、別のネットワーク宛てのパケットを<b>デフォルトゲートウェイ</b>に渡す（2-2）</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>ルーティング＝宛先ネットワークを見て、次の渡し先（ネクストホップ）を決めること</li>
+  <li>ルートの覚え方は、直接接続（自動）・スタティック（手で）・ダイナミック（教え合う）</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="6-1"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script>
+(function () {
+  Anim.mount("anim-hop", {
+    wait: 2600,
+    init: { "hp-pkt": { x: 0, y: 0 }, "hp-mac": { text: "宛先MAC：R1" }, "hp-ttl": { text: "TTL：64" }, "hp-msg": { text: "" } },
+    steps: [
+      { cap: "PC1がサーバー（192.168.2.10）に送ります。宛先は<b>別のネットワーク</b>なので、PC1は<b>デフォルトゲートウェイのR1</b>に渡します。だから宛先MACは<b>R1</b>です。" },
+      { cap: "R1が受け取りました。L2の部分（MAC）を外し、<b>宛先IP</b>を見て<b>ルーティングテーブル</b>を調べます。「192.168.2.0/24 は R2 に渡せばよい」と書いてありました。",
+        set: { "hp-pkt": { x: 96, y: 0 }, "hp-msg": { text: "表：192.168.2.0/24 → R2へ" } } },
+      { cap: "R1は<b>宛先MACをR2に貼り替え</b>、<b>TTLを1減らして</b>送り出します。宛先IPはそのままです。",
+        set: { "hp-pkt": { x: 152, y: 0 }, "hp-mac": { text: "宛先MAC：R2" }, "hp-ttl": { text: "TTL：63" }, "hp-msg": { text: "" } } },
+      { cap: "R2もテーブルを調べます。「192.168.2.0/24 は<b>直接つながっている</b>」ので、あとはサーバー本人に届けるだけです。",
+        set: { "hp-pkt": { x: 206, y: 0 }, "hp-msg": { text: "表：192.168.2.0/24 → 直接接続" } } },
+      { cap: "宛先MACを<b>サーバー</b>に貼り替え、TTLをまた1減らして届けました。<b>宛先IPは最初から最後まで同じ</b>でしたね。",
+        set: { "hp-pkt": { x: 224, y: 0 }, "hp-mac": { text: "宛先MAC：サーバー" }, "hp-ttl": { text: "TTL：62" }, "hp-msg": { text: "届いた！ IPは変わらず、MACは毎回変わる" } } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

@@ -97,13 +97,15 @@ window.COURSE = {
     {
       no: 6, id: "ch06", color: "#d94f8a", title: "ルーティングの基本",
       desc: "ルーティングテーブルの読み方、スタティックルート（IPv4/IPv6）。ここからPacket Tracer演習。",
+      quizFile: "data/quiz/ch06.js",
+      test: "chapters/ch06/test.html",
       lessons: [
-        { id: "6-1", title: "ルーティングとは" },
-        { id: "6-2", title: "ルーティングテーブルの読み方" },
-        { id: "6-3", title: "転送先の選び方（最長一致・AD・メトリック）" },
-        { id: "6-4", title: "スタティックルート（IPv4）" },
-        { id: "6-5", title: "スタティックルート（IPv6）とフローティング" },
-        { id: "6-6", title: "Packet Tracer演習：静的ルーティング" }
+        { id: "6-1", title: "ルーティングとは", file: "chapters/ch06/lesson01.html", min: 15 },
+        { id: "6-2", title: "ルーティングテーブルの読み方", file: "chapters/ch06/lesson02.html", min: 20 },
+        { id: "6-3", title: "転送先の選び方（最長一致・AD・メトリック）", file: "chapters/ch06/lesson03.html", min: 20 },
+        { id: "6-4", title: "スタティックルート（IPv4）", file: "chapters/ch06/lesson04.html", min: 20 },
+        { id: "6-5", title: "スタティックルート（IPv6）とフローティング", file: "chapters/ch06/lesson05.html", min: 20 },
+        { id: "6-6", title: "Packet Tracer演習：静的ルーティング", file: "chapters/ch06/lesson06.html", min: 30 }
       ]
     },
     {

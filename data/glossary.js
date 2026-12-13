@@ -712,7 +712,56 @@ window.GLOSSARY = {
     desc: "Wiresharkなどのソフトを使う。ARP・DNS・TCPのやり取りが実際にどうなっているかを確認できる。" },
   span: { term: "SPAN（スパン）", en: "Switched Port Analyzer", reading: "SPAN", ref: "5-5",
     short: "スイッチのあるポートの通信を、別のポートにコピーする機能。",
-    desc: "ポートミラーリングとも呼ぶ。コピー先にキャプチャ用のPCをつないで通信を観察する。monitor session コマンドで設定する。" }
+    desc: "ポートミラーリングとも呼ぶ。コピー先にキャプチャ用のPCをつないで通信を観察する。monitor session コマンドで設定する。" },
+  /* ---------- 第6章 ルーティングの基本 ---------- */
+  routingtable: { term: "ルーティングテーブル", en: "Routing Table", reading: "るーてぃんぐてーぶる", ref: "6-1",
+    short: "ルーターが持つ「宛先ネットワーク → 次の渡し先」の一覧表。",
+    desc: "show ip route（IPv6は show ipv6 route）で表示する。1行ごとに、コード・宛先・[AD/メトリック]・ネクストホップ・出口インターフェースが書かれている。" },
+  nexthop: { term: "ネクストホップ", en: "Next Hop", reading: "ねくすとほっぷ", ref: "6-1",
+    short: "パケットを次に渡す、隣のルーターのIPアドレス。",
+    desc: "ルーティングテーブルでは via の後ろに表示される。スタティックルートでは自分ではなく相手のアドレスを書く。" },
+  connected: { term: "直接接続ルート", en: "Connected Route", reading: "ちょくせつせつぞくるーと", ref: "6-1",
+    short: "ルーター自身のポートがつながっているネットワークへのルート（コードC）。",
+    desc: "インターフェースにIPアドレスを設定して up になると自動で入る。ADは0。" },
+  staticroute: { term: "スタティックルート", en: "Static Route", reading: "すたてぃっくるーと", ref: "6-4",
+    short: "管理者が手で設定するルート（コードS）。静的ルートとも言う。",
+    desc: "IPv4は ip route、IPv6は ipv6 route で設定する。ADは1。故障しても自動では別の道に切り替わらない。" },
+  dynrouting: { term: "ダイナミックルーティング", en: "Dynamic Routing", reading: "だいなみっくるーてぃんぐ", ref: "6-1",
+    short: "ルーター同士がルーティングプロトコルでルートを自動で教え合うこと。",
+    desc: "代表例はOSPF（第7章）。故障時に別の道へ自動で切り替わる。" },
+  localroute: { term: "ローカルルート", en: "Local Route", reading: "ろーかるるーと", ref: "6-2",
+    short: "ルーター自身のIPアドレスを表す /32（IPv6は /128）のルート（コードL）。",
+    desc: "直接接続ルート（C）とセットで自動作成される。" },
+  ad: { term: "AD（アドミニストレーティブディスタンス）", en: "Administrative Distance", reading: "AD", ref: "6-3",
+    short: "ルートの覚え方ごとの「信用度」。小さいほど優先。",
+    desc: "直接接続0、スタティック1、eBGP 20、EIGRP 90、OSPF 110、RIP 120、iBGP 200。同じ宛先・同じプレフィックス長のルートを比べるときに使う。" },
+  metric: { term: "メトリック", en: "Metric", reading: "めとりっく", ref: "6-3",
+    short: "宛先までの「遠さ」を表す数字。小さいほど良い道。",
+    desc: "同じルーティングプロトコルで覚えたルートどうしを比べるのに使う。OSPFではコスト。" },
+  golr: { term: "Gateway of last resort", en: "Gateway of Last Resort", reading: "げーとうぇいおぶらすとりぞーと", ref: "6-2",
+    short: "どのルートにも当てはまらないときに使う最後の渡し先。",
+    desc: "デフォルトルートを設定すると show ip route の上の方に表示される。ないときは is not set。" },
+  longestmatch: { term: "最長一致", en: "Longest Prefix Match", reading: "さいちょういっち", ref: "6-3",
+    short: "当てはまるルートが複数あれば、プレフィックス長が一番長いものを使うルール。",
+    desc: "ルート選びの最初のルール。ADやメトリックを比べるのは、宛先もプレフィックス長も同じときだけ。" },
+  ecmp: { term: "ECMP（等コストマルチパス）", en: "Equal-Cost Multi-Path", reading: "ECMP", ref: "6-3",
+    short: "AD もメトリックも同じルートが複数あるとき、両方を使って通信を分けること。",
+    desc: "等コストロードバランシングとも言う。" },
+  defaultroute: { term: "デフォルトルート", en: "Default Route", reading: "でふぉるとるーと", ref: "6-4",
+    short: "宛先 0.0.0.0/0（IPv6は ::/0）の、「その他すべて」用のルート。",
+    desc: "ip route 0.0.0.0 0.0.0.0 渡し先 で設定する。表では S* と表示される。インターネットへの出口によく使う。" },
+  hostroute: { term: "ホストルート", en: "Host Route", reading: "ほすとるーと", ref: "6-4",
+    short: "1台の機器だけを宛先にした /32（IPv6は /128）のルート。",
+    desc: "マスクは 255.255.255.255。" },
+  floating: { term: "フローティングスタティックルート", en: "Floating Static Route", reading: "ふろーてぃんぐすたてぃっくるーと", ref: "6-5",
+    short: "ADをわざと大きくした、予備のスタティックルート。",
+    desc: "ふだんはメインのルートに負けて表に出ず、メインが消えたときだけ使われる。例：ip route 192.168.2.0 255.255.255.0 10.0.13.3 5" },
+  exitif: { term: "出口インターフェース", en: "Exit Interface", reading: "でぐちいんたーふぇーす", ref: "6-2",
+    short: "パケットを送り出す、ルーター自身のポート。",
+    desc: "スタティックルートの渡し先として書くこともできる。IPv6でリンクローカルをネクストホップにするときは必須。" },
+  packettracer: { term: "Packet Tracer", en: "Cisco Packet Tracer", reading: "Packet Tracer", ref: "6-6",
+    short: "パソコンの中にネットワークの実験室を作れる無料のソフト。",
+    desc: "Cisco Networking Academy（netacad.com）から入手する。ルーターやスイッチを置いて、コマンドを試せる。" }
 };
 
 /* ---------------------------------------------------------
@@ -734,7 +783,8 @@ window.GLOSSARY = {
     ipv4: "アイピー・ブイフォー", ipv6: "アイピー・ブイシックス", nat: "ナット", apipa: "エーピーパ", cidr: "サイダー", and: "アンド", vlsm: "ブイエルエスエム", gua: "ジーユーエー", ula: "ユーエルエー", eui64: "しゅうせい・イーユーアイろくじゅうよん", slaac: "スラーク", ra: "アールエー", ping: "ピング",
     arp: "アープ", ndp: "エヌディーピー", ssid: "エスエスアイディー", bss: "ビーエスエス", ess: "イーエスエス", capwap: "キャップワップ", wpa: "ダブリューピーエー", dot1x: "はちまるにー・てん・いち・エックス", rssi: "アールエスエスアイ", snr: "エスエヌアール", traceroute: "トレースルート", nslookup: "エヌエスルックアップ", ipconfig: "アイピーコンフィグ",
     vlan: "ブイラン", dot1q: "はちまるにー・てん・いち・キュー", dtp: "ディーティーピー", svi: "エスブイアイ", etherchannel: "イーサチャネル", lacp: "ラクプ", pagp: "パグピー", cdp: "シーディーピー", lldp: "エルエルディーピー",
-    stp: "エスティーピー", rpvst: "ラピッド・ピーブイエスティー・プラス", bpdu: "ビーピーディーユー", portfast: "ポートファスト", errdisabled: "エラー・ディセーブルド", span: "スパン"
+    stp: "エスティーピー", rpvst: "ラピッド・ピーブイエスティー・プラス", bpdu: "ビーピーディーユー", portfast: "ポートファスト", errdisabled: "エラー・ディセーブルド", span: "スパン",
+    ad: "エーディー", golr: "ゲートウェイ・オブ・ラストリゾート", ecmp: "イーシーエムピー", packettracer: "パケットトレーサー"
   };
   var A = {
     network: [], node: ["ノード"], host: ["ホスト"], client: ["クライアント"], server: ["サーバー"],
@@ -788,7 +838,11 @@ window.GLOSSARY = {
     bcstorm: ["ブロードキャストストーム"], stp: ["スパニングツリー", "STP"], rootbridge: ["ルートブリッジ"], bridgeid: ["ブリッジID", "ブリッジ優先度"],
     rootport: ["ルートポート"], desigport: ["指定ポート"], pathcost: ["パスコスト", "ルートパスコスト"], rpvst: ["Rapid PVST+", "RSTP"], altport: ["代替ポート"],
     bpdu: ["BPDU"], portfast: ["PortFast"], bpduguard: ["BPDUガード"], rootguard: ["ルートガード"], loopguard: ["ループガード"], errdisabled: ["err-disabled", "err-disable"],
-    extping: ["拡張ping"], logging: ["ログ"], pcap: ["パケットキャプチャ", "キャプチャ"], span: ["SPAN", "ポートミラーリング"]
+    extping: ["拡張ping"], logging: ["ログ"], pcap: ["パケットキャプチャ", "キャプチャ"], span: ["SPAN", "ポートミラーリング"],
+    routingtable: ["ルーティングテーブル"], nexthop: ["ネクストホップ"], connected: ["直接接続ルート"], staticroute: ["スタティックルート", "静的ルート"],
+    dynrouting: ["ダイナミックルーティング", "ルーティングプロトコル"], localroute: ["ローカルルート"], ad: ["アドミニストレーティブディスタンス", "AD"], metric: ["メトリック"],
+    golr: ["Gateway of last resort"], longestmatch: ["最長一致"], ecmp: ["ECMP", "等コストロードバランシング"], defaultroute: ["デフォルトルート"], hostroute: ["ホストルート"],
+    floating: ["フローティングスタティックルート", "フローティングスタティック"], exitif: ["出口インターフェース"], packettracer: ["Packet Tracer"]
   };
   for (var id in G) if (G.hasOwnProperty(id)) {
     if (Y[id]) G[id].yomi = Y[id];

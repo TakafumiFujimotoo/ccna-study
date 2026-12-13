@@ -653,3 +653,41 @@ a.term.chip:hover { background: #f1eaff; }
 .note { font-size: .88rem; color: var(--c-sub); }
 /* 長いIPv6アドレスなどが画面からはみ出さないように */
 .q-choices label, .q-text, .q-feedback, .dr-show, .box, .anim-caption { overflow-wrap: anywhere; }
+
+/* ---------- Packet Tracer 演習 ---------- */
+.pt-steps { list-style: none; counter-reset: pts; padding: 0; margin: 1.2em 0; }
+.pt-steps > li { counter-increment: pts; position: relative; background: var(--c-card); border: 2px solid var(--c-line); border-radius: var(--radius); padding: 14px 14px 12px 52px; margin: 0 0 14px; }
+.pt-steps > li::before { content: counter(pts); position: absolute; left: 12px; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: var(--c-primary); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: .95rem; }
+.pt-steps > li > h3 { margin: 2px 0 .5em; font-size: 1.02rem; }
+.pt-steps > li > p:last-child { margin-bottom: 0; }
+@media (max-width: 520px) { .pt-steps > li { padding-left: 14px; padding-top: 50px; } }
+.pt-code { border: 2px solid #1f3a6e; border-radius: 12px; overflow: hidden; margin: .8em 0; background: #fff; }
+.pt-dev { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #1f3a6e; color: #fff; font-weight: 700; padding: 6px 10px; font-size: .9rem; }
+.pt-dev button { font: inherit; font-size: .8rem; background: #fff; color: #1f3a6e; border: 0; border-radius: 999px; padding: 3px 12px; cursor: pointer; font-weight: 700; }
+.pt-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 12px; padding: 7px 10px; border-top: 1px solid #eef0f4; align-items: baseline; }
+.pt-line:first-of-type { border-top: 0; }
+.pt-line > code { background: none; padding: 0; color: #0f3d91; font-weight: 700; overflow-wrap: anywhere; }
+.pt-line > code .pr { color: #8a8f9a; font-weight: 400; }
+.pt-line > span { font-size: .88rem; color: var(--c-sub); }
+@media (max-width: 600px) { .pt-line { grid-template-columns: 1fr; } .pt-line > span { padding-left: .8em; border-left: 3px solid var(--c-primary-soft); } }
+.pt-check { list-style: none; padding: 0; margin: .8em 0; }
+.pt-check li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-bottom: 1px dashed var(--c-line); }
+.pt-check input { width: 20px; height: 20px; margin-top: 3px; flex: none; accent-color: var(--c-ok); }
+.pt-check li.done { background: var(--c-ok-soft); }
+.pt-badge { display: inline-block; background: #fff4dc; color: #8a5a00; border: 1px solid #f0c060; border-radius: 999px; padding: 2px 10px; font-size: .82rem; font-weight: 700; }
+
+/* ---------- タップで開く一覧（キャプチャ・ルーティングテーブル） ---------- */
+.cap { border: 2px solid #e9e2d2; border-radius: var(--radius); overflow: hidden; margin: 1.2em 0; background: #fff; }
+.cap-head { background: #1f3a6e; color: #fff; font-weight: 700; padding: 8px 12px; font-size: .9rem; }
+.cap details { border-top: 1px solid #eef0f4; }
+.cap summary { cursor: pointer; padding: 8px 10px; display: grid; grid-template-columns: 1.6em 4.6em 1fr; gap: 6px; font-family: var(--mono); font-size: .8rem; align-items: center; }
+.cap summary::-webkit-details-marker { display: none; }
+.cap summary .pr { font-weight: 700; text-align: center; border-radius: 4px; padding: 1px 0; }
+.cap summary .inf { grid-column: 2 / 4; color: #334155; font-family: var(--font); font-size: .85rem; }
+.cap .arp { background: #fff1cc; } .cap .icmp { background: #ede9fe; } .cap .dns { background: #dcf3e7; } .cap .tcp { background: #dbeafe; }
+.cap details[open] summary { background: #f7f5ef; }
+.cap .dt { padding: 8px 14px 12px; font-size: .9rem; background: #fbfaf6; }
+.cap .dt ul { margin: .3em 0; padding-left: 1.2em; }
+.cap.rt summary { grid-template-columns: 2.4em 1fr; font-size: .82rem; }
+.cap.rt summary > span:nth-child(2) { overflow-wrap: anywhere; }
+.cap .c-c { background: #dcf3e7; } .cap .c-l { background: #e5e7eb; } .cap .c-s { background: #fff1cc; } .cap .c-o { background: #dbeafe; } .cap .c-d { background: #fde7e2; }

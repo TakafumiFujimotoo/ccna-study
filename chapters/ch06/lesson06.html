@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6-6 Packet Tracer演習：静的ルーティング | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="6-6">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第6章 ルーティングの基本</span><span class="badge">レッスン 6-6</span><span class="badge">⏱ 約30分</span><span class="badge">Packet Tracer演習</span></div>
+<h1>6-6 Packet Tracer演習：静的ルーティング</h1>
+
+<div class="goals">
+  <h2>この演習のゴール</h2>
+  <ul>
+    <li>Packet Tracerでルーター2台・スイッチ2台・PC2台のネットワークを組み立てられる</li>
+    <li>ルーターのインターフェースにIPv4/IPv6アドレスを設定できる</li>
+    <li>行きと帰りのスタティックルートを設定し、pingとtracertで確かめられる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>いよいよ、はじめての Packet Tracer 演習です！ 第6章で学んだスタティックルートを、画面の上の「本物そっくりのルーター」に設定して、PCどうしをつなげます。目安は30分。あせらず、1ステップずつ進めましょう。</p></div>
+<div class="box caution"><span class="box-label">この演習の前に</span>
+<p>パソコンに Packet Tracer が必要です。まだの人は「<a href="../../guide/packet-tracer.html">🧪 Packet Tracerの準備</a>」を見てください。スマホで読んでいる人は、手順を確認しておき、パソコンで操作するときにこのページを開き直すと便利です（各コマンド欄の「📋 コピー」で、まとめてコピーできます）。</p></div>
+
+<h2>完成構成図</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 230" role="img" aria-label="PC1、SW1、R1、R2、SW2、PC2の順につながった完成構成図。各ポート番号とIPアドレス付き" class="svg-text">
+  <path d="M40 118 V96 M72 78 H96 M152 78 H208 M264 78 H288 M320 96 V118" stroke="#334155" stroke-width="3"/>
+  <use href="#ic-switch" x="16" y="56" width="56" height="40"/>
+  <use href="#ic-router" x="96" y="58" width="56" height="40"/>
+  <use href="#ic-router" x="208" y="58" width="56" height="40"/>
+  <use href="#ic-switch" x="288" y="56" width="56" height="40"/>
+  <use href="#ic-pc" x="18" y="118" width="48" height="36"/>
+  <use href="#ic-pc" x="296" y="118" width="48" height="36"/>
+  <g font-size="13" font-weight="700" text-anchor="middle">
+    <text x="44" y="50">SW1</text><text x="124" y="50">R1</text><text x="236" y="50">R2</text><text x="316" y="50">SW2</text>
+    <text x="42" y="170">PC1</text><text x="320" y="170">PC2</text>
+  </g>
+  <g font-size="11" fill="#c2410c" text-anchor="middle">
+    <text x="84" y="72">G0/0</text><text x="166" y="72">G0/1</text><text x="194" y="72">G0/1</text><text x="276" y="72">G0/0</text>
+  </g>
+  <g font-size="12" fill="#0f3d91" text-anchor="middle">
+    <text x="180" y="98">10.0.12.0/30</text><text x="180" y="114">2001:db8:12::/64</text>
+  </g>
+  <rect x="4" y="180" width="170" height="44" rx="8" fill="#e6ecf6"/>
+  <rect x="186" y="180" width="170" height="44" rx="8" fill="#e6ecf6"/>
+  <g font-size="12" text-anchor="middle" fill="#0f3d91" font-weight="700">
+    <text x="89" y="198">LAN1 192.168.1.0/24</text><text x="89" y="216">2001:db8:1::/64</text>
+    <text x="271" y="198">LAN2 192.168.2.0/24</text><text x="271" y="216">2001:db8:2::/64</text>
+  </g>
+</svg>
+<figcaption>図：この演習で作るネットワーク</figcaption>
+</figure>
+
+<h3>アドレス表</h3>
+<div class="table-wrap"><table>
+<tr><th>機器</th><th>ポート</th><th>IPv4</th><th>IPv6</th></tr>
+<tr><td>R1</td><td>G0/0（LAN1側）</td><td>192.168.1.1/24</td><td>2001:db8:1::1/64</td></tr>
+<tr><td>R1</td><td>G0/1（R2側）</td><td>10.0.12.1/30</td><td>2001:db8:12::1/64</td></tr>
+<tr><td>R2</td><td>G0/1（R1側）</td><td>10.0.12.2/30</td><td>2001:db8:12::2/64</td></tr>
+<tr><td>R2</td><td>G0/0（LAN2側）</td><td>192.168.2.1/24</td><td>2001:db8:2::1/64</td></tr>
+<tr><td>PC1</td><td>FastEthernet0</td><td>192.168.1.10/24<br>GW 192.168.1.1</td><td>2001:db8:1::10/64<br>GW 2001:db8:1::1</td></tr>
+<tr><td>PC2</td><td>FastEthernet0</td><td>192.168.2.10/24<br>GW 192.168.2.1</td><td>2001:db8:2::10/64<br>GW 2001:db8:2::1</td></tr>
+</table></div>
+<p class="note">GW＝デフォルトゲートウェイ。/30 はアドレスが2つだけの小さなネットワークで、ルーター同士をつなぐ線によく使います（2-6）。</p>
+
+<h2>パートA：組み立てとIPv4</h2>
+<ol class="pt-steps">
+  <li><h3>機器を置く</h3>
+    <p>次の機器を作業エリアに置き、図と同じように並べます。</p>
+    <ul>
+      <li>ルーター：<code>Network Devices</code> → <code>Routers</code> → <b>2911</b> を2台</li>
+      <li>スイッチ：<code>Network Devices</code> → <code>Switches</code> → <b>2960</b> を2台</li>
+      <li>PC：<code>End Devices</code> → <code>PC</code> を2台</li>
+    </ul>
+    <p>機器の名前（Router0 など）をクリックすると、R1・R2・SW1・SW2・PC1・PC2 に書き換えられます。図と同じ名前にしておくと迷いません。</p></li>
+  <li><h3>ケーブルでつなぐ</h3>
+    <div class="table-wrap"><table>
+    <tr><th>つなぐ機器とポート</th><th>ケーブル</th></tr>
+    <tr><td>PC1 FastEthernet0 ― SW1 FastEthernet0/1</td><td>Copper Straight-Through</td></tr>
+    <tr><td>SW1 GigabitEthernet0/1 ― R1 GigabitEthernet0/0</td><td>Copper Straight-Through</td></tr>
+    <tr><td>R1 GigabitEthernet0/1 ― R2 GigabitEthernet0/1</td><td><b>Copper Cross-Over</b>（同じ種類の機器どうし：1-5）</td></tr>
+    <tr><td>R2 GigabitEthernet0/0 ― SW2 GigabitEthernet0/1</td><td>Copper Straight-Through</td></tr>
+    <tr><td>SW2 FastEthernet0/1 ― PC2 FastEthernet0</td><td>Copper Straight-Through</td></tr>
+    </table></div>
+    <p>この時点では、ルーターにつながる線の印は<b>赤</b>です。ルーターのポートは最初は止まっているためで、正常です。</p></li>
+  <li><h3>PCのIPv4アドレスを設定する</h3>
+    <p>PC1 → <code>Desktop</code> → <code>IP Configuration</code> → <code>Static</code> を選び、次のように入力します。</p>
+    <div class="table-wrap"><table>
+    <tr><th>項目</th><th>PC1</th><th>PC2</th></tr>
+    <tr><td>IPv4 Address</td><td>192.168.1.10</td><td>192.168.2.10</td></tr>
+    <tr><td>Subnet Mask</td><td>255.255.255.0</td><td>255.255.255.0</td></tr>
+    <tr><td>Default Gateway</td><td>192.168.1.1</td><td>192.168.2.1</td></tr>
+    </table></div></li>
+  <li><h3>R1のインターフェースを設定する</h3>
+    <p>R1 → <code>CLI</code> タブを開きます。最初の質問には <code>no</code> と答え、Enterを押してから入力します。</p>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">Router&gt;</span>enable</code><span>特権EXECモードへ（1-9）</span></div>
+  <div class="pt-line"><code><span class="pr">Router#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router(config)#</span>hostname R1</code><span>ルーターの名前を R1 にする。プロンプトが R1 に変わる</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>interface GigabitEthernet0/0</code><span>LAN1側のポートの設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip address 192.168.1.1 255.255.255.0</code><span>IPアドレスとサブネットマスクを設定。PC1のデフォルトゲートウェイになる</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>no shutdown</code><span>ポートを起動する（ルーターのポートは最初は止まっている）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>interface GigabitEthernet0/1</code><span>R2側のポートへ移る（exitしなくても直接移れる）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip address 10.0.12.1 255.255.255.252</code><span>/30 のマスクは 255.255.255.252</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>no shutdown</code><span>ポートを起動する</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>end</code><span>特権EXECモードへ戻る</span></div>
+</div>
+  </li>
+  <li><h3>R2のインターフェースを設定する</h3>
+<div class="pt-code"><div class="pt-dev">R2 の CLI</div>
+  <div class="pt-line"><code><span class="pr">Router&gt;</span>enable</code><span>特権EXECモードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router(config)#</span>hostname R2</code><span>名前を R2 にする</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config)#</span>interface GigabitEthernet0/0</code><span>LAN2側のポートへ</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>ip address 192.168.2.1 255.255.255.0</code><span>PC2のデフォルトゲートウェイになるアドレス</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>no shutdown</code><span>ポートを起動する</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>interface GigabitEthernet0/1</code><span>R1側のポートへ</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>ip address 10.0.12.2 255.255.255.252</code><span>R1と同じ 10.0.12.0/30 の、もう1つのアドレス</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>no shutdown</code><span>ポートを起動する</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>end</code><span>特権EXECモードへ戻る</span></div>
+</div>
+    <p>線の印が緑になるまで待ちます（急ぐときは <code>Fast Forward Time</code>）。</p></li>
+  <li><h3>確認①：まだ届かないことを確かめる</h3>
+    <p>PC1 → <code>Desktop</code> → <code>Command Prompt</code> で、次を試します。</p>
+<div class="pt-code"><div class="pt-dev">PC1 のコマンドプロンプト</div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ping 192.168.1.1</code><span>R1（自分のゲートウェイ）へ。<b>成功する</b>はず</span></div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ping 10.0.12.1</code><span>R1のR2側のアドレスへ。R1自身のアドレスなので<b>成功する</b>はず</span></div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ping 192.168.2.10</code><span>PC2へ。<b>失敗する</b>（「Destination host unreachable」など）。R1が 192.168.2.0/24 を知らないため</span></div>
+</div>
+    <p>3つ目が失敗するのは正常です。R1は 192.168.2.0/24 への看板を持っていません。ここでスタティックルートの出番です。</p></li>
+  <li><h3>スタティックルートを設定する（行きと帰り）</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ip route 192.168.2.0 255.255.255.0 10.0.12.2</code><span>「LAN2（192.168.2.0/24）へは R2 に渡す」という看板</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>end</code><span>特権EXECモードへ戻る</span></div>
+</div><div class="pt-code"><div class="pt-dev">R2 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R2#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config)#</span>ip route 192.168.1.0 255.255.255.0 10.0.12.1</code><span>帰り道：「LAN1（192.168.1.0/24）へは R1 に渡す」</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config)#</span>end</code><span>特権EXECモードへ戻る</span></div>
+</div>
+  </li>
+  <li><h3>確認②：届くことを確かめる</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show ip interface brief</code><span>G0/0とG0/1が <b>up / up</b> で、アドレスが正しいか</span></div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show ip route</code><span><b>C・L</b> のほかに <b>S 192.168.2.0/24 [1/0] via 10.0.12.2</b> があるか</span></div>
+</div><div class="pt-code"><div class="pt-dev">PC1 のコマンドプロンプト</div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ping 192.168.2.10</code><span>PC2へ。今度は「Reply from 192.168.2.10」と出れば成功（最初の1回はARPのため失敗することがある）</span></div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>tracert 192.168.2.10</code><span>PCの traceroute。192.168.1.1 → 10.0.12.2 → 192.168.2.10 の順に表示されれば、図のとおりの道を通っている</span></div>
+</div>
+  </li>
+</ol>
+
+<h2>パートB：IPv6も通す</h2>
+<ol class="pt-steps">
+  <li><h3>ルーターにIPv6を設定する</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ipv6 unicast-routing</code><span>IPv6のルーティングを有効にする（6-5）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>interface GigabitEthernet0/0</code><span>LAN1側へ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ipv6 address 2001:db8:1::1/64</code><span>IPv6アドレスを設定（IPv4と同時に使える：デュアルスタック）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>interface GigabitEthernet0/1</code><span>R2側へ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ipv6 address 2001:db8:12::1/64</code><span>R2とつなぐネットワークのアドレス</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>exit</code><span>グローバル設定モードへ戻る</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ipv6 route 2001:db8:2::/64 2001:db8:12::2</code><span>LAN2（IPv6）へは R2 に渡す</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>end</code><span>特権EXECモードへ戻る</span></div>
+</div><div class="pt-code"><div class="pt-dev">R2 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R2#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config)#</span>ipv6 unicast-routing</code><span>IPv6のルーティングを有効にする</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config)#</span>interface GigabitEthernet0/0</code><span>LAN2側へ</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>ipv6 address 2001:db8:2::1/64</code><span>PC2のゲートウェイになるアドレス</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>interface GigabitEthernet0/1</code><span>R1側へ</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>ipv6 address 2001:db8:12::2/64</code><span>R1とつなぐネットワークのアドレス</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>exit</code><span>グローバル設定モードへ戻る</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config)#</span>ipv6 route 2001:db8:1::/64 2001:db8:12::1</code><span>帰り道：LAN1（IPv6）へは R1 に渡す</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config)#</span>end</code><span>特権EXECモードへ戻る</span></div>
+</div>
+  </li>
+  <li><h3>PCにIPv6アドレスを設定する</h3>
+    <p>PC1 → <code>Desktop</code> → <code>IP Configuration</code> の下の方の <b>IPv6 Configuration</b> で <code>Static</code> を選びます。</p>
+    <div class="table-wrap"><table>
+    <tr><th>項目</th><th>PC1</th><th>PC2</th></tr>
+    <tr><td>IPv6 Address</td><td>2001:db8:1::10 ／ 64</td><td>2001:db8:2::10 ／ 64</td></tr>
+    <tr><td>IPv6 Gateway</td><td>2001:db8:1::1</td><td>2001:db8:2::1</td></tr>
+    </table></div></li>
+  <li><h3>確認③：IPv6で届くか</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show ipv6 route</code><span><b>S 2001:DB8:2::/64</b> があるか。C・L（/128）も確認</span></div>
+</div><div class="pt-code"><div class="pt-dev">PC1 のコマンドプロンプト</div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ping 2001:db8:2::10</code><span>PC2へIPv6でping。返事があれば成功</span></div>
+</div>
+  </li>
+  <li><h3>設定を保存する</h3>
+<div class="pt-code"><div class="pt-dev">R1・R2 それぞれの CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>copy running-config startup-config</code><span>いまの設定（RAM）を、再起動しても消えない場所（NVRAM）に保存（1-10）。確認が出たら Enter</span></div>
+</div>
+    <p>Packet Tracerのファイルも <code>File</code> → <code>Save</code> で保存しておきましょう（例：<code>lab6-static.pkt</code>）。</p></li>
+</ol>
+
+<h2>チャレンジ：デフォルトルートに置き換える</h2>
+<p>R1から見ると、外への出口はR2の1つだけです。だから、R1のスタティックルートは<b>デフォルトルート1行</b>でも同じ働きをします。</p>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>no ip route 192.168.2.0 255.255.255.0 10.0.12.2</code><span>頭に no を付けると、その設定を消せる</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code><span>デフォルトルート。「どこ宛てでも R2 へ」</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>end</code><span>特権EXECモードへ戻る</span></div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show ip route</code><span><b>S*</b> と「Gateway of last resort is 10.0.12.2」を確認</span></div>
+</div>
+<p>この後、PC1からPC2へのpingがまだ成功すればチャレンジ達成です！ R2は帰り道に具体的なルートが必要なまま、という点にも注目してください（R2から見るとLAN1以外にも出口があるかもしれないからです）。</p>
+
+<h2>確認チェックリスト</h2>
+<p>できたらチェックを入れましょう（この端末に記録されます）。</p>
+<ul class="pt-check">
+  <li>R1・R2の <code>show ip interface brief</code> で、使うポートがすべて up / up</li>
+  <li>R1の <code>show ip route</code> に S 192.168.2.0/24（またはS*）がある</li>
+  <li>R2の <code>show ip route</code> に S 192.168.1.0/24 がある</li>
+  <li>PC1 → PC2 のIPv4のpingが成功した</li>
+  <li>PC1 の <code>tracert</code> で、R1 → R2 → PC2 の順に表示された</li>
+  <li>PC1 → PC2 のIPv6のpingが成功した</li>
+  <li>設定を <code>copy running-config startup-config</code> で保存した</li>
+</ul>
+
+<h2>つまずきポイント</h2>
+<div class="table-wrap"><table>
+<tr><th>症状</th><th>よくある原因と対処</th></tr>
+<tr><td>ルーターの線の印が赤のまま</td><td><code>no shutdown</code> を忘れている。<code>show ip interface brief</code> で administratively down になっていないか確認</td></tr>
+<tr><td>PC1からR1（192.168.1.1）にも届かない</td><td>PC1のIPアドレス・マスクの打ち間違い。または ケーブルが R1 の G0/0 ではなく G0/1 にささっている</td></tr>
+<tr><td>R2の向こうに届かない</td><td>R1のスタティックルートの<b>ネクストホップを自分のアドレス</b>（10.0.12.1）にしている。R2のアドレス 10.0.12.2 が正解</td></tr>
+<tr><td>行きは届くのに返事がない</td><td><b>R2の帰り道</b>（192.168.1.0/24）を設定し忘れている</td></tr>
+<tr><td>PC2には届くが、PC2から外へ出られない</td><td>PC2のDefault Gatewayが空、または間違っている</td></tr>
+<tr><td><code>ipv6 route</code> が入力できない／IPv6だけ届かない</td><td><code>ipv6 unicast-routing</code> を忘れている。PCのIPv6 Gatewayも確認</td></tr>
+<tr><td>R1-R2の間がつながらない</td><td>ケーブルの種類。ルーターどうしは<b>クロスケーブル</b>（または自動で選ぶケーブル）</td></tr>
+</table></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>ルーターのポートは <code>no shutdown</code> で起動、アドレスは <code>ip address</code>／<code>ipv6 address</code></li>
+  <li>スタティックルートは<b>行きと帰りの両方</b>に必要</li>
+  <li>確認は <code>show ip interface brief</code> → <code>show ip route</code> → ping → tracert の順が基本</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="6-6"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+</body>
+</html>

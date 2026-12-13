@@ -202,7 +202,8 @@
     });
     h += '<div class="side-title">ガイド</div><div class="side-links">' +
       '<a href="' + ROOT + 'guide/how-to-use.html">🔰 このサイトの使い方</a>' +
-      '<a href="' + ROOT + 'guide/exam-v2.html">📋 CCNA v2.0の出題範囲</a></div>';
+      '<a href="' + ROOT + 'guide/exam-v2.html">📋 CCNA v2.0の出題範囲</a>' +
+      '<a href="' + ROOT + 'guide/packet-tracer.html">🧪 Packet Tracerの準備</a></div>';
     return h;
   }
 
@@ -526,6 +527,53 @@
     });
   }
 
+
+  /* ---------- Packet Tracer 演習：コピーボタンと確認チェック ---------- */
+  function setupPT() {
+    document.querySelectorAll(".pt-code").forEach(function (box) {
+      var head = box.querySelector(".pt-dev");
+      if (!head || head.querySelector("button")) return;
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.textContent = "📋 コピー";
+      btn.setAttribute("aria-label", "コマンドをまとめてコピー");
+      btn.addEventListener("click", function () {
+        var lines = [];
+        box.querySelectorAll(".pt-line > code").forEach(function (c) {
+          var t = c.cloneNode(true);
+          t.querySelectorAll(".pr").forEach(function (x) { x.remove(); });
+          lines.push(t.textContent.trim());
+        });
+        var text = lines.join("\n") + "\n";
+        var done = function () { btn.textContent = "✓ コピーしました"; setTimeout(function () { btn.textContent = "📋 コピー"; }, 1800); };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+        function fallback() {
+          var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "コピーできませんでした"; }
+          ta.remove();
+        }
+      });
+      head.appendChild(btn);
+    });
+    var lessonId = document.body.getAttribute("data-lesson") || location.pathname.split("/").slice(-2).join("/");
+    var key = "ccna-study-ptcheck-" + lessonId;
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) { saved = {}; }
+    document.querySelectorAll(".pt-check").forEach(function (ul, gi) {
+      ul.querySelectorAll("li").forEach(function (li, i) {
+        var id = gi + "-" + i;
+        var cb = document.createElement("input"); cb.type = "checkbox";
+        cb.setAttribute("aria-label", "確認できたらチェック");
+        cb.checked = !!saved[id]; li.classList.toggle("done", cb.checked);
+        cb.addEventListener("change", function () {
+          saved[id] = cb.checked; li.classList.toggle("done", cb.checked);
+          try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) {}
+        });
+        li.insertBefore(cb, li.firstChild);
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     var help = document.getElementById("open-help");
     if (help) help.remove();   // 正しく読み込めたので「開き方の案内」を消す
@@ -538,6 +586,7 @@
     autoLink(document.querySelector("main"));
     setupLessonEnd();
     setupTabs();
+    setupPT();
     setupQuizzes();
     document.dispatchEvent(new Event("app:ready"));
   });

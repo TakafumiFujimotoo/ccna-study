@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6-4 スタティックルート（IPv4） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="6-4">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第6章 ルーティングの基本</span><span class="badge">レッスン 6-4</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>6-4 スタティックルート（IPv4）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li><code>ip route</code> コマンドの形（宛先・マスク・渡し先）を書ける</li>
+    <li>ネットワークルート・ホストルート・デフォルトルートを使い分けられる</li>
+    <li>「行き」だけでなく「帰り」のルートも必要なことがわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>いよいよ、ルーティングテーブルに自分で看板を立てます。v2.0では「スタティックルートの<b>設定と確認</b>」が出題範囲です。コマンドの形を、図と一緒に覚えましょう。</p></div>
+
+<h2>今回のネットワーク</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 170" role="img" aria-label="PC1のいる192.168.1.0/24、ルーターR1、R1とR2の間の10.0.12.0/30、ルーターR2、サーバーのいる192.168.2.0/24の構成図" class="svg-text">
+  <path d="M56 70 H96 M152 70 H208 M264 70 H304" stroke="#334155" stroke-width="3"/>
+  <use href="#ic-pc" x="8" y="52" width="48" height="36"/>
+  <use href="#ic-router" x="96" y="50" width="56" height="40"/>
+  <use href="#ic-router" x="208" y="50" width="56" height="40"/>
+  <use href="#ic-server" x="304" y="48" width="48" height="44"/>
+  <g font-size="13" font-weight="700" text-anchor="middle"><text x="32" y="108">PC1</text><text x="124" y="108">R1</text><text x="236" y="108">R2</text><text x="328" y="108">サーバー</text></g>
+  <g font-size="12" text-anchor="middle" fill="#5b6475"><text x="32" y="124">.10</text><text x="328" y="124">.10</text></g>
+  <g font-size="12" fill="#0f3d91" text-anchor="middle">
+    <text x="76" y="42">192.168.1.0/24</text><text x="180" y="42">10.0.12.0/30</text><text x="286" y="42">192.168.2.0/24</text>
+  </g>
+  <g font-size="12" fill="#c2410c" font-weight="700" text-anchor="middle"><text x="86" y="64">.1</text><text x="164" y="64">.1</text><text x="198" y="64">.2</text><text x="274" y="64">.1</text></g>
+  <g font-size="12" fill="#c2410c" text-anchor="middle"><text x="180" y="142">R1：G0/0（LAN側）、G0/1（R2側）</text><text x="180" y="160">R2：G0/1（R1側）、G0/0（サーバー側）</text></g>
+</svg>
+<figcaption>図：R1にはサーバー側（192.168.2.0/24）の看板がまだない</figcaption>
+</figure>
+<p>R1が最初から知っているのは、自分につながっている 192.168.1.0/24 と 10.0.12.0/30 だけ（直接接続）。サーバーのいる <b>192.168.2.0/24 は知らない</b>ので、PC1からのパケットを捨ててしまいます。そこで、R1に看板を立てます。</p>
+
+<h2>ip route コマンドの形</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 120" role="img" aria-label="ip route 宛先ネットワーク サブネットマスク 渡し先 の形を示した図" class="svg-text">
+  <g font-family="monospace" font-size="14" font-weight="700">
+    <text x="8" y="30">ip route</text>
+    <text x="84" y="30" fill="#0f3d91">192.168.2.0</text>
+    <text x="8" y="80" fill="#2e8b57">255.255.255.0</text>
+    <text x="134" y="80" fill="#c2410c">10.0.12.2</text>
+  </g>
+  <g font-size="12">
+    <text x="84" y="50" fill="#0f3d91">①宛先ネットワーク</text>
+    <text x="8" y="100" fill="#2e8b57">②サブネットマスク</text>
+    <text x="134" y="100" fill="#c2410c">③渡し先（ネクストホップ）</text>
+  </g>
+</svg>
+<figcaption>図：「192.168.2.0/24 へは 10.0.12.2 に渡せ」</figcaption>
+</figure>
+<p>③の渡し先は、次の3通りの書き方があります。</p>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>書き方</th><th>意味・特徴</th></tr>
+<tr><td>ip route 192.168.2.0 255.255.255.0 10.0.12.2</td><td><b>ネクストホップ指定</b>。いちばんよく使う。隣のルーターのIPアドレスを書く</td></tr>
+<tr><td>ip route 192.168.2.0 255.255.255.0 GigabitEthernet0/1</td><td><b>出口インターフェース指定</b>。表示は「directly connected」になる。イーサネットでは相手のMACを調べる手間が増えるので、1対1の回線向き</td></tr>
+<tr><td>ip route 192.168.2.0 255.255.255.0 GigabitEthernet0/1 10.0.12.2</td><td><b>両方指定</b>（完全指定）。出口とネクストホップの両方を書く。いちばん確実</td></tr>
+</table></div>
+<p class="note">マスクは「/24」ではなく「255.255.255.0」の形で書きます（IPv6では /64 の形：6-5）。</p>
+
+<h2>3種類のスタティックルート</h2>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド例</th><th>種類と使いどころ</th></tr>
+<tr><td>ip route 192.168.2.0 255.255.255.0 10.0.12.2</td><td><b>ネットワークルート</b>：ネットワーク全体あての看板</td></tr>
+<tr><td>ip route 192.168.2.10 255.255.255.255 10.0.12.2</td><td><b>ホストルート</b>：1台だけ（/32）あての看板。特定のサーバーだけ別の道を通したいときなど</td></tr>
+<tr><td>ip route 0.0.0.0 0.0.0.0 10.0.12.2</td><td><b>デフォルトルート</b>：どれにも当てはまらない宛先は全部ここへ。インターネットへの出口によく使う</td></tr>
+</table></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>デフォルトルート（Default Route）</dt><dd>宛先 0.0.0.0/0 のルート。ほかのどのルートにも当てはまらないときに使う「その他すべて」の看板。表では S* のように表示される。</dd>
+  <dt>ホストルート（Host Route）</dt><dd>/32（IPv6は /128）の、1台の機器だけを宛先にしたルート。</dd>
+</dl></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>デフォルトルートは、案内所の「<b>わからなければ、とりあえず駅前の大きな案内所へ</b>」という看板です。小さな支店のルーターは、本社やインターネットへの出口が1つだけのことが多いので、この1行だけで済むことがあります。</p></div>
+
+<h2>帰り道を忘れずに！</h2>
+<p>R1に看板を立てると、パケットはサーバーまで届きます。でも、サーバーからの<b>返事</b>はどうでしょう？ R2は 192.168.1.0/24 を知らないので、返事を捨ててしまいます。<b>R2にも帰り道の看板</b>が必要です。</p>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>ルーター</th><th>必要な設定</th></tr>
+<tr><td>R1</td><td>ip route 192.168.2.0 255.255.255.0 10.0.12.2</td></tr>
+<tr><td>R2</td><td>ip route 192.168.1.0 255.255.255.0 10.0.12.1</td></tr>
+</table></div>
+<p>5-4の拡張pingで見つけた「行きは届くのに返事が戻らない」トラブルは、まさにこの<b>帰りのルートの設定忘れ</b>でした。</p>
+
+<div class="box caution"><span class="box-label">つまずきポイント</span>
+<ul>
+  <li>ネクストホップは<b>隣のルーターのアドレス</b>。自分のアドレス（10.0.12.1）を書くのはまちがい</li>
+  <li>ネクストホップに届くルート（直接接続）がないと、スタティックルートはテーブルに入らない</li>
+  <li>出口インターフェースが down になると、そのスタティックルートは表から消える</li>
+</ul></div>
+
+<h2>CLIで練習しよう</h2>
+<p>R1にスタティックルートを設定します（R2には帰り道の設定がすでにしてあります）。</p>
+<div class="cli" id="cli-l64"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>形は <code>ip route 宛先 マスク 渡し先</code>。マスクはドット付き10進数</li>
+  <li>デフォルトルート＝<code>ip route 0.0.0.0 0.0.0.0 …</code>、表では <b>S*</b>、「Gateway of last resort」が設定される</li>
+  <li>ホストルート＝マスク <code>255.255.255.255</code>（/32）</li>
+  <li><b>帰りのルート</b>もセットで考える</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>スタティックルートは <code>ip route</code> で手で書く看板</li>
+  <li>ネットワーク・ホスト（/32）・デフォルト（/0）の3種類</li>
+  <li>確認は <code>show ip route</code>（スタティックだけなら <code>show ip route static</code>）</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="6-4"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l64", {
+  prompt: "R1#",
+  banner: "R1 にログインしています（特権EXECモード）。",
+  tasks: [
+    { text: "まず、いまのルーティングテーブルを確認します。", hint: "<code>show ip route</code>（sh ip ro）",
+      cmd: "show ip route",
+      output:
+"Codes: L - local, C - connected, S - static, O - OSPF, * - candidate default\n\n" +
+"Gateway of last resort is not set\n\n" +
+"      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks\n" +
+"C        10.0.12.0/30 is directly connected, GigabitEthernet0/1\n" +
+"L        10.0.12.1/32 is directly connected, GigabitEthernet0/1\n" +
+"      192.168.1.0/24 is variably subnetted, 2 subnets, 2 masks\n" +
+"C        192.168.1.0/24 is directly connected, GigabitEthernet0/0\n" +
+"L        192.168.1.1/32 is directly connected, GigabitEthernet0/0",
+      explain: [["show ip route", "ルーティングテーブルを表示"]],
+      note: "C と L だけです。<b>192.168.2.0/24 がありません</b>。デフォルトルートもないので「Gateway of last resort is not set」です。" },
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>（conf t）",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "192.168.2.0/24 へは R2（10.0.12.2）に渡す、というスタティックルートを書きます。", hint: "<code>ip route 192.168.2.0 255.255.255.0 10.0.12.2</code>",
+      cmd: "ip route 192.168.2.0 255.255.255.0 10.0.12.2",
+      explain: [["ip route", "スタティックルートを作る"], ["192.168.2.0 255.255.255.0", "宛先ネットワークとマスク（/24）"], ["10.0.12.2", "ネクストホップ（R2のアドレス）"]] },
+    { text: "ついでに、インターネットなど「その他すべて」もR2に渡すデフォルトルートを書きます。", hint: "<code>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code>",
+      cmd: "ip route 0.0.0.0 0.0.0.0 10.0.12.2",
+      explain: [["0.0.0.0 0.0.0.0", "宛先もマスクも全部0＝すべての宛先（/0）"], ["10.0.12.2", "渡し先はR2"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#",
+      explain: [["end", "特権EXECモードへ戻る"]] },
+    { text: "スタティックルートだけを表示して確認します。", hint: "<code>show ip route static</code>",
+      cmd: "show ip route static",
+      output:
+"Gateway of last resort is 10.0.12.2 to network 0.0.0.0\n\n" +
+"S*    0.0.0.0/0 [1/0] via 10.0.12.2\n" +
+"S     192.168.2.0/24 [1/0] via 10.0.12.2",
+      explain: [["show ip route static", "スタティックルート（S）だけを表示"]],
+      note: "S が2つ入りました。[1/0] はAD 1・メトリック0。デフォルトルートができたので「Gateway of last resort is 10.0.12.2」に変わりました。" },
+    { text: "サーバー（192.168.2.10）にpingして確かめます。", hint: "<code>ping 192.168.2.10</code>",
+      cmd: "ping 192.168.2.10",
+      output:
+"Type escape sequence to abort.\n" +
+"Sending 5, 100-byte ICMP Echos to 192.168.2.10, timeout is 2 seconds:\n" +
+"!!!!!\n" +
+"Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms",
+      explain: [["ping 192.168.2.10", "サーバーまで届くか確認"]],
+      note: "成功！ ルーターから送るpingの送信元は、出口の Gi0/1 のアドレス（10.0.12.1）です。R2はこのネットワークに直接つながっているので返事できます。<b>PC1（192.168.1.10）からの通信</b>には、R2の帰り道（192.168.1.0/24 → 10.0.12.1）が必要です。今回は設定済みです。" }
+  ]
+});
+</script>
+</body>
+</html>

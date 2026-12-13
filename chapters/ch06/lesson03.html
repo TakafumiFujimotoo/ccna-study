@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6-3 転送先の選び方（最長一致・AD・メトリック） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="6-3">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第6章 ルーティングの基本</span><span class="badge">レッスン 6-3</span><span class="badge">⏱ 約20分</span></div>
+<h1>6-3 転送先の選び方（最長一致・AD・メトリック）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>宛先に当てはまるルートが複数あるとき、<b>最長一致</b>で選ぶことがわかる</li>
+    <li>同じ宛先のルートを、<b>AD → メトリック</b>の順で比べられる</li>
+    <li>2つのルールを使う「順番」をまちがえない</li>
+  </ul>
+</div>
+
+<div class="talk"><p>ルーティングテーブルには、1つの宛先に当てはまる看板が何枚もあることがあります。どれを使うかを決めるルールは、試験で<b>計算問題</b>としてよく出ます。順番さえ守れば必ず解けます！</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>荷物の宛先が「東京都 港区 芝 1丁目」だとします。案内所には「東京都はこちら」「東京都港区はこちら」「港区芝1丁目はこちら」という看板があります。当然、<b>いちばん細かく書いてある看板</b>（港区芝1丁目）に従いますよね。これが<b>最長一致</b>です。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>最長一致（Longest Prefix Match）</dt><dd>宛先に当てはまるルートが複数あるとき、<b>プレフィックス長がいちばん長い</b>（いちばん細かい）ルートを使うルール。</dd>
+</dl></div>
+
+<h2>ルール1：最長一致</h2>
+<div class="anim" id="anim-lpm">
+  <div class="anim-head">アニメーション：宛先 10.1.1.20 はどの看板？</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 230" role="img" aria-label="宛先10.1.1.20に対して、0.0.0.0/0、10.0.0.0/8、10.1.0.0/16、10.1.1.0/24、10.1.2.0/24の5つのルートのうち当てはまるものを調べ、最も長い/24を選ぶアニメーション" class="svg-text">
+    <rect x="80" y="6" width="200" height="30" rx="8" fill="#1f3a6e"/>
+    <text x="180" y="27" font-size="15" font-weight="800" text-anchor="middle" fill="#fff" font-family="monospace">宛先 10.1.1.20</text>
+    <g font-family="monospace" font-size="14" font-weight="700">
+      <g id="lp-r0"><rect class="a-fill" x="20" y="48" width="320" height="30" rx="6" fill="#f1f5f9"/><text x="34" y="68">0.0.0.0/0    → R9</text><text class="a-text" x="326" y="68" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
+      <g id="lp-r1"><rect class="a-fill" x="20" y="84" width="320" height="30" rx="6" fill="#f1f5f9"/><text x="34" y="104">10.0.0.0/8   → R2</text><text class="a-text" x="326" y="104" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
+      <g id="lp-r2"><rect class="a-fill" x="20" y="120" width="320" height="30" rx="6" fill="#f1f5f9"/><text x="34" y="140">10.1.0.0/16  → R3</text><text class="a-text" x="326" y="140" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
+      <g id="lp-r3"><rect class="a-fill" x="20" y="156" width="320" height="30" rx="6" fill="#f1f5f9"/><text x="34" y="176">10.1.1.0/24  → R4</text><text class="a-text" x="326" y="176" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
+      <g id="lp-r4"><rect class="a-fill" x="20" y="192" width="320" height="30" rx="6" fill="#f1f5f9"/><text x="34" y="212">10.1.2.0/24  → R5</text><text class="a-text" x="326" y="212" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
+    </g>
+  </svg>
+  </div>
+</div>
+
+<p>コツは、<b>プレフィックス長のぶんだけ</b>宛先と見比べることです。/24 なら先頭3オクテット、/16 なら先頭2オクテットが同じなら「当てはまる」。/0 のデフォルトルートは<b>何とも比べない</b>ので、すべての宛先に当てはまります。</p>
+<p class="note">/24 や /16 のようにオクテットの区切りでない場合（例：/27）は、2-5 のブロックサイズを使って範囲を出して確かめます。</p>
+
+<h2>ルール2：AD（同じ宛先・同じ長さのルートが複数あるとき）</h2>
+<p>まったく同じ宛先（例：192.168.5.0/24）を、スタティックとOSPFの両方で覚えていたら？ このときは<b>AD（信用度）</b>が小さい方だけがルーティングテーブルに入ります。</p>
+
+<div class="table-wrap"><table>
+<tr><th>ルートの覚え方</th><th>AD</th></tr>
+<tr><td>直接接続（Connected）</td><td><b>0</b></td></tr>
+<tr><td>スタティック（Static）</td><td><b>1</b></td></tr>
+<tr><td>eBGP（会社と会社の間で使うプロトコル）</td><td>20</td></tr>
+<tr><td>EIGRP</td><td>90</td></tr>
+<tr><td>OSPF</td><td><b>110</b></td></tr>
+<tr><td>RIP</td><td>120</td></tr>
+<tr><td>iBGP（会社の中で使うBGP）</td><td>200</td></tr>
+<tr><td>信用できない（使わない）</td><td>255</td></tr>
+</table></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>同じ店への行き方を、<b>自分の目で見た道</b>（直接接続）、<b>先輩が書いたメモ</b>（スタティック）、<b>うわさ話</b>（ルーティングプロトコル）で教わったら、信用できる順に使いますよね。ADはこの「信用度の順位」です。</p></div>
+
+<h2>ルール3：メトリック（同じ方法で覚えたルートが複数あるとき）</h2>
+<p>同じ宛先を、OSPFで2つの道から覚えた場合は、ADが同じ（110）なので比べられません。このときは<b>メトリック</b>（遠さ）が小さい方を使います。</p>
+<p>メトリックまで同じなら、両方の道を使って通信を分けます。これを<b>等コストロードバランシング（ECMP）</b>と言います。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 360 210" role="img" aria-label="ルート選びの順番。まず最長一致、次にAD、最後にメトリック" class="svg-text">
+  <defs><marker id="arrL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker></defs>
+  <g font-size="14">
+    <rect x="30" y="8" width="300" height="50" rx="10" fill="#1f3a6e"/>
+    <text x="180" y="30" text-anchor="middle" fill="#fff" font-weight="800">① 最長一致（いちばん長い/）</text>
+    <text x="180" y="49" text-anchor="middle" fill="#dbe4f3" font-size="12">長さが違えば、ここで決まり（ADは見ない）</text>
+    <path d="M180 58 V74" stroke="#334155" stroke-width="2" marker-end="url(#arrL)"/>
+    <rect x="30" y="78" width="300" height="50" rx="10" fill="#c2410c"/>
+    <text x="180" y="100" text-anchor="middle" fill="#fff" font-weight="800">② AD が小さい方</text>
+    <text x="180" y="119" text-anchor="middle" fill="#fde7e2" font-size="12">同じ宛先・同じ長さで、覚え方が違うとき</text>
+    <path d="M180 128 V144" stroke="#334155" stroke-width="2" marker-end="url(#arrL)"/>
+    <rect x="30" y="148" width="300" height="50" rx="10" fill="#2e8b57"/>
+    <text x="180" y="170" text-anchor="middle" fill="#fff" font-weight="800">③ メトリック が小さい方</text>
+    <text x="180" y="189" text-anchor="middle" fill="#e5f4ea" font-size="12">同じ覚え方どうし。同じなら両方使う</text>
+  </g>
+</svg>
+<figcaption>図：ルート選びは「最長一致 → AD → メトリック」</figcaption>
+</figure>
+
+<div class="box caution"><span class="box-label">よくあるまちがい</span>
+<p>「スタティック（AD 1）の方がOSPF（AD 110）より強いから、スタティックの 10.0.0.0/8 を使う」……は<b>まちがい</b>の場合があります。OSPFで 10.1.1.0/24 を覚えていて、宛先が 10.1.1.20 なら、<b>まず最長一致</b>で /24 が選ばれます。ADを比べるのは「宛先もプレフィックス長も同じ」ときだけです。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>ECMP（等コストマルチパス）</dt><dd>Equal-Cost Multi-Path。宛先・AD・メトリックがすべて同じルートが複数あるとき、両方を同時に使って通信を分けること。</dd>
+</dl></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>順番は<b>最長一致 → AD → メトリック</b></li>
+  <li>AD：直接接続0、スタティック1、EIGRP 90、OSPF 110、RIP 120 は必ず覚える</li>
+  <li>デフォルトルート（/0）は、ほかのどれにも当てはまらないときだけ使われる（いちばん短い）</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>いちばん細かい看板（長いプレフィックス）が勝つ</li>
+  <li>同じ看板が複数なら、信用度（AD）→ 遠さ（メトリック）で比べる</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="6-3"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script>
+(function () {
+  var ok = "#dcf3e7", ng = "#f1f5f9", win = "#ffe08a";
+  function row(t, f) { return { text: t, fill: f }; }
+  Anim.mount("anim-lpm", {
+    wait: 2400,
+    init: { "lp-r0": row("", ng), "lp-r1": row("", ng), "lp-r2": row("", ng), "lp-r3": row("", ng), "lp-r4": row("", ng) },
+    steps: [
+      { cap: "ルーターに 10.1.1.20 宛てのパケットが届きました。テーブルには5つのルートがあります。上から順に「当てはまるか」を調べましょう。" },
+      { cap: "<b>0.0.0.0/0</b>：/0 は何も比べないので、<b>どんな宛先にも当てはまります</b>。",
+        set: { "lp-r0": row("○ /0", ok) } },
+      { cap: "<b>10.0.0.0/8</b>：先頭8ビット（1つ目のオクテット）が 10 で同じ。当てはまります。",
+        set: { "lp-r1": row("○ /8", ok) } },
+      { cap: "<b>10.1.0.0/16</b>：先頭2オクテット 10.1 が同じ。当てはまります。",
+        set: { "lp-r2": row("○ /16", ok) } },
+      { cap: "<b>10.1.1.0/24</b>：先頭3オクテット 10.1.1 が同じ。当てはまります。<b>10.1.2.0/24</b>：3つ目が 1 と 2 で違うので<b>当てはまりません</b>。",
+        set: { "lp-r3": row("○ /24", ok), "lp-r4": row("✕", ng) } },
+      { cap: "当てはまるのは4つ。その中で<b>いちばん長い /24</b> が勝ち！ パケットは <b>R4</b> に渡されます。",
+        set: { "lp-r3": { text: "★ 採用", fill: win, hl: true } } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

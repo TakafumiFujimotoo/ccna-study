@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6-2 ルーティングテーブルの読み方 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="6-2">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第6章 ルーティングの基本</span><span class="badge">レッスン 6-2</span><span class="badge">⏱ 約20分</span></div>
+<h1>6-2 ルーティングテーブルの読み方</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li><code>show ip route</code> の1行を、部品ごとに読み分けられる</li>
+    <li>ルートの種類を表す記号（C・L・S・O・*）の意味がわかる</li>
+    <li>「Gateway of last resort」の意味がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>v2.0の出題範囲には「ルーティングテーブルの<b>部品を読み取る</b>」という項目がはっきり書かれています。表示は英語と記号だらけですが、決まった形をしているので、パーツに分けて読めば大丈夫です。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>ルーティングテーブルは、交差点にある<b>道案内の看板</b>の一覧です。1枚の看板には「○○町方面 → この道を進んで、次は△△交差点」と書いてあります。さらに、看板には「どれくらい信用できる情報か」「どれくらい遠いか」というメモもついています。</p></div>
+
+<h2>実際の表示を見てみよう</h2>
+<p>ルーターR1で <code>show ip route</code> を入力した結果です（説明のため、少し整えています）。</p>
+<pre class="q-pre">R1# show ip route
+Codes: L - local, C - connected, S - static, O - OSPF,
+       * - candidate default, ...
+
+Gateway of last resort is 10.0.12.2 to network 0.0.0.0
+
+S*    0.0.0.0/0 [1/0] via 10.0.12.2
+      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
+C        10.0.12.0/30 is directly connected, GigabitEthernet0/1
+L        10.0.12.1/32 is directly connected, GigabitEthernet0/1
+      192.168.1.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.1.0/24 is directly connected, GigabitEthernet0/0
+L        192.168.1.1/32 is directly connected, GigabitEthernet0/0
+S     192.168.2.0/24 [1/0] via 10.0.12.2
+O     192.168.3.0/24 [110/2] via 10.0.12.2, 00:05:12, GigabitEthernet0/1</pre>
+
+<p>行をタップすると、意味が開きます。</p>
+<div class="cap rt">
+  <div class="cap-head">記号 ／ ルート（タップで説明）</div>
+  <details><summary><span class="pr c-s">S*</span><span>0.0.0.0/0 [1/0] via 10.0.12.2</span></summary>
+    <div class="dt"><b>デフォルトルート</b>（6-4）。S＝スタティック、*＝デフォルトの候補。「どの看板にも当てはまらない宛先は、全部 10.0.12.2 に渡す」という意味です。</div></details>
+  <details><summary><span class="pr c-c">C</span><span>10.0.12.0/30 … connected, Gi0/1</span></summary>
+    <div class="dt"><b>直接接続ルート</b>。Gi0/1 に IPアドレス 10.0.12.1/30 を設定して有効にしたので、自動で入りました。</div></details>
+  <details><summary><span class="pr c-l">L</span><span>10.0.12.1/32 … connected, Gi0/1</span></summary>
+    <div class="dt"><b>ローカルルート</b>。ルーター<b>自身のIPアドレス</b>を表す /32 のルートです。「この宛先は自分あて」とわかるようにするためのもの。C と L はセットで作られます。</div></details>
+  <details><summary><span class="pr c-c">C</span><span>192.168.1.0/24 … connected, Gi0/0</span></summary>
+    <div class="dt">LAN側（PC1がいるネットワーク）の直接接続ルートです。</div></details>
+  <details><summary><span class="pr c-l">L</span><span>192.168.1.1/32 … connected, Gi0/0</span></summary>
+    <div class="dt">LAN側のルーター自身のアドレス（PCのデフォルトゲートウェイ）です。</div></details>
+  <details><summary><span class="pr c-s">S</span><span>192.168.2.0/24 [1/0] via 10.0.12.2</span></summary>
+    <div class="dt"><b>スタティックルート</b>。管理者が <code>ip route</code> で書いたルートです。[1/0] は AD が1、メトリックが0。</div></details>
+  <details><summary><span class="pr c-o">O</span><span>192.168.3.0/24 [110/2] via 10.0.12.2, 00:05:12, Gi0/1</span></summary>
+    <div class="dt"><b>OSPFで覚えたルート</b>（第7章）。AD 110、メトリック（コスト）2。00:05:12 は「覚えてから5分12秒たった」という意味です。</div></details>
+</div>
+<p class="note">「is variably subnetted, 2 subnets, 2 masks」の行は、同じ大きなネットワーク（例：10.0.0.0/8）の中に、長さの違うプレフィックス（/30 と /32）があることを示す見出しで、ルートそのものではありません。</p>
+
+<h2>1行を部品に分ける</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 236" role="img" aria-label="OSPFのルートの1行を、コード、宛先ネットワーク、AD、メトリック、ネクストホップ、経過時間、出口インターフェースに分けて示した図" class="svg-text">
+  <g font-family="monospace" font-size="14" font-weight="700">
+    <text x="10" y="30">O</text>
+    <text x="34" y="30" fill="#0f3d91">192.168.3.0/24</text>
+    <text x="176" y="30" fill="#c2410c">[110/2]</text>
+    <text x="10" y="120">via <tspan fill="#2e8b57">10.0.12.2</tspan>,</text>
+    <text x="134" y="120" fill="#5b6475">00:05:12,</text>
+    <text x="10" y="196" fill="#7a3fb8">GigabitEthernet0/1</text>
+  </g>
+  <g font-size="12">
+    <path d="M14 36 V52" stroke="#334155"/><text x="4" y="66">①コード</text>
+    <path d="M90 36 V72" stroke="#0f3d91"/><text x="52" y="86" fill="#0f3d91">②宛先ネットワーク</text>
+    <path d="M190 36 V52" stroke="#c2410c"/><text x="176" y="66" fill="#c2410c">③AD</text>
+    <path d="M224 36 V76" stroke="#c2410c"/><text x="210" y="90" fill="#c2410c">④メトリック</text>
+    <path d="M80 126 V142" stroke="#2e8b57"/><text x="40" y="156" fill="#2e8b57">⑤ネクストホップ</text>
+    <path d="M170 126 V142" stroke="#5b6475"/><text x="150" y="156" fill="#5b6475">⑥覚えてからの時間</text>
+    <path d="M80 202 V214" stroke="#7a3fb8"/><text x="40" y="228" fill="#7a3fb8">⑦出口インターフェース</text>
+  </g>
+</svg>
+<figcaption>図：ルートの1行の読み方</figcaption>
+</figure>
+
+<div class="table-wrap"><table>
+<tr><th>部品</th><th>意味</th></tr>
+<tr><td>① コード</td><td>ルートをどうやって覚えたか（C・L・S・O など）</td></tr>
+<tr><td>② 宛先ネットワーク／プレフィックス長</td><td>どの宛先のための看板か</td></tr>
+<tr><td>③ AD（アドミニストレーティブディスタンス）</td><td>情報の<b>信用度</b>。小さいほど信用できる（6-3）</td></tr>
+<tr><td>④ メトリック</td><td>宛先までの<b>遠さ</b>。同じ方法で覚えたルートどうしで比べる（6-3）</td></tr>
+<tr><td>⑤ ネクストホップ</td><td>次に渡す隣のルーターのIPアドレス</td></tr>
+<tr><td>⑥ 時間</td><td>ダイナミックに覚えてからの経過時間</td></tr>
+<tr><td>⑦ 出口インターフェース</td><td>パケットを送り出す自分のポート</td></tr>
+</table></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>ローカルルート（Local Route）</dt><dd>ルーター自身のIPアドレスを表す /32 のルート。コードは L。</dd>
+  <dt>アドミニストレーティブディスタンス（AD）</dt><dd>Administrative Distance。ルートの覚え方ごとに決まっている「信用度」の数字。小さいほど優先。</dd>
+  <dt>メトリック（Metric）</dt><dd>宛先までの「遠さ」を表す数字。小さいほど良い道。計算方法はルーティングプロトコルごとに違う。</dd>
+  <dt>ラストリゾートゲートウェイ（Gateway of last resort）</dt><dd>どのルートにも当てはまらないときに使う、最後の渡し先。デフォルトルートがあると表示される。</dd>
+</dl></div>
+
+<h2>よく見るコード</h2>
+<div class="table-wrap"><table>
+<tr><th>コード</th><th>意味</th><th>AD</th></tr>
+<tr><td><b>C</b></td><td>Connected（直接接続）</td><td>0</td></tr>
+<tr><td><b>L</b></td><td>Local（自分のアドレス）</td><td>0</td></tr>
+<tr><td><b>S</b></td><td>Static（スタティック）</td><td>1</td></tr>
+<tr><td><b>O</b></td><td>OSPF</td><td>110</td></tr>
+<tr><td><b>D</b></td><td>EIGRP（Cisco独自のルーティングプロトコル）</td><td>90</td></tr>
+<tr><td><b>R</b></td><td>RIP（古いルーティングプロトコル）</td><td>120</td></tr>
+<tr><td><b>*</b></td><td>デフォルトルートの候補（他の記号と一緒に付く）</td><td>－</td></tr>
+</table></div>
+
+<h2>IPv6のルーティングテーブル</h2>
+<p>IPv6では <code>show ipv6 route</code> で見ます。読み方はほとんど同じです。</p>
+<pre class="q-pre">R1# show ipv6 route
+C   2001:DB8:1::/64 [0/0]
+     via GigabitEthernet0/0, directly connected
+L   2001:DB8:1::1/128 [0/0]
+     via GigabitEthernet0/0, receive
+S   2001:DB8:2::/64 [1/0]
+     via 2001:DB8:12::2</pre>
+<p>IPv6のローカルルートは <b>/128</b>（IPv4の /32 にあたる）です。1つのルートが2行に分かれて表示される点も違います。</p>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li><code>[AD/メトリック]</code> の順番。<b>前がAD、後ろがメトリック</b></li>
+  <li>C（直接接続）と L（自分のアドレス /32、IPv6は /128）はセットで自動作成</li>
+  <li>デフォルトルートがあると「Gateway of last resort is …」が表示される。ないと「is not set」</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>1行＝コード・宛先・[AD/メトリック]・ネクストホップ・出口インターフェース</li>
+  <li>C＝直接接続、L＝自分、S＝スタティック、O＝OSPF、*＝デフォルト候補</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="6-2"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+</body>
+</html>

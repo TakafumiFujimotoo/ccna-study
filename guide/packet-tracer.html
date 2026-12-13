@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packet Tracerの準備 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-root="../" data-page="guide">
+<main class="content"><div class="content-inner">
+<h1>🧪 Packet Tracer の準備（はじめての人向け）</h1>
+
+<div class="talk"><p>第6章からは、<b>Cisco Packet Tracer（パケット トレーサー）</b>という無料のソフトで、ルーターやスイッチを画面の上に並べて設定する演習をします。このページでは、手に入れ方からはじめての操作までを、順番に説明します。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>Packet Tracer</dt><dd>パソコンの中に「ネットワークの実験室」を作れるソフト。本物の機器がなくても、ルーターやスイッチをつないでコマンドを試せる。Ciscoのネットワーク学習サービス（Networking Academy）が無料で配っている。</dd>
+</dl></div>
+
+<div class="box caution"><span class="box-label">先に知っておくこと</span>
+<ul>
+  <li><b>パソコン（Windows・Mac・Linux）用のソフト</b>です。スマホやタブレットでは使えません。<br>→ おすすめ：<b>レッスンはスマホで読み、演習の日だけパソコンを使う</b>。</li>
+  <li>画面は<b>英語</b>です。このサイトの手順では、ボタンの英語表記をそのまま「<code>Config</code>」のように書いています。</li>
+  <li>必ず<b>公式サイト（netacad.com）から</b>手に入れてください。他のサイトで配られているものは、ウイルスが入っている危険があります。</li>
+</ul></div>
+
+<h2>1. 必要なもの</h2>
+<div class="table-wrap"><table>
+<tr><th>もの</th><th>説明</th></tr>
+<tr><td>パソコン</td><td>Windows 11、比較的新しい macOS、Ubuntu（Linux）など。メモリ4GB以上、空き容量2GBくらいあると安心</td></tr>
+<tr><td>メールアドレス</td><td>無料アカウントを作るときに使います</td></tr>
+<tr><td>インターネット</td><td>ダウンロードと、はじめてのログインに必要です</td></tr>
+</table></div>
+<p class="note">対応しているOSやバージョンは変わることがあります。ダウンロードページの表示を確認してください（2026年12月時点の情報で書いています）。</p>
+
+<h2>2. 手に入れてインストールする</h2>
+<ol class="pt-steps">
+  <li><h3>無料アカウントを作る</h3>
+    <p>ブラウザで <b>netacad.com</b>（Cisco Networking Academy）を開き、<code>Sign Up</code>（登録）からアカウントを作ります。名前・メールアドレス・パスワードなどを入力し、届いたメールで確認を済ませます。</p></li>
+  <li><h3>Packet Tracerの入門コースに登録する（おすすめ）</h3>
+    <p>サイト内で「<b>Getting Started with Cisco Packet Tracer</b>」という無料の入門コースを探して登録すると、ダウンロードの案内が見つけやすくなります。コース自体は英語ですが、受けなくても演習は進められます。</p></li>
+  <li><h3>ダウンロードページを開く</h3>
+    <p>ログインした状態で、サイトの <b>Resources</b>（リソース）の中にある <b>Packet Tracer</b> のダウンロードページを開きます。自分のパソコンのOS（Windows／macOS／Ubuntu）に合ったファイルを選びます。</p></li>
+  <li><h3>インストールする</h3>
+    <p><b>Windows</b>：ダウンロードした <code>.exe</code> ファイルをダブルクリック → 使用許諾に同意（<code>I accept</code>）→ あとは <code>Next</code> を押していけばOKです。<br>
+    <b>Mac</b>：<code>.dmg</code> ファイルを開き、中のインストーラーの案内に従います。</p></li>
+  <li><h3>はじめて起動してログインする</h3>
+    <p>起動するとログイン画面が出ます。<b>手順1で作ったアカウント</b>でログインします（ブラウザが開いてログインする場合もあります）。これで準備完了です！</p></li>
+</ol>
+
+<h2>3. 画面の見方</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 250" role="img" aria-label="Packet Tracerの画面の模式図。上にメニュー、中央に作業エリア、左下に機器の種類、下に機器の一覧、右下にリアルタイムとシミュレーションの切り替え" class="svg-text">
+  <rect x="4" y="4" width="352" height="242" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="4" y="4" width="352" height="26" rx="10" fill="#e2e8f0"/>
+  <text x="14" y="22" font-size="13" font-weight="700">① メニュー（File・保存など）</text>
+  <rect x="14" y="38" width="332" height="132" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 4"/>
+  <use href="#ic-router" x="60" y="66" width="56" height="38"/>
+  <use href="#ic-switch" x="160" y="66" width="56" height="38"/>
+  <use href="#ic-pc" x="262" y="66" width="48" height="34"/>
+  <path d="M116 85 H160 M216 85 H262" stroke="#16a34a" stroke-width="3"/>
+  <text x="180" y="140" font-size="14" font-weight="700" text-anchor="middle">② 作業エリア</text>
+  <text x="180" y="158" font-size="13" text-anchor="middle" fill="#5b6475">機器を置いて、ケーブルでつなぐ場所</text>
+  <rect x="14" y="178" width="96" height="60" rx="6" fill="#fff4dc" stroke="#f0c060"/>
+  <text x="62" y="200" font-size="13" font-weight="700" text-anchor="middle">③ 機器の種類</text>
+  <text x="62" y="220" font-size="12" text-anchor="middle">ルーター・</text>
+  <text x="62" y="234" font-size="12" text-anchor="middle">スイッチ・PC…</text>
+  <rect x="116" y="178" width="132" height="60" rx="6" fill="#e6ecf6" stroke="#93a8cf"/>
+  <text x="182" y="200" font-size="13" font-weight="700" text-anchor="middle">④ 機器の一覧</text>
+  <text x="182" y="220" font-size="12" text-anchor="middle">ここから作業エリアへ</text>
+  <text x="182" y="234" font-size="12" text-anchor="middle">ドラッグして置く</text>
+  <rect x="254" y="178" width="92" height="60" rx="6" fill="#e5f4ea" stroke="#86c79d"/>
+  <text x="300" y="200" font-size="13" font-weight="700" text-anchor="middle">⑤ モード</text>
+  <text x="300" y="220" font-size="12" text-anchor="middle">Realtime ／</text>
+  <text x="300" y="234" font-size="12" text-anchor="middle">Simulation</text>
+</svg>
+<figcaption>図：Packet Tracerの画面の配置（模式図）</figcaption>
+</figure>
+
+<div class="table-wrap"><table>
+<tr><th>場所</th><th>使い方</th></tr>
+<tr><td>③ 機器の種類</td><td><code>Network Devices</code>（ルーター・スイッチ）、<code>End Devices</code>（PC・サーバー）、<code>Connections</code>（ケーブル）などを選ぶ</td></tr>
+<tr><td>④ 機器の一覧</td><td>選んだ種類の機種が並ぶ。ドラッグして作業エリアに置く</td></tr>
+<tr><td>⑤ モード</td><td><code>Realtime</code>＝ふつうの動き。<code>Simulation</code>＝パケットの動きを1つずつ再生して見られる（このサイトのアニメーションの「本物版」）</td></tr>
+</table></div>
+
+<h3>機器をクリックすると開く画面</h3>
+<div class="table-wrap"><table>
+<tr><th>タブ</th><th>何ができる？</th></tr>
+<tr><td><code>Physical</code></td><td>機器の見た目。電源スイッチや部品の追加</td></tr>
+<tr><td><code>Config</code></td><td>ボタンで設定できる画面（下にコマンドが表示されるので勉強になる）</td></tr>
+<tr><td><code>CLI</code></td><td>ルーター・スイッチにコマンドを打つ画面。<b>演習ではここを使います</b></td></tr>
+<tr><td><code>Desktop</code></td><td>PCの画面。<code>IP Configuration</code>（IPアドレスの設定）や <code>Command Prompt</code>（ping などを打つ）がある</td></tr>
+</table></div>
+
+<h2>4. はじめての練習：PC2台をスイッチでつなぐ</h2>
+<p>まずは設定ゼロで動く、いちばん簡単なネットワークを作ってみましょう。</p>
+<figure class="figure">
+<svg viewBox="0 0 360 130" role="img" aria-label="PC0とPC1がスイッチSwitch0につながった構成図。PC0は192.168.1.1、PC1は192.168.1.2" class="svg-text">
+  <use href="#ic-switch" x="148" y="14" width="64" height="44"/>
+  <text x="180" y="72" font-size="13" text-anchor="middle" font-weight="700">Switch0</text>
+  <use href="#ic-pc" x="30" y="60" width="56" height="40"/><use href="#ic-pc" x="274" y="60" width="56" height="40"/>
+  <path d="M86 76 L150 40 M210 40 L274 76" stroke="#334155" stroke-width="3"/>
+  <g font-size="13" text-anchor="middle"><text x="58" y="116" font-weight="700">PC0</text><text x="302" y="116" font-weight="700">PC1</text></g>
+  <g font-size="12" text-anchor="middle" fill="#0f3d91"><text x="58" y="128">192.168.1.1/24</text><text x="302" y="128">192.168.1.2/24</text></g>
+</svg>
+<figcaption>図：はじめての構成</figcaption>
+</figure>
+<ol class="pt-steps">
+  <li><h3>スイッチを置く</h3><p>③で <code>Network Devices</code> → <code>Switches</code> を選び、④から <b>2960</b> を作業エリアへドラッグします。</p></li>
+  <li><h3>PCを2台置く</h3><p>③で <code>End Devices</code> を選び、<code>PC</code> を2台置きます。名前は自動で PC0、PC1 になります。</p></li>
+  <li><h3>ケーブルでつなぐ</h3><p>③で <code>Connections</code>（稲妻のマーク）を選び、<b>Copper Straight-Through</b>（ストレートケーブル）をクリック → PC0をクリックして <code>FastEthernet0</code> を選ぶ → スイッチをクリックして空いているポートを選びます。PC1も同じようにつなぎます。</p>
+  <p class="note">迷ったら、稲妻の一覧のいちばん左（<b>自動で選ぶ</b>ケーブル）を使ってもOKです。</p></li>
+  <li><h3>IPアドレスを設定する</h3><p>PC0をクリック → <code>Desktop</code> → <code>IP Configuration</code> を開き、<code>Static</code> を選んで IPv4 Address に <code>192.168.1.1</code>、Subnet Mask に <code>255.255.255.0</code> を入力します。PC1は <code>192.168.1.2</code> にします。</p></li>
+  <li><h3>ランプが緑になるのを待つ</h3><p>ケーブルの両端の丸い印が、オレンジから<b>緑</b>に変わるまで待ちます（30秒ほど）。これはスイッチのSTP（第5章）がループがないか確かめている時間です。急ぐときは右下の <code>Fast Forward Time</code>（早送り）を押します。</p></li>
+  <li><h3>pingで確かめる</h3><p>PC0 → <code>Desktop</code> → <code>Command Prompt</code> を開き、次のように入力します。</p>
+    <div class="pt-code"><div class="pt-dev">PC0 のコマンドプロンプト</div>
+      <div class="pt-line"><code>ping 192.168.1.2</code><span>PC1に確認のパケットを4回送る。「Reply from 192.168.1.2」と出れば成功</span></div>
+    </div>
+    <p>最初の1回だけ「Request timed out」になることがあります。これは<b>ARP</b>（3-2）で相手のMACアドレスを調べている間に時間切れになったためで、異常ではありません。</p></li>
+  <li><h3>保存する</h3><p><code>File</code> → <code>Save</code> で保存します。ファイルは <code>.pkt</code> という形式です。演習ごとに名前を変えて保存しておくと、あとで見直せます。</p></li>
+</ol>
+
+<h2>5. ルーター・スイッチのCLIを開いたら</h2>
+<p>ルーターの <code>CLI</code> タブを開くと、最初に次のような質問が出ることがあります。</p>
+<pre class="q-pre">Would you like to enter the initial configuration dialog? [yes/no]:</pre>
+<p>これは「質問形式で設定しますか？」という意味です。このサイトの演習では使わないので、<code>no</code> と入力して Enter を押します。その後、Enter をもう一度押すと <code>Router&gt;</code> と表示されます。ここから先は、第1〜5章のCLI演習と同じ操作です。</p>
+
+<h2>6. よくあるつまずき</h2>
+<div class="table-wrap"><table>
+<tr><th>こまったこと</th><th>原因と対処</th></tr>
+<tr><td>ルーターとつないだのにランプが<b>赤い</b></td><td>ルーターのポートは最初は止まっています（shutdown）。インターフェース設定モードで <code>no shutdown</code> を入力します</td></tr>
+<tr><td>ランプがずっと<b>オレンジ</b></td><td>スイッチがSTPで確認中です。少し待つか、<code>Fast Forward Time</code> を押します</td></tr>
+<tr><td>pingが失敗する</td><td>IPアドレス・サブネットマスクの打ち間違い、ケーブルのつなぎ先のポートの間違いを確認します。ルーターを越えるときは、PCの<b>Default Gateway</b>も確認します</td></tr>
+<tr><td>CLIの文字が打てない</td><td>CLIの黒い画面の中を一度クリックしてから入力します</td></tr>
+<tr><td>起動するとログインを求められる</td><td>Networking Academyのアカウントでログインが必要です。はじめはインターネットにつないで起動してください</td></tr>
+<tr><td>保存したファイルが開けない</td><td>古いバージョンのPacket Tracerでは、新しいバージョンで作ったファイルが開けないことがあります。最新版を使いましょう</td></tr>
+</table></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>Packet Tracerは公式サイト（netacad.com）から無料で手に入る。パソコン用</li>
+  <li>機器は ③種類 → ④一覧 からドラッグ。ケーブルは稲妻のマーク</li>
+  <li>ルーター・スイッチは <code>CLI</code> タブ、PCは <code>Desktop</code> タブを使う</li>
+  <li>準備ができたら、第6章の演習（6-6）に進みましょう！</li>
+</ul></div>
+<p><a class="btn" href="../chapters/ch06/lesson01.html">第6章 ルーティングの基本へ</a></p>
+</div></main>
+<script src="../data/course.js"></script>
+<script src="../data/glossary.js"></script>
+<script src="../assets/js/icons.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>
