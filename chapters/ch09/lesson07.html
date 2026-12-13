@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9-7 Packet Tracer演習：ACL | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="9-7">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-7</span><span class="badge">⏱ 約35分</span><span class="badge">Packet Tracer演習</span></div>
+<h1>9-7 Packet Tracer演習：ACL</h1>
+
+<div class="goals">
+  <h2>この演習のゴール</h2>
+  <ul>
+    <li>標準ACLで、特定のPCだけをサーバーのネットワークに入れないようにできる</li>
+    <li>名前付きの拡張ACLで、「Webとpingだけ許可」のような細かいルールが作れる</li>
+    <li>ACLを置く場所（宛先の近く／送信元の近く）の違いを、実際に確かめられる</li>
+    <li>（チャレンジ）遠隔ログインできる相手をACLでしぼれる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>9-3・9-4で学んだACLを、実際に動かしてみます。社員のネットワーク、サーバーのネットワーク、管理者のネットワークの3つを1台のルーターでつなぎ、「誰が・どこへ・何をしてよいか」を決めていきます。<b>設定 → 確認 → うまくいかない理由を考える</b>、を繰り返すのがコツです。</p></div>
+<div class="box caution"><span class="box-label">この演習の前に</span>
+<p>パソコンに Packet Tracer が必要です。まだの人は「<a href="../../guide/packet-tracer.html">🧪 Packet Tracerの準備</a>」を見てください。スマホで読んでいる人は、手順を確認しておき、パソコンで操作するときにこのページを開き直すと便利です（各コマンド欄の「📋 コピー」で、まとめてコピーできます）。</p></div>
+
+<h2>完成構成図</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 250" role="img" aria-label="社員LANのPC1とPC2がSW1経由でR1のG0/0に、サーバーがR1のG0/1に、管理PCがR1のG0/2につながる完成構成図" class="svg-text">
+  <rect x="4" y="4" width="150" height="196" rx="10" fill="#e6ecf6"/>
+  <text x="79" y="22" font-size="12" text-anchor="middle" font-weight="800" fill="#0f3d91">社員LAN</text>
+  <text x="79" y="38" font-size="11" text-anchor="middle" fill="#0f3d91">192.168.10.0/24</text>
+  <rect x="250" y="4" width="106" height="120" rx="10" fill="#e9f6ee"/>
+  <text x="303" y="22" font-size="12" text-anchor="middle" font-weight="800" fill="#2e8b57">サーバーLAN</text>
+  <text x="303" y="38" font-size="11" text-anchor="middle" fill="#2e8b57">192.168.20.0/24</text>
+  <rect x="170" y="166" width="186" height="80" rx="10" fill="#fdf2e9"/>
+  <text x="300" y="186" font-size="12" text-anchor="middle" font-weight="800" fill="#c2410c">管理LAN</text>
+  <text x="300" y="202" font-size="11" text-anchor="middle" fill="#c2410c">192.168.30.0/24</text>
+  <path d="M40 150 L70 112 M118 150 L90 112 M106 96 H170 M226 96 H280 M198 116 V196" stroke="#334155" stroke-width="3"/>
+  <use href="#ic-switch" x="54" y="76" width="52" height="38"/>
+  <use href="#ic-router" x="170" y="76" width="56" height="40"/>
+  <use href="#ic-server" x="280" y="56" width="46" height="46"/>
+  <use href="#ic-pc" x="18" y="148" width="44" height="32"/><use href="#ic-pc" x="96" y="148" width="44" height="32"/>
+  <use href="#ic-pc" x="176" y="196" width="44" height="32"/>
+  <g font-size="12" font-weight="700" text-anchor="middle"><text x="80" y="128">SW1</text><text x="198" y="70">R1</text><text x="303" y="118">Server</text><text x="40" y="194">PC1 .11</text><text x="118" y="194">PC2 .12</text><text x="198" y="242">管理PC .10</text></g>
+  <g font-size="11" fill="#c2410c"><text x="166" y="90" text-anchor="end">G0/0</text><text x="230" y="90">G0/1</text><text x="204" y="140">G0/2</text></g>
+</svg>
+<figcaption>図：この演習で作るネットワーク</figcaption>
+</figure>
+
+<h3>アドレス表</h3>
+<div class="table-wrap"><table>
+<tr><th>機器</th><th>ポート</th><th>アドレス</th><th>ゲートウェイ</th></tr>
+<tr><td rowspan="3">R1</td><td>G0/0（社員LAN）</td><td>192.168.10.1/24</td><td>―</td></tr>
+<tr><td>G0/1（サーバーLAN）</td><td>192.168.20.1/24</td><td>―</td></tr>
+<tr><td>G0/2（管理LAN）</td><td>192.168.30.1/24</td><td>―</td></tr>
+<tr><td>PC1</td><td>Fa0</td><td>192.168.10.11/24</td><td>192.168.10.1</td></tr>
+<tr><td>PC2</td><td>Fa0</td><td>192.168.10.12/24</td><td>192.168.10.1</td></tr>
+<tr><td>Server</td><td>Fa0</td><td>192.168.20.10/24</td><td>192.168.20.1</td></tr>
+<tr><td>管理PC</td><td>Fa0</td><td>192.168.30.10/24</td><td>192.168.30.1</td></tr>
+</table></div>
+
+<h2>パートA：組み立て</h2>
+<ol class="pt-steps">
+  <li><h3>機器を置いてつなぐ</h3>
+    <p>ルーター <b>2911</b> を1台（R1）、スイッチ <b>2960</b> を1台（SW1）、PCを3台、<code>End Devices</code> の <b>Server</b> を1台置きます。</p>
+    <div class="table-wrap"><table>
+    <tr><th>つなぐ機器とポート</th><th>ケーブル</th></tr>
+    <tr><td>PC1 Fa0 ― SW1 Fa0/1、PC2 Fa0 ― SW1 Fa0/2</td><td>Straight-Through</td></tr>
+    <tr><td>SW1 G0/1 ― R1 G0/0</td><td>Straight-Through</td></tr>
+    <tr><td>R1 G0/1 ― Server Fa0</td><td>Cross-Over</td></tr>
+    <tr><td>R1 G0/2 ― 管理PC Fa0</td><td>Cross-Over</td></tr>
+    </table></div>
+    <p class="note">ルーターとPC（サーバー）を直接つなぐときは Cross-Over です。迷ったら、ケーブルの中の稲妻マーク（Automatically Choose Connection Type）でもかまいません。</p></li>
+  <li><h3>PCとサーバーのアドレスを設定する</h3>
+    <p>それぞれ <code>Desktop</code> → <code>IP Configuration</code> → <code>Static</code> で、アドレス表のとおりに IPv4 Address・Subnet Mask（255.255.255.0）・Default Gateway を入力します。</p>
+    <p>Server は <code>Services</code> タブで <b>HTTP</b> と <b>FTP</b> が On になっていることを確認します（どちらも初期値で On）。</p></li>
+  <li><h3>R1を設定する</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">Router&gt;</span>enable</code><span>特権EXECモードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router(config)#</span>hostname R1</code><span>名前をR1に</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>interface GigabitEthernet0/0</code><span>社員LAN側</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip address 192.168.10.1 255.255.255.0</code><span>社員LANのゲートウェイ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>interface GigabitEthernet0/1</code><span>サーバーLAN側</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip address 192.168.20.1 255.255.255.0</code><span>サーバーLANのゲートウェイ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>interface GigabitEthernet0/2</code><span>管理LAN側</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip address 192.168.30.1 255.255.255.0</code><span>管理LANのゲートウェイ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+  </li>
+  <li><h3>確認①：ACLなしで全部つながる</h3>
+<div class="pt-code"><div class="pt-dev">PC1・PC2・管理PC のコマンドプロンプト</div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ping 192.168.20.10</code><span>サーバーへ。3台とも成功するはず</span></div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ping 192.168.30.10</code><span>（PC1・PC2から）管理PCへ。成功するはず</span></div>
+</div>
+    <p>まずは「ACLがないと全部通る」状態を確かめておきます。ここが失敗するなら、ACLより前の問題（アドレスやゲートウェイの間違い）なので、先に直しましょう。</p></li>
+</ol>
+
+<h2>パートB：標準ACL（宛先の近くに置く）</h2>
+<p><b>やりたいこと</b>：PC2（192.168.10.12）だけは、サーバーLANに入れないようにする。ほかはすべて今まで通り。</p>
+<ol class="pt-steps">
+  <li><h3>ACL 10 を作り、サーバー側のG0/1に付ける</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>access-list 10 deny host 192.168.10.12</code><span>1行目：PC2だけ拒否</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>access-list 10 permit any</code><span>2行目：ほかは全部許可（これがないと暗黙の拒否で全員止まる）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>interface GigabitEthernet0/1</code><span>宛先（サーバーLAN）に近いポート</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip access-group 10 out</code><span>G0/1から<b>出ていく</b>通信を調べる</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+  </li>
+  <li><h3>確認②：PC2だけ止まる</h3>
+<div class="pt-code"><div class="pt-dev">PC1・PC2 のコマンドプロンプト</div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ping 192.168.20.10</code><span>PC1は成功、<b>PC2は失敗</b>（Destination host unreachable）</span></div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ping 192.168.30.10</code><span>PC2から管理PCへは<b>成功</b>する</span></div>
+</div><div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show access-lists</code><span>deny の行の matches が増えているか</span></div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show ip interface GigabitEthernet0/1</code><span>「Outgoing access list is 10」と表示されるか</span></div>
+</div>
+    <p>PC2は、サーバーLANには入れませんが、<b>管理LANには行けます</b>。ACLを宛先（サーバーLAN）の近くに置いたので、ほかの宛先には影響しないのです。</p>
+    <div class="box caution"><span class="box-label">考えてみよう</span>
+    <p>もし ACL 10 を、送信元に近い <b>G0/0 の in</b> に付けたら？ 標準ACLは送信元しか見ないので、PC2は<b>サーバーにも管理PCにも、どこにも</b>行けなくなります。余裕があれば試して、確かめたら元に戻しましょう。</p></div></li>
+  <li><h3>標準ACLを外す</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>interface GigabitEthernet0/1</code><span>ACLを付けたポート</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>no ip access-group 10 out</code><span>ポートからACLを外す</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>exit</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>no access-list 10</code><span>ACL 10 そのものを消す</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+    <p class="note">ACLは「作る」と「ポートに付ける」が別々です。片方だけ消し忘れると、あとで混乱のもとになります。</p></li>
+</ol>
+
+<h2>パートC：名前付き拡張ACL（送信元の近くに置く）</h2>
+<p><b>やりたいこと</b>：社員LAN（192.168.10.0/24）からサーバーへは <b>Web（HTTP）とpingだけ</b>。社員LANから管理LANへは<b>一切行けない</b>。それ以外は自由。</p>
+<ol class="pt-steps">
+  <li><h3>STAFF-IN を作り、社員側のG0/0に付ける</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ip access-list extended STAFF-IN</code><span>STAFF-IN という名前の拡張ACLを作る</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-ext-nacl)#</span>permit tcp 192.168.10.0 0.0.0.255 host 192.168.20.10 eq 80</code><span>10：社員LAN → サーバーのHTTP（TCP 80）を許可</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-ext-nacl)#</span>permit icmp 192.168.10.0 0.0.0.255 host 192.168.20.10</code><span>20：社員LAN → サーバーへのpingを許可</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-ext-nacl)#</span>deny ip any host 192.168.20.10</code><span>30：そのほかのサーバーあては拒否</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-ext-nacl)#</span>deny ip 192.168.10.0 0.0.0.255 192.168.30.0 0.0.0.255</code><span>40：社員LAN → 管理LANは全部拒否</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-ext-nacl)#</span>permit ip any any</code><span>50：それ以外はすべて許可</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-ext-nacl)#</span>exit</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>interface GigabitEthernet0/0</code><span>送信元（社員LAN）に近いポート</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip access-group STAFF-IN in</code><span>G0/0に<b>入ってくる</b>通信を調べる</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+  </li>
+  <li><h3>確認③：許可したものだけ通る</h3>
+    <div class="table-wrap"><table>
+    <tr><th>どこから</th><th>やること</th><th>結果</th></tr>
+    <tr><td>PC1</td><td><code>Web Browser</code> で <code>http://192.168.20.10</code></td><td>✅ ページが出る（10行目）</td></tr>
+    <tr><td>PC1</td><td><code>ping 192.168.20.10</code></td><td>✅ 成功（20行目）</td></tr>
+    <tr><td>PC1</td><td><code>ftp 192.168.20.10</code></td><td>❌ つながらない（30行目）</td></tr>
+    <tr><td>PC1</td><td><code>ping 192.168.30.10</code></td><td>❌ 失敗（40行目）</td></tr>
+    <tr><td>管理PC</td><td><code>ftp 192.168.20.10</code></td><td>✅ つながる（G0/0を通らないのでACLの対象外）</td></tr>
+    </table></div>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show access-lists</code><span>各行の matches（当てはまった数）を見て、どの行で判断されたかを確かめる</span></div>
+</div>
+    <p class="note">PTの ftp は、つながるとユーザー名を聞いてきます（初期値は cisco / cisco）。確認できたら <code>quit</code> で終わります。</p></li>
+  <li><h3>確認④：管理PCから社員PCへのpingは？</h3>
+<div class="pt-code"><div class="pt-dev">管理PC のコマンドプロンプト</div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ping 192.168.10.11</code><span>管理PCからPC1へ。<b>失敗</b>する</span></div>
+</div>
+    <p>STAFF-IN は管理PCの通信を止めるつもりで書いていません。でも失敗します。なぜでしょう？</p>
+    <p><b>答え</b>：pingの<b>返事</b>（PC1 → 管理PC）が G0/0 に入ってくるとき、40行目「社員LAN → 管理LAN は拒否」に当てはまってしまうからです。ACLは「行き」と「帰り」を区別せず、<b>1つ1つのパケットを別々に</b>調べます。返事を通したいなら、40行目より前に <code>permit icmp 192.168.10.0 0.0.0.255 192.168.30.0 0.0.0.255 echo-reply</code> のような行を足します。</p>
+<div class="pt-code"><div class="pt-dev">R1 の CLI（返事を通したいとき）</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ip access-list extended STAFF-IN</code><span>STAFF-IN の編集に入る</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-ext-nacl)#</span>permit icmp 192.168.10.0 0.0.0.255 192.168.30.0 0.0.0.255 echo-reply</code><span>pingの返事だけ許可</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-ext-nacl)#</span>end</code><span>特権EXECモードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show access-lists</code><span>新しい行が<b>60番（いちばん下）</b>に入っている。40番より下なので、まだ効かない！</span></div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ip access-list extended STAFF-IN</code><span>編集に入る</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-ext-nacl)#</span>no 60</code><span>60番を消す</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-ext-nacl)#</span>35 permit icmp 192.168.10.0 0.0.0.255 192.168.30.0 0.0.0.255 echo-reply</code><span><b>35番</b>として、40番より前に入れ直す</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-ext-nacl)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+    <p>もう一度、管理PCからPC1へpingすると成功します。一方、PC1から管理PCへのping（echo、返事ではない）は、40行目で止まったままです。<b>行番号が使える名前付きACLの便利さ</b>と、<b>順番の大切さ</b>の両方を体験できました。</p></li>
+  <li><h3>保存する</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>copy running-config startup-config</code><span>設定を保存</span></div>
+</div>
+  </li>
+</ol>
+
+<h2>チャレンジ：遠隔ログインを管理LANだけにする</h2>
+<p><b>やりたいこと</b>：R1へのSSHログインは、管理LANからだけ受け付ける。</p>
+<ol class="pt-steps">
+  <li><h3>SSHの準備と access-class</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ip domain-name example.lab</code><span>鍵を作るのに必要なドメイン名（5-3）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>crypto key generate rsa</code><span>SSHの鍵を作る。ビット数を聞かれたら <b>1024</b> と入力</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ip ssh version 2</code><span>SSHバージョン2を使う</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>username admin secret Lab!2027</code><span>ログイン用のユーザー（9-1）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>access-list 5 permit 192.168.30.0 0.0.0.255</code><span>管理LANだけを許可する標準ACL</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>line vty 0 4</code><span>遠隔ログインの入り口</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-line)#</span>login local</code><span>ユーザー名とパスワードで確認</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-line)#</span>transport input ssh</code><span>SSHだけ受け付ける</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-line)#</span>access-class 5 in</code><span>ACL 5 で、入ってよい送信元をしぼる（vtyでは ip access-group ではなく access-class）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-line)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+  </li>
+  <li><h3>確認⑤：管理PCからだけ入れる</h3>
+<div class="pt-code"><div class="pt-dev">管理PC のコマンドプロンプト</div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ssh -l admin 192.168.30.1</code><span>パスワード Lab!2027 でログインできる。exit で戻る</span></div>
+</div><div class="pt-code"><div class="pt-dev">PC1 のコマンドプロンプト</div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ssh -l admin 192.168.10.1</code><span><b>拒否</b>される（Connection refused など）</span></div>
+</div>
+  </li>
+</ol>
+
+<h2>確認チェックリスト</h2>
+<ul class="pt-check">
+  <li>ACLなしの状態で、全部のPCがサーバーと通信できた</li>
+  <li>標準ACL：PC2だけがサーバーにpingできなくなった</li>
+  <li>標準ACL：PC2から管理PCへのpingは成功した（宛先の近くに置いた効果）</li>
+  <li>拡張ACL：PC1からWebとpingはOK、FTPと管理PCへのpingはNGになった</li>
+  <li><code>show access-lists</code> の matches で、どの行が使われたか確かめた</li>
+  <li>35番の行を入れて、管理PCからPC1へのpingが通るようになった</li>
+  <li>（チャレンジ）SSHは管理PCからだけログインできた</li>
+</ul>
+
+<h2>つまずきポイント</h2>
+<div class="table-wrap"><table>
+<tr><th>症状</th><th>よくある原因と対処</th></tr>
+<tr><td>ACLを付けたら、全部止まった</td><td>最後の <code>permit any</code>（<code>permit ip any any</code>）を忘れている。暗黙の拒否で全部捨てられています</td></tr>
+<tr><td>ACLを書いたのに、何も止まらない</td><td>ポートへの適用（<code>ip access-group</code>）を忘れている。または in/out が逆。<code>show ip interface</code> で確認</td></tr>
+<tr><td>止めたい通信が止まらない</td><td>上の行の permit に先に当てはまっている。<code>show access-lists</code> の matches で、どの行が使われているか確認</td></tr>
+<tr><td>あとから足した行が効かない</td><td>行番号なしで足すと、いちばん下に入る。行番号を付けて、正しい位置に入れる</td></tr>
+<tr><td>ftp が「つながらない」のか「ログインに失敗」なのか分からない</td><td>ACLで止まると、ユーザー名を聞かれる前に失敗します。ユーザー名を聞かれたら、通信自体は通っています</td></tr>
+<tr><td>SSHで入れない（管理PCからも）</td><td>鍵の作成（crypto key）、ドメイン名、username、login local のどれかが抜けている</td></tr>
+</table></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>標準ACLは宛先の近く（今回は G0/1 out）、拡張ACLは送信元の近く（G0/0 in）</li>
+  <li>ACLは上から順。足りない行は、行番号で正しい位置に入れる</li>
+  <li>ACLは行きと帰りを別々に調べる。返事も通るかを考える</li>
+  <li>遠隔ログインの制限は、vtyに <code>access-class</code></li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="9-7"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+</body>
+</html>

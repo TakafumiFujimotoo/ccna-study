@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9-3 ACL①（標準ACL） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="9-3">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-3</span><span class="badge">⏱ 約20分</span><span class="badge">アニメーション</span><span class="badge">CLI演習</span></div>
+<h1>9-3 ACL①（標準ACL）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>ACLが「上から順に調べて、最初に当てはまった行で決まる」ことを説明できる</li>
+    <li>最後の見えない「すべて拒否」に気をつけられる</li>
+    <li>標準ACLを作って、インターフェースの正しい向きに適用できる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>ACLは、ルーターに「この通信は通す・この通信は通さない」を教えるリストです。CCNAでは、<b>考え方・設定・どこに置くか</b>の3つが、どれもよく出ます。2回に分けてじっくりやりましょう。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>イベント会場の受付に、こんな<b>チェックリスト</b>が貼ってあるとします。</p>
+<ol>
+  <li>出入り禁止の田中さん → 入れない</li>
+  <li>招待状を持っている人 → 入れる</li>
+</ol>
+<p>受付の人は<b>上から順に</b>見て、最初に当てはまった行の通りにします。田中さんが招待状を持っていても、1行目で止まるので入れません。そして、<b>どの行にも当てはまらない人は入れない</b>のが決まりです。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>ACL（Access Control List）</dt><dd>通信を「許可（permit）」か「拒否（deny）」に分けるための、条件のリスト。</dd>
+  <dt>ACE（Access Control Entry）</dt><dd>ACLの中の1行1行の条件。</dd>
+  <dt>暗黙の拒否（Implicit Deny）</dt><dd>ACLの最後に、目に見えない「deny any（全部拒否）」がある、という決まり。</dd>
+  <dt>標準ACL（Standard ACL）</dt><dd><b>送信元のIPアドレスだけ</b>を見て判断するACL。番号は 1〜99、1300〜1999。</dd>
+</dl></div>
+
+<h2>上から順に調べる</h2>
+<div class="anim" id="anim-acl">
+  <div class="anim-head">アニメーション：ACL 10 のチェック</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 210" role="img" aria-label="3つのパケットが、ACL 10 の行を上から順に調べられ、許可か拒否が決まるアニメーション" class="svg-text">
+    <g id="ac-pkt"><rect class="a-fill" x="60" y="6" width="240" height="32" rx="8" fill="#1f3a6e"/>
+      <text class="a-text" x="180" y="28" font-size="14" font-weight="800" text-anchor="middle" fill="#fff" font-family="monospace">送信元 192.168.1.10</text></g>
+    <g font-family="monospace" font-size="13" font-weight="700">
+      <g id="ac-r0"><rect class="a-fill" x="10" y="52" width="340" height="32" rx="6" fill="#f1f5f9"/><text x="20" y="73">deny   host 192.168.1.10</text><text class="a-text" x="342" y="73" text-anchor="end" font-family="sans-serif"></text></g>
+      <g id="ac-r1"><rect class="a-fill" x="10" y="90" width="340" height="32" rx="6" fill="#f1f5f9"/><text x="20" y="111">permit 192.168.1.0 0.0.0.255</text><text class="a-text" x="342" y="111" text-anchor="end" font-family="sans-serif"></text></g>
+      <g id="ac-r2"><rect class="a-fill" x="10" y="128" width="340" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="20" y="149" fill="#64748b">(deny any) ← 見えない</text><text class="a-text" x="342" y="149" text-anchor="end" font-family="sans-serif"></text></g>
+    </g>
+    <text id="ac-res" x="180" y="190" font-size="15" text-anchor="middle" font-weight="800" fill="#0f3d91"></text>
+  </svg>
+  </div>
+</div>
+
+<div class="box caution"><span class="box-label">ここが大事</span>
+<ul>
+  <li><b>順番が命</b>：「範囲を許可」を先に書くと、その後の「1台だけ拒否」は二度と使われません。<b>細かい条件ほど上</b>に書きます。</li>
+  <li><b>permit が1行もないACL</b>は、暗黙の拒否で<b>すべて拒否</b>になります。</li>
+</ul></div>
+
+<h2>どの向きで、どこに付ける？</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 170" role="img" aria-label="ルーターのインターフェースで、入ってくる通信はin、出ていく通信はoutで調べる図" class="svg-text">
+  <defs><marker id="arr93" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#0f3d91"/></marker></defs>
+  <use href="#ic-pc" x="6" y="56" width="50" height="38"/>
+  <use href="#ic-router" x="150" y="54" width="60" height="42"/>
+  <use href="#ic-server" x="304" y="50" width="50" height="48"/>
+  <path d="M56 76 H150 M210 76 H304" stroke="#334155" stroke-width="3"/>
+  <g font-size="12" font-weight="700" text-anchor="middle"><text x="120" y="96">G0/0</text><text x="240" y="96">G0/1</text></g>
+  <path d="M70 46 H140" stroke="#0f3d91" stroke-width="2.5" marker-end="url(#arr93)"/>
+  <path d="M220 46 H290" stroke="#0f3d91" stroke-width="2.5" marker-end="url(#arr93)"/>
+  <g font-size="12" text-anchor="middle" fill="#0f3d91" font-weight="700"><text x="105" y="36">G0/0 の in</text><text x="255" y="36">G0/1 の out</text></g>
+  <text x="180" y="128" font-size="12" text-anchor="middle">PC→サーバーの通信は、ルーターの「G0/0に入る」</text>
+  <text x="180" y="146" font-size="12" text-anchor="middle">「G0/1から出る」の2か所で調べられる</text>
+  <text x="180" y="164" font-size="12" text-anchor="middle" fill="#c2410c">1つのインターフェースの1つの向きに、ACLは1つまで</text>
+</svg>
+<figcaption>図：in（入ってくるとき）と out（出ていくとき）</figcaption>
+</figure>
+
+<div class="box analogy"><span class="box-label">標準ACLは「宛先の近く」に置く</span>
+<p>標準ACLは<b>送信元しか見ない</b>ので、「PC-Aを止める」と書けば、PC-Aからの<b>すべての宛先への</b>通信が止まります。送信元の近くに置くと、本当は通したい別の宛先まで止めてしまうので、<b>宛先の近く</b>に置きます。</p></div>
+
+<h2>書き方</h2>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>access-list 10 deny host 192.168.1.10</td><td>ACL 10 に「192.168.1.10 の1台だけ拒否」を追加。<code>host</code> は「ワイルドカード 0.0.0.0」と同じ意味</td></tr>
+<tr><td>access-list 10 permit 192.168.1.0 0.0.0.255</td><td>192.168.1.0/24 全体を許可（ワイルドカードマスクで範囲を書く）</td></tr>
+<tr><td>access-list 10 permit any</td><td>すべて許可。<code>any</code> は「0.0.0.0 255.255.255.255」と同じ意味</td></tr>
+<tr><td>interface g0/1 → ip access-group 10 out</td><td>ACL 10 を G0/1 の「出ていく向き」に適用</td></tr>
+<tr><td>line vty 0 4 → access-class 10 in</td><td>（おまけ）ACLで、遠隔ログインしてよい送信元をしぼる</td></tr>
+<tr><td>show access-lists</td><td>ACLの中身と、各行に当てはまった数（matches）</td></tr>
+<tr><td>show ip interface g0/1</td><td>そのインターフェースに付いているACLの確認</td></tr>
+</table></div>
+<p class="note">ワイルドカードマスクは7-2で学んだ「0＝同じであること、1＝何でもよい」です。/24 なら 0.0.0.255、/26 なら 0.0.0.63（サブネットマスクを 255 から引く）。</p>
+
+<h2>CLIで練習しよう</h2>
+<p>R1のG0/1の先にサーバーのネットワークがあります。192.168.1.0/24 のPCはサーバーへ行けるようにしつつ、<b>192.168.1.10 の1台だけ</b>は止めます。</p>
+<div class="cli" id="cli-l93"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li><b>上から順に調べ、最初に当てはまった行で決定</b>。その下は見ない</li>
+  <li>最後に<b>暗黙の deny any</b>。permit がないとすべて拒否</li>
+  <li>標準ACL：番号 <b>1〜99・1300〜1999</b>、送信元だけを見る、<b>宛先の近く</b>に置く</li>
+  <li>適用は <code>ip access-group 番号 in|out</code>（vtyには <code>access-class</code>）</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>細かい条件を上に、広い条件を下に書く</li>
+  <li>インターフェース・向きごとにACLは1つ</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="9-3"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+(function () {
+  var base = "#f1f5f9", look = "#fff1cc", ok = "#dcf3e7", ng = "#fde2e2";
+  function r(t, f) { return { text: t, fill: f }; }
+  function pk(t, f) { return { text: t, fill: f || "#1f3a6e" }; }
+  var clear = { "ac-r0": r("", base), "ac-r1": r("", base), "ac-r2": r("", "#f8fafc") };
+  function merge(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
+  Anim.mount("anim-acl", {
+    wait: 2400,
+    init: merge(clear, { "ac-pkt": pk("送信元 192.168.1.10"), "ac-res": { text: "" } }),
+    steps: [
+      { cap: "1つ目のパケット。送信元は <b>192.168.1.10</b> です。1行目から調べます。" },
+      { cap: "1行目「deny host 192.168.1.10」にぴったり当てはまりました。<b>ここで決定＝拒否</b>。2行目（範囲の許可）は見ません。",
+        set: { "ac-r0": r("当てはまる", ng), "ac-res": { text: "❌ 拒否（捨てる）" } } },
+      { cap: "2つ目のパケット。送信元は <b>192.168.1.20</b>。1行目は .10 だけなので当てはまりません。",
+        set: merge(clear, { "ac-pkt": pk("送信元 192.168.1.20"), "ac-r0": r("✕", look), "ac-res": { text: "" } }) },
+      { cap: "2行目「192.168.1.0 0.0.0.255」は 192.168.1.<b>何でも</b>という意味。当てはまるので<b>許可</b>。",
+        set: { "ac-r1": r("当てはまる", ok), "ac-res": { text: "✅ 許可（通す）" } } },
+      { cap: "3つ目のパケット。送信元は <b>10.5.5.5</b>。1行目も2行目も当てはまりません。",
+        set: merge(clear, { "ac-pkt": pk("送信元 10.5.5.5"), "ac-r0": r("✕", look), "ac-r1": r("✕", look), "ac-res": { text: "" } }) },
+      { cap: "どの行にも当てはまらないと、最後の<b>見えない deny any</b> で拒否されます。これが<b>暗黙の拒否</b>です。",
+        set: { "ac-r2": r("当てはまる", ng), "ac-res": { text: "❌ 拒否（暗黙の拒否）" } } }
+    ]
+  });
+})();
+CLI.mount("cli-l93", {
+  prompt: "R1#",
+  banner: "R1 にログインしています。G0/0 は PC側（192.168.1.0/24）、G0/1 はサーバー側です。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "ACL 10 の1行目：192.168.1.10 の1台だけを拒否します。", hint: "<code>access-list 10 deny host 192.168.1.10</code>",
+      cmd: "access-list 10 deny host 192.168.1.10",
+      explain: [["access-list 10", "番号10のACL（1〜99なので標準ACL）"], ["deny", "拒否"], ["host 192.168.1.10", "この1台だけ（＝192.168.1.10 0.0.0.0）"]] },
+    { text: "2行目：192.168.1.0/24 全体を許可します。", hint: "<code>access-list 10 permit 192.168.1.0 0.0.0.255</code>",
+      cmd: "access-list 10 permit 192.168.1.0 0.0.0.255",
+      explain: [["permit", "許可"], ["192.168.1.0 0.0.0.255", "192.168.1.0〜192.168.1.255（ワイルドカードマスク）"]],
+      note: "この行がないと、暗黙の拒否で<b>全員が止まって</b>しまいます。" },
+    { text: "宛先（サーバー）に近い G0/1 の設定に入ります。", hint: "<code>interface g0/1</code>",
+      cmd: "interface g0/1", prompt: "R1(config-if)#", explain: [["interface g0/1", "サーバー側のインターフェース"]] },
+    { text: "ACL 10 を、G0/1 から<b>出ていく</b>向きに適用します。", hint: "<code>ip access-group 10 out</code>",
+      cmd: "ip access-group 10 out",
+      explain: [["ip access-group 10", "ACL 10 を使う"], ["out", "このインターフェースから出ていく通信を調べる"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "（しばらく通信したあと）ACLの中身と、当てはまった数を確認します。", hint: "<code>show access-lists</code>",
+      cmd: "show access-lists",
+      output:
+"Standard IP access list 10\n" +
+"    10 deny   192.168.1.10 (12 matches)\n" +
+"    20 permit 192.168.1.0, wildcard bits 0.0.0.255 (85 matches)",
+      explain: [["show access-lists", "すべてのACLの中身"]],
+      note: "行の頭の <b>10・20</b> は自動で付く行番号（シーケンス番号）です。matches は当てはまった回数。暗黙の拒否の行は表示されません。" },
+    { text: "G0/1 にACLが付いているか確認します。", hint: "<code>show ip interface g0/1</code>",
+      cmd: "show ip interface g0/1",
+      output:
+"GigabitEthernet0/1 is up, line protocol is up\n" +
+"  Internet address is 10.0.0.1/24\n" +
+"  Outgoing Common access list is not set\n" +
+"  Outgoing access list is 10\n" +
+"  Inbound Common access list is not set\n" +
+"  Inbound  access list is not set",
+      explain: [["show ip interface g0/1", "インターフェースの詳しい状態（ACLを含む）"]],
+      note: "<b>Outgoing access list is 10</b>：出ていく向きに ACL 10 が付いています。" }
+  ]
+});
+</script>
+</body>
+</html>

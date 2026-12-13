@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9-1 ユーザー認証とAAA（TACACS+/RADIUS） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="9-1">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-1</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>9-1 ユーザー認証とAAA（TACACS+/RADIUS）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>ローカルユーザーとパスワードを、安全な形で設定できる</li>
+    <li>AAA（認証・認可・アカウンティング）の3つの意味を区別できる</li>
+    <li>TACACS+ と RADIUS の違いを説明できる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>ここからはセキュリティの章です。まずは「機器を<b>誰が</b>操作できるか」を守る話から始めましょう。v2.0では、ローカルユーザーの設定と、AAAサーバー（TACACS+・RADIUS）を使った認証が出題範囲です。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>会社のビルの入館を考えます。</p>
+<ul>
+  <li><b>認証</b>：入口で社員証を見せて「本人です」と確かめる</li>
+  <li><b>認可</b>：その人が入れるフロアを決める（一般社員はサーバー室に入れない）</li>
+  <li><b>アカウンティング</b>：誰が、いつ、どこに入ったかを記録する</li>
+</ul>
+<p>社員が1000人いたら、各フロアの受付で名簿を持つより、<b>警備室の名簿で一括管理</b>する方が楽ですね。この警備室が <b>AAAサーバー</b> です。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>AAA（トリプルエー）</dt><dd>Authentication（認証：あなたは誰？）、Authorization（認可：何をしてよい？）、Accounting（アカウンティング：何をした？の記録）の3つ。</dd>
+  <dt>TACACS+</dt><dd>Cisco が作ったAAAのプロトコル。TCP 49。通信の中身を<b>全部</b>暗号化し、認証・認可・アカウンティングを別々に扱える。機器の管理者のログインによく使う。</dd>
+  <dt>RADIUS</dt><dd>標準のAAAプロトコル。UDP 1812（認証）・1813（アカウンティング）。<b>パスワードだけ</b>暗号化し、認証と認可をまとめて扱う。Wi-Fi（802.1X）やVPNの利用者の認証によく使う。</dd>
+</dl></div>
+
+<h2>まずはローカルユーザーで守る</h2>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>enable secret Str0ng!Pass</td><td>特権EXECモードに入るパスワード。<b>secret はハッシュで保存</b>される（安全）</td></tr>
+<tr><td>username admin privilege 15 secret Adm!n-Pass</td><td>ユーザー admin を作る。privilege 15 はすべての操作ができる最高レベル</td></tr>
+<tr><td>service password-encryption</td><td>設定の中の <code>password</code> で書いた文字を、読めない形に変える（弱い暗号。のぞき見防止程度）</td></tr>
+<tr><td>line console 0 → login local</td><td>コンソールでも、作ったユーザーでログインさせる</td></tr>
+<tr><td>line vty 0 4 → login local → transport input ssh</td><td>遠隔ログインはユーザー名＋パスワードで、SSHだけ受け付ける</td></tr>
+<tr><td>exec-timeout 5 0</td><td>（line の中で）5分操作がなければ自動でログアウト</td></tr>
+<tr><td>login block-for 120 attempts 3 within 60</td><td>60秒の間に3回失敗したら、120秒ログインを受け付けない（総当たり対策）</td></tr>
+</table></div>
+
+<div class="box caution"><span class="box-label">password と secret の違い</span>
+<p><code>enable password</code> や <code>username … password</code> は、設定の中に<b>そのままの文字</b>で残ります（<code>service password-encryption</code> をしても、簡単に元に戻せる弱い方式）。<b>必ず secret を使う</b>と覚えましょう。両方設定した場合は secret が優先されます。</p></div>
+
+<h2>AAAサーバーで一括管理する</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 180" role="img" aria-label="管理者がルーターにログインすると、ルーターがAAAサーバーに本人確認を問い合わせる図" class="svg-text">
+  <defs><marker id="arr91" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker></defs>
+  <use href="#ic-laptop" x="10" y="60" width="56" height="40"/>
+  <use href="#ic-router" x="150" y="58" width="60" height="42"/>
+  <use href="#ic-server" x="290" y="54" width="56" height="50"/>
+  <g font-size="13" font-weight="700" text-anchor="middle"><text x="38" y="118">管理者</text><text x="180" y="118">ルーター</text><text x="318" y="118">AAAサーバー</text></g>
+  <path d="M70 70 H146" stroke="#334155" stroke-width="2" marker-end="url(#arr91)"/><text x="108" y="62" font-size="11" text-anchor="middle">① ログイン</text>
+  <path d="M214 70 H286" stroke="#334155" stroke-width="2" marker-end="url(#arr91)"/><text x="250" y="62" font-size="11" text-anchor="middle">② この人いい？</text>
+  <path d="M286 92 H214" stroke="#2e8b57" stroke-width="2" marker-end="url(#arr91)"/><text x="250" y="106" font-size="11" text-anchor="middle" fill="#2e8b57">③ OK・権限15</text>
+  <text x="180" y="150" font-size="12" text-anchor="middle" fill="#5b6475">名簿はAAAサーバーに1つ。機器が100台でも変更は1か所</text>
+  <text x="180" y="170" font-size="12" text-anchor="middle" fill="#5b6475">サーバーが止まったときの予備に、ローカルユーザーも用意</text>
+</svg>
+<figcaption>図：AAAサーバーで本人確認をする</figcaption>
+</figure>
+
+<h2>TACACS+ と RADIUS の比較</h2>
+<div class="table-wrap"><table>
+<tr><th></th><th>TACACS+</th><th>RADIUS</th></tr>
+<tr><td>作ったところ</td><td>Cisco（今は公開仕様）</td><td>標準（RFC）</td></tr>
+<tr><td>使うもの</td><td><b>TCP 49</b></td><td><b>UDP 1812・1813</b></td></tr>
+<tr><td>暗号化の範囲</td><td><b>通信全体</b></td><td><b>パスワードだけ</b></td></tr>
+<tr><td>認証と認可</td><td>別々に扱える（コマンドごとの許可もできる）</td><td>まとめて扱う</td></tr>
+<tr><td>よくある用途</td><td>機器の管理者のログイン</td><td>利用者のネットワーク接続（Wi-Fi・802.1X・VPN）</td></tr>
+</table></div>
+
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>aaa new-model</td><td>AAAの機能を有効にする（ここから下のaaaコマンドが使える）</td></tr>
+<tr><td>tacacs server TAC1 → address ipv4 10.0.0.50 → key T@cKey1</td><td>TACACS+サーバーのアドレスと共有の鍵（合言葉）</td></tr>
+<tr><td>radius server RAD1 → address ipv4 10.0.0.60 auth-port 1812 acct-port 1813 → key R@dKey1</td><td>RADIUSサーバーの設定</td></tr>
+<tr><td>aaa authentication login default group tacacs+ local</td><td>ログインはまずTACACS+で確認し、サーバーが応答しないときは<b>ローカルユーザー</b>で確認</td></tr>
+<tr><td>aaa authorization exec default group tacacs+ local</td><td>ログイン後の権限もTACACS+で決める</td></tr>
+<tr><td>aaa accounting commands 15 default start-stop group tacacs+</td><td>打ったコマンドを記録する</td></tr>
+</table></div>
+
+<h2>CLIで練習しよう</h2>
+<p>R1に、安全なローカルユーザーとSSHだけのログインを設定し、AAAでTACACS+を使うようにします。</p>
+<div class="cli" id="cli-l91"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>パスワードは <b>secret</b>（ハッシュ）を使う。password は弱い</li>
+  <li>AAA＝<b>認証・認可・アカウンティング</b></li>
+  <li><b>TACACS+：TCP 49、全体を暗号化、AAAを分離</b>／<b>RADIUS：UDP 1812/1813、パスワードだけ暗号化、認証と認可を統合</b></li>
+  <li>AAAサーバーが落ちたときのため、最後に <code>local</code> を付けておく</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>小さな環境はローカルユーザー、大きな環境はAAAサーバーで一括管理</li>
+  <li>管理者のログインは TACACS+、利用者の接続は RADIUS が多い</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="9-1"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l91", {
+  prompt: "R1#",
+  banner: "R1 にログインしています（コンソール）。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "特権EXECモードのパスワードを、secret で設定します（Str0ng!Pass）。", hint: "<code>enable secret Str0ng!Pass</code>",
+      cmd: "enable secret Str0ng!Pass", explain: [["enable secret", "特権EXECモードのパスワード（ハッシュで保存）"], ["Str0ng!Pass", "パスワード"]] },
+    { text: "最高権限のユーザー admin を作ります（パスワード Adm!n-Pass）。", hint: "<code>username admin privilege 15 secret Adm!n-Pass</code>",
+      cmd: "username admin privilege 15 secret Adm!n-Pass",
+      explain: [["username admin", "ユーザー名 admin"], ["privilege 15", "最高の権限レベル"], ["secret Adm!n-Pass", "パスワード（ハッシュで保存）"]] },
+    { text: "AAAを有効にします。", hint: "<code>aaa new-model</code>",
+      cmd: "aaa new-model", explain: [["aaa new-model", "AAAの機能を有効にする"]] },
+    { text: "ログインはTACACS+で確認し、サーバーが使えないときはローカルユーザーで確認するようにします（サーバーは設定済み）。", hint: "<code>aaa authentication login default group tacacs+ local</code>",
+      cmd: "aaa authentication login default group tacacs+ local",
+      explain: [["aaa authentication login default", "ログインの認証方法（全部の入口に共通）"], ["group tacacs+", "まずTACACS+サーバーに聞く"], ["local", "サーバーが応答しないときはローカルユーザーで"]] },
+    { text: "遠隔ログイン用の入り口（VTY 0〜4）の設定に入ります。", hint: "<code>line vty 0 4</code>",
+      cmd: "line vty 0 4", prompt: "R1(config-line)#", explain: [["line vty 0 4", "遠隔ログインの入り口5つ"]] },
+    { text: "SSHだけを受け付けるようにします。", hint: "<code>transport input ssh</code>",
+      cmd: "transport input ssh", explain: [["transport input ssh", "Telnetを拒否し、SSHだけ許可"]] },
+    { text: "5分操作がなければ自動でログアウトさせます。", hint: "<code>exec-timeout 5 0</code>",
+      cmd: "exec-timeout 5 0", explain: [["exec-timeout 5 0", "5分0秒で自動ログアウト"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "パスワードがどう保存されたか確認します。", hint: "<code>show running-config | include secret</code>（sh run | i secret）",
+      cmd: "show running-config | include secret",
+      output:
+"enable secret 9 $9$mERr4kQ1jU8C2E$Xq5oZbLw0lK9pT3yVnA1uR7sHdFgJcMbE6iWx2YtQz.\n" +
+"username admin privilege 15 secret 9 $9$7Hk2Lm9Pq4Rs1T$aB3dE5fG7hJ9kL1mN3pQ5rS7tU9vW1xY3zA5bC7dE9.",
+      explain: [["show running-config", "いまの設定を表示"], ["| include secret", "secret を含む行だけにしぼる"]],
+      note: "パスワードは <b>9（scrypt）</b>というハッシュの形で保存され、元の文字は読めません。これが secret を使う理由です。" }
+  ]
+});
+</script>
+</body>
+</html>

@@ -140,14 +140,16 @@ window.COURSE = {
     {
       no: 9, id: "ch09", color: "#3d5a80", title: "セキュリティ",
       desc: "ローカルユーザーとAAA、VPN、ACL、スイッチのセキュリティ機能。",
+      quizFile: "data/quiz/ch09.js",
+      test: "chapters/ch09/test.html",
       lessons: [
-        { id: "9-1", title: "ユーザー認証とAAA（TACACS+/RADIUS）" },
-        { id: "9-2", title: "VPN（IPsec）" },
-        { id: "9-3", title: "ACL①（標準ACL）" },
-        { id: "9-4", title: "ACL②（拡張ACL・名前付きACL）" },
-        { id: "9-5", title: "スイッチのセキュリティ①（ポートセキュリティ・ストーム制御）" },
-        { id: "9-6", title: "スイッチのセキュリティ②（DHCPスヌーピング・DAI・RAガード）" },
-        { id: "9-7", title: "Packet Tracer演習：ACL" }
+        { id: "9-1", title: "ユーザー認証とAAA（TACACS+/RADIUS）", file: "chapters/ch09/lesson01.html", min: 20 },
+        { id: "9-2", title: "VPN（IPsec）", file: "chapters/ch09/lesson02.html", min: 15 },
+        { id: "9-3", title: "ACL①（標準ACL）", file: "chapters/ch09/lesson03.html", min: 20 },
+        { id: "9-4", title: "ACL②（拡張ACL・名前付きACL）", file: "chapters/ch09/lesson04.html", min: 20 },
+        { id: "9-5", title: "スイッチのセキュリティ①（ポートセキュリティ・ストーム制御）", file: "chapters/ch09/lesson05.html", min: 20 },
+        { id: "9-6", title: "スイッチのセキュリティ②（DHCPスヌーピング・DAI・RAガード）", file: "chapters/ch09/lesson06.html", min: 20 },
+        { id: "9-7", title: "Packet Tracer演習：ACL", file: "chapters/ch09/lesson07.html", min: 35 }
       ]
     },
     {

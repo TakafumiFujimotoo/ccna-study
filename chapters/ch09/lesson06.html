@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9-6 スイッチのセキュリティ②（DHCPスヌーピング・DAI・RAガード） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="9-6">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-6</span><span class="badge">⏱ 約20分</span><span class="badge">アニメーション</span><span class="badge">CLI演習</span></div>
+<h1>9-6 スイッチのセキュリティ②（DHCPスヌーピング・DAI・RAガード）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>なりすましのDHCPサーバーが危ない理由と、DHCPスヌーピングの守り方がわかる</li>
+    <li>ARPのなりすましを、DAIがどう見破るかを説明できる</li>
+    <li>「信頼するポート」と「信頼しないポート」を正しく決められる</li>
+    <li>RAガードがIPv6の何を守るかを言える</li>
+  </ul>
+</div>
+
+<div class="talk"><p>8-1で学んだDHCPや、ARP（IPアドレスからMACアドレスを調べるしくみ）は、「<b>答えてくれた相手を信じる</b>」作りになっています。悪い人はそこを突いて、<b>なりすまし</b>をしてきます。スイッチで見張りましょう。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>ホテルのロビーで、フロントのふりをした人が「あなたの部屋は305号室、荷物はあちらの係（実はニセモノ）に預けてください」と案内したら大変ですよね。そこでホテルは<b>「フロントの窓口から出た案内だけが本物」</b>と決め、ロビーで勝手に案内する人を止めます。これが<b>DHCPスヌーピング</b>です。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>DHCPスヌーピング（DHCP Snooping）</dt><dd>スイッチがDHCPのやり取りを見張り、<b>信頼しないポート</b>から来たサーバーの返事（Offer・Ack）を捨てる機能。</dd>
+  <dt>信頼ポート（Trusted Port）</dt><dd>本物のDHCPサーバーや、上のスイッチ・ルーターへつながるポート。何もチェックしない。</dd>
+  <dt>非信頼ポート（Untrusted Port）</dt><dd>PCなどがつながるポート。初期値はすべて非信頼。</dd>
+  <dt>バインディングテーブル（Binding Table）</dt><dd>DHCPスヌーピングが記録した「どのポートの・どのMACに・どのIPを貸したか」の表。</dd>
+</dl></div>
+
+<h2>ニセのDHCPサーバーを止める</h2>
+<div class="anim" id="anim-snoop">
+  <div class="anim-head">アニメーション：DHCPスヌーピング</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 240" role="img" aria-label="信頼ポートから来た本物のDHCPサーバーの返事は通り、非信頼ポートにつながったニセのサーバーの返事は捨てられるアニメーション" class="svg-text">
+    <use href="#ic-switch" x="140" y="88" width="80" height="44"/>
+    <text x="180" y="148" font-size="12" text-anchor="middle" font-weight="700">SW1</text>
+    <use href="#ic-server" x="152" y="0" width="56" height="48"/>
+    <text x="230" y="22" font-size="12" font-weight="700">本物のDHCPサーバー</text>
+    <path d="M180 50 V88" stroke="#2e8b57" stroke-width="3"/>
+    <text x="186" y="74" font-size="12" fill="#2e8b57" font-weight="800">信頼（trust）</text>
+    <use href="#ic-pc" x="18" y="166" width="54" height="40"/>
+    <text x="45" y="222" font-size="12" text-anchor="middle" font-weight="700">PC</text>
+    <path d="M150 128 L60 166" stroke="#334155" stroke-width="3"/>
+    <use href="#ic-laptop" x="288" y="166" width="54" height="40"/>
+    <text x="315" y="222" font-size="12" text-anchor="middle" font-weight="700" fill="#c2410c">ニセのサーバー</text>
+    <path d="M210 128 L300 166" stroke="#334155" stroke-width="3"/>
+    <g font-size="12" fill="#c2410c" font-weight="800"><text x="44" y="146">非信頼</text><text x="270" y="146">非信頼</text></g>
+    <g id="sn-disc"><rect x="40" y="40" width="90" height="26" rx="6" fill="#fff1cc" stroke="#d4a017"/><text x="85" y="58" font-size="12" text-anchor="middle" font-weight="800">Discover</text></g>
+    <g id="sn-ok"><rect x="16" y="94" width="110" height="26" rx="6" fill="#dcf3e7" stroke="#2e8b57"/><text x="71" y="112" font-size="12" text-anchor="middle" font-weight="800">本物のOffer ✅</text></g>
+    <g id="sn-ng"><rect x="236" y="94" width="120" height="26" rx="6" fill="#fde2e2" stroke="#c2410c"/><text x="296" y="112" font-size="12" text-anchor="middle" font-weight="800">ニセのOffer ❌</text></g>
+    <text id="sn-bind" x="180" y="238" font-size="12" text-anchor="middle" font-family="monospace" font-weight="700" fill="#0f3d91"></text>
+  </svg>
+  </div>
+</div>
+
+<p>DHCPスヌーピングは、ほかにも次のチェックをします。</p>
+<ul>
+  <li>非信頼ポートで、DHCPの要求が<b>多すぎないか</b>（アドレスを使い切らせる攻撃の対策。<code>ip dhcp snooping limit rate</code>）</li>
+  <li>非信頼ポートで、送信元MACとDHCPの中のMACが<b>一致しているか</b></li>
+</ul>
+
+<h2>DAI：ARPのなりすましを見破る</h2>
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>「ゲートウェイ（192.168.10.1）のMACアドレスは、<b>わたしのMAC</b>ですよ」とウソのARPを流されると、PCは通信をすべて悪い人に送ってしまいます（ARPスプーフィング）。DAIは、DHCPスヌーピングの<b>名簿（バインディングテーブル）と照らし合わせて</b>、名簿と合わないARPを捨てます。</p></div>
+<figure class="figure">
+<svg viewBox="0 0 360 150" role="img" aria-label="DAIが、ARPの中身のIPとMACの組をバインディングテーブルと比べ、合わないものを捨てる図" class="svg-text">
+  <rect x="4" y="8" width="352" height="46" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="14" y="26" font-size="12" font-weight="800" fill="#0f3d91">名簿（バインディングテーブル）</text>
+  <text x="14" y="46" font-size="12" font-family="monospace">Gi0/7  192.168.10.33 = 00:50:79:66:68:33</text>
+  <rect x="4" y="64" width="352" height="36" rx="8" fill="#dcf3e7"/>
+  <text x="14" y="87" font-size="12" font-family="monospace">ARP（Gi0/7）: .33 は 68:33 です</text><text x="346" y="87" font-size="13" text-anchor="end" font-weight="800">✅ 通す</text>
+  <rect x="4" y="106" width="352" height="36" rx="8" fill="#fde2e2"/>
+  <text x="14" y="129" font-size="12" font-family="monospace">ARP（Gi0/7）: .1 は 68:33 です</text><text x="346" y="129" font-size="13" text-anchor="end" font-weight="800">❌ 捨てる</text>
+</svg>
+<figcaption>図：DAI（ダイナミックARPインスペクション）のチェック</figcaption>
+</figure>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>DAI（Dynamic ARP Inspection）</dt><dd>非信頼ポートで受け取ったARPを、DHCPスヌーピングのバインディングテーブルと比べ、<b>合わないARPを捨てる</b>機能。DHCPスヌーピングが先に必要。</dd>
+  <dt>RAガード（RA Guard）</dt><dd>IPv6で、ルーターのふりをして「ゲートウェイはわたしです」という案内（RA：ルーター広告）を流すのを、<b>PC用のポートで止める</b>機能。</dd>
+</dl></div>
+
+<div class="table-wrap"><table>
+<tr><th>機能</th><th>守るもの</th><th>何と比べる？</th></tr>
+<tr><td>DHCPスヌーピング</td><td>ニセのDHCPサーバー</td><td>ポートが信頼か非信頼か</td></tr>
+<tr><td>DAI</td><td>ARPのなりすまし</td><td>DHCPスヌーピングの<b>バインディングテーブル</b></td></tr>
+<tr><td>RAガード</td><td>IPv6のニセのルーター</td><td>RAを出してよいポートかどうか</td></tr>
+<tr><td>ポートセキュリティ（9-5）</td><td>知らない機器の接続</td><td>登録したMACアドレス</td></tr>
+</table></div>
+
+<h2>CLIで練習しよう</h2>
+<p>SW1 の VLAN 10 で、DHCPスヌーピングとDAIを有効にします。本物のDHCPサーバーへは Gi0/24（上のルーター）を通ってつながっています。</p>
+<div class="cli" id="cli-l96"></div>
+
+<div class="box caution"><span class="box-label">つまずきポイント</span>
+<ul>
+  <li><b>信頼ポートの設定を忘れる</b>と、本物のDHCPサーバーの返事まで捨てられ、PCがアドレスをもらえません。</li>
+  <li>DAIは、<b>固定のIPアドレスを設定した機器</b>（名簿にのらない）のARPも捨ててしまいます。そうした機器には別の許可設定（ARP ACL）が必要です。</li>
+</ul></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>初期値はすべて<b>非信頼</b>。DHCPサーバー側・上のスイッチ側を <code>trust</code> にする</li>
+  <li>非信頼ポートでは、サーバーの返事（<b>Offer・Ack</b>）を捨てる</li>
+  <li>DAIは<b>バインディングテーブル</b>を使う → DHCPスヌーピングが前提</li>
+  <li>RAガード＝IPv6のRAを、PC用のポートで止める</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>DHCPスヌーピングで名簿を作り、DAIがその名簿でARPをチェックする</li>
+  <li>信頼するのは「本物がいる方向」のポートだけ</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="9-6"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+Anim.mount("anim-snoop", {
+  wait: 2600,
+  init: { "sn-disc": { show: false }, "sn-ok": { show: false }, "sn-ng": { show: false }, "sn-bind": { text: "" } },
+  steps: [
+    { cap: "SW1でDHCPスヌーピングを有効にしました。サーバーへ向かうポートだけを<b>信頼</b>にし、ほかは<b>非信頼</b>のままです。" },
+    { cap: "PCが「DHCPサーバーはいますか？」（Discover）と呼びかけます。全員あてなので、ニセのサーバーにも届きます。",
+      set: { "sn-disc": { show: true } } },
+    { cap: "本物のサーバーの返事（Offer）が<b>信頼ポート</b>から届きました。チェックなしで通します。",
+      set: { "sn-ok": { show: true } } },
+    { cap: "ニセのサーバーも返事をしました。でも<b>非信頼ポート</b>からサーバーの返事が来るのはおかしいので、<b>捨てます</b>。",
+      set: { "sn-ng": { show: true } } },
+    { cap: "PCは本物のサーバーからアドレスをもらいました。スイッチは、その結果を<b>名簿（バインディングテーブル）</b>に書き込みます。",
+      set: { "sn-disc": { show: false }, "sn-bind": { text: "名簿：Gi0/1 MAC…6801 = 192.168.10.21" } } }
+  ]
+});
+CLI.mount("cli-l96", {
+  prompt: "SW1#",
+  banner: "SW1 にログインしています。PCは Gi0/1〜Gi0/20、上のルーターは Gi0/24 です。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "SW1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "DHCPスヌーピングを有効にします。", hint: "<code>ip dhcp snooping</code>",
+      cmd: "ip dhcp snooping", explain: [["ip dhcp snooping", "DHCPスヌーピング機能をオン"]] },
+    { text: "見張る対象を VLAN 10 にします。", hint: "<code>ip dhcp snooping vlan 10</code>",
+      cmd: "ip dhcp snooping vlan 10", explain: [["ip dhcp snooping vlan 10", "VLAN 10 のDHCPを見張る（VLANの指定も必要）"]] },
+    { text: "DAI（ARPのチェック）も VLAN 10 で有効にします。", hint: "<code>ip arp inspection vlan 10</code>",
+      cmd: "ip arp inspection vlan 10", explain: [["ip arp inspection vlan 10", "VLAN 10 のARPを名簿と照らし合わせる"]] },
+    { text: "本物のサーバーの方向にある Gi0/24 の設定に入ります。", hint: "<code>interface g0/24</code>",
+      cmd: "interface g0/24", prompt: "SW1(config-if)#", explain: [["interface g0/24", "上のルーターへのポート"]] },
+    { text: "Gi0/24 を、DHCPスヌーピングの信頼ポートにします。", hint: "<code>ip dhcp snooping trust</code>",
+      cmd: "ip dhcp snooping trust", explain: [["ip dhcp snooping trust", "このポートから来るサーバーの返事は通す"]] },
+    { text: "Gi0/24 を、DAIでも信頼ポートにします。", hint: "<code>ip arp inspection trust</code>",
+      cmd: "ip arp inspection trust", explain: [["ip arp inspection trust", "このポートのARPはチェックしない（ゲートウェイのARPを止めないため）"]] },
+    { text: "PC用の Gi0/1 の設定に入ります。", hint: "<code>interface g0/1</code>",
+      cmd: "interface g0/1", prompt: "SW1(config-if)#", explain: [["interface g0/1", "PCのポート（非信頼のまま）"]] },
+    { text: "Gi0/1 で受け取るDHCPのメッセージを、1秒に10個までにします。", hint: "<code>ip dhcp snooping limit rate 10</code>",
+      cmd: "ip dhcp snooping limit rate 10", explain: [["ip dhcp snooping limit rate 10", "1秒に10個を超えたら、ポートを止める（アドレスを使い切らせる攻撃の対策）"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "SW1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "（PCがアドレスをもらったあと）名簿を確認します。", hint: "<code>show ip dhcp snooping binding</code>",
+      cmd: "show ip dhcp snooping binding",
+      output:
+"MacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface\n" +
+"------------------  ---------------  ----------  -------------  ----  ------------------\n" +
+"00:50:79:66:68:01   192.168.10.21    86250       dhcp-snooping   10    GigabitEthernet0/1\n" +
+"Total number of bindings: 1",
+      explain: [["show ip dhcp snooping binding", "DHCPスヌーピングの名簿"]],
+      note: "<b>どのポート（Gi0/1）の・どのMACに・どのIPを</b>貸したかが記録されています。DAIはこの表を使ってARPをチェックします。" }
+  ]
+});
+</script>
+</body>
+</html>

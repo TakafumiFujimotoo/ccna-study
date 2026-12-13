@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9-2 VPN（IPsec） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="9-2">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-2</span><span class="badge">⏱ 約15分</span><span class="badge">アニメーション</span></div>
+<h1>9-2 VPN（IPsec）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>VPNが何を守るしくみなのかを説明できる</li>
+    <li>サイト間VPNとリモートアクセスVPNの違いがわかる</li>
+    <li>IPsecが提供する4つの守り（機密性・完全性・認証・リプレイ防止）を言える</li>
+  </ul>
+</div>
+
+<div class="talk"><p>本社と支店をつなぐのに専用の線を引くと高くつきます。そこで、誰でも使える<b>インターネット</b>の上に、<b>自分たち専用のトンネル</b>を作るのがVPNです。v2.0では、IPsecのリモートアクセスVPNとサイト間VPNの説明ができることが求められます（設定は出題範囲外です）。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>大事な書類を、人通りの多い道（インターネット）で運ぶとします。そのまま持ち歩くと、誰かにのぞかれるかもしれません。そこで、書類を<b>鍵付きのアタッシュケース</b>に入れて運びます。ケースの外には「本社行き」という荷札だけ。中身を開けられるのは、鍵を持つ相手だけです。これが VPN（IPsec）です。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>VPN（Virtual Private Network）</dt><dd>インターネットなどの共用の通信路の上に、暗号化した<b>仮想の専用線</b>（トンネル）を作るしくみ。</dd>
+  <dt>IPsec</dt><dd>IPの通信を暗号化・認証するための仕組みのセット。VPNでよく使われる。</dd>
+  <dt>トンネル（Tunnel）</dt><dd>元のパケットを丸ごと包んで、別の見出し（IPヘッダー）を付けて運ぶこと。</dd>
+</dl></div>
+
+<h2>トンネルの中で何が起きる？</h2>
+<div class="anim" id="anim-vpn">
+  <div class="anim-head">アニメーション：IPsecでパケットを包んで運ぶ</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 200" role="img" aria-label="PC-Aのパケットを、ルーターR1が暗号化して包み、インターネットを通してR2が元に戻し、PC-Bに届けるアニメーション" class="svg-text">
+    <path d="M150 120 C170 100 190 100 210 120" stroke="#e07a2e" stroke-width="10" fill="none" opacity=".25"/>
+    <path d="M52 120 H300" stroke="#334155" stroke-width="3"/>
+    <rect x="88" y="112" width="184" height="16" rx="8" fill="none" stroke="#e07a2e" stroke-width="2" stroke-dasharray="5 4"/>
+    <use href="#ic-pc" x="4" y="100" width="48" height="36"/>
+    <use href="#ic-router" x="66" y="100" width="48" height="36"/>
+    <use href="#ic-cloud" x="148" y="96" width="64" height="44"/>
+    <use href="#ic-router" x="246" y="100" width="48" height="36"/>
+    <use href="#ic-pc" x="308" y="100" width="48" height="36"/>
+    <g font-size="12" font-weight="700" text-anchor="middle"><text x="28" y="154">PC-A</text><text x="90" y="154">R1</text><text x="180" y="154">インターネット</text><text x="270" y="154">R2</text><text x="332" y="154">PC-B</text></g>
+    <text x="180" y="174" font-size="12" text-anchor="middle" fill="#e07a2e" font-weight="700">点線＝IPsecトンネル</text>
+    <g id="vp-pkt"><rect x="4" y="20" width="96" height="44" rx="8" fill="#e8f1ff" stroke="#0f3d91" class="a-fill"/>
+      <text class="a-text" x="52" y="38" font-size="12" text-anchor="middle" font-weight="800">元のデータ</text>
+      <text id="vp-sub" x="52" y="56" font-size="11" text-anchor="middle">A→B</text></g>
+    <text id="vp-cap" x="180" y="194" font-size="12" text-anchor="middle" fill="#0f3d91" font-weight="700"></text>
+  </svg>
+  </div>
+</div>
+
+<h2>2種類のVPN</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 230" role="img" aria-label="上はサイト間VPNで本社と支店のルーター同士がトンネルを張る。下はリモートアクセスVPNで、自宅のPCのソフトが本社の機器とトンネルを張る" class="svg-text">
+  <text x="4" y="16" font-size="13" font-weight="800" fill="#0f3d91">① サイト間VPN（Site-to-Site）</text>
+  <use href="#ic-pc" x="4" y="34" width="40" height="30"/><use href="#ic-router" x="56" y="32" width="46" height="34"/>
+  <use href="#ic-cloud" x="150" y="28" width="60" height="42"/>
+  <use href="#ic-router" x="258" y="32" width="46" height="34"/><use href="#ic-pc" x="316" y="34" width="40" height="30"/>
+  <path d="M102 50 H258" stroke="#e07a2e" stroke-width="3" stroke-dasharray="6 4"/>
+  <g font-size="12" text-anchor="middle"><text x="54" y="84">支店</text><text x="306" y="84">本社</text></g>
+  <text x="180" y="100" font-size="12" text-anchor="middle" fill="#5b6475">ルーター同士がトンネルを作る。PCは何もしない</text>
+
+  <text x="4" y="134" font-size="13" font-weight="800" fill="#0f3d91">② リモートアクセスVPN（Remote Access）</text>
+  <use href="#ic-laptop" x="16" y="150" width="50" height="36"/>
+  <use href="#ic-cloud" x="150" y="146" width="60" height="42"/>
+  <use href="#ic-firewall" x="262" y="148" width="42" height="40"/><use href="#ic-server" x="316" y="146" width="40" height="42"/>
+  <path d="M66 168 H262" stroke="#e07a2e" stroke-width="3" stroke-dasharray="6 4"/>
+  <g font-size="12" text-anchor="middle"><text x="42" y="202">自宅・出張先</text><text x="306" y="202">本社</text></g>
+  <text x="180" y="222" font-size="12" text-anchor="middle" fill="#5b6475">PCのVPNソフト（クライアント）が、必要なときに接続</text>
+</svg>
+<figcaption>図：サイト間VPN と リモートアクセスVPN</figcaption>
+</figure>
+
+<div class="table-wrap"><table>
+<tr><th></th><th>サイト間VPN</th><th>リモートアクセスVPN</th></tr>
+<tr><td>つなぐもの</td><td>拠点のネットワーク同士</td><td>1台の端末と拠点</td></tr>
+<tr><td>トンネルを作る機器</td><td>両端のルーターやファイアウォール</td><td>端末のVPNソフト と 拠点のVPN機器</td></tr>
+<tr><td>端末の準備</td><td>不要（いつも通り通信するだけ）</td><td>VPNソフトが必要</td></tr>
+<tr><td>接続のタイミング</td><td>常時つながっている</td><td>使う人が必要なときに接続</td></tr>
+</table></div>
+
+<h2>IPsecの4つの守り</h2>
+<div class="table-wrap"><table>
+<tr><th>守り</th><th>ひとことで言うと</th><th>代表的な方式</th></tr>
+<tr><td><b>機密性</b>（Confidentiality）</td><td>中身を見られない（暗号化）</td><td>AES</td></tr>
+<tr><td><b>完全性</b>（Integrity）</td><td>途中で書き換えられていない</td><td>SHA（ハッシュ）</td></tr>
+<tr><td><b>認証</b>（Authentication）</td><td>相手が本物である</td><td>事前共有鍵（PSK）、証明書</td></tr>
+<tr><td><b>リプレイ防止</b>（Anti-replay）</td><td>盗んだパケットの使い回しを防ぐ</td><td>通し番号のチェック</td></tr>
+</table></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>ESP</dt><dd>IPsecで<b>暗号化と改ざんチェックの両方</b>をする方式。VPNでは普通こちらを使う。</dd>
+  <dt>AH</dt><dd>改ざんチェックだけをする方式。<b>暗号化はしない</b>。</dd>
+  <dt>IKE</dt><dd>通信を始める前に、両端で「どの暗号を使うか」「鍵は何か」を安全に決めるための手順。</dd>
+</dl></div>
+
+<div class="box caution"><span class="box-label">ちょっと補足</span>
+<p>IPsecだけでは、OSPFなどのマルチキャストの通信を運べません。そこで、まず <b>GRE</b> というシンプルなトンネルで包み、それを IPsec で暗号化する「<b>GRE over IPsec</b>」という組み合わせもよく使われます。GRE自体は暗号化しない点に注意しましょう。</p></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>サイト間VPN：<b>ルーター同士</b>、常時接続、端末はVPNを意識しない</li>
+  <li>リモートアクセスVPN：<b>端末のVPNソフト</b>から、必要なときに接続</li>
+  <li>IPsecの守り：<b>機密性・完全性・認証・リプレイ防止</b></li>
+  <li>ESP＝暗号化あり、AH＝暗号化なし、GRE＝暗号化なし</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>VPNは、インターネットの上に暗号化されたトンネルを作る</li>
+  <li>拠点同士ならサイト間、人と拠点ならリモートアクセス</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="9-2"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script>
+Anim.mount("anim-vpn", {
+  wait: 2600,
+  init: { "vp-pkt": { x: 0, text: "元のデータ", fill: "#e8f1ff" }, "vp-sub": { text: "A→B" }, "vp-cap": { text: "" } },
+  steps: [
+    { cap: "PC-Aが、PC-Bあてのデータを送ります。PC-Aは、VPNのことを何も知りません。",
+      set: { "vp-cap": { text: "普通に送るだけ" } } },
+    { cap: "R1がデータを受け取り、<b>丸ごと暗号化</b>して、外側に「R1 → R2」という新しい見出しを付けます。",
+      set: { "vp-pkt": { x: 60, text: "🔒 暗号化", fill: "#ffe2c7" }, "vp-sub": { text: "外側：R1→R2" }, "vp-cap": { text: "包んで鍵をかける" } } },
+    { cap: "インターネットを通ります。途中でのぞかれても、見えるのは外側の見出しだけ。<b>中身は読めません</b>。",
+      set: { "vp-pkt": { x: 132, text: "🔒 中身は秘密", fill: "#ffe2c7" }, "vp-sub": { text: "外側：R1→R2" }, "vp-cap": { text: "盗み見・書き換えから守る" } } },
+    { cap: "R2が受け取り、<b>書き換えられていないか確認</b>してから、鍵で中身を元に戻します（復号）。",
+      set: { "vp-pkt": { x: 196, text: "🔓 復号", fill: "#dcf3e7" }, "vp-sub": { text: "中身：A→B" }, "vp-cap": { text: "外側を外して元に戻す" } } },
+    { cap: "元のデータがPC-Bに届きました。PC-Bから見ると、普通の通信と同じです。",
+      set: { "vp-pkt": { x: 256, text: "元のデータ", fill: "#e8f1ff" }, "vp-sub": { text: "A→B" }, "vp-cap": { text: "到着！" } } }
+  ]
+});
+</script>
+</body>
+</html>

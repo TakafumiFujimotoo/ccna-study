@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9-4 ACL②（拡張ACL・名前付きACL） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="9-4">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-4</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>9-4 ACL②（拡張ACL・名前付きACL）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>拡張ACLの1行を、部品ごとに読み書きできる</li>
+    <li>よく使うポート番号を覚える</li>
+    <li>名前付きACLで、行の追加・削除ができる</li>
+    <li>拡張ACLを「送信元の近く」に置く理由がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>標準ACLは「誰から来たか」しか見られませんでした。拡張ACLなら「<b>誰から・誰へ・何の通信か</b>」まで細かく指定できます。「Webだけ通して、それ以外は通さない」といったルールが作れるのです。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>標準ACLは「差出人だけを見る郵便係」。拡張ACLは「差出人・あて先・<b>荷物の種類</b>（手紙か小包か）・<b>あて先の部署</b>まで見る郵便係」です。チェックが細かいぶん、いらない荷物を<b>出発してすぐ</b>（送信元の近く）で止められます。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>拡張ACL（Extended ACL）</dt><dd>プロトコル・送信元・宛先・ポート番号まで見て判断するACL。番号は 100〜199、2000〜2699。</dd>
+  <dt>名前付きACL（Named ACL）</dt><dd>番号の代わりに名前を付けたACL。行番号（シーケンス番号）を使って、途中に行を入れたり1行だけ消したりできる。</dd>
+</dl></div>
+
+<h2>拡張ACLの1行を分解する</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 200" role="img" aria-label="permit tcp 192.168.1.0 0.0.0.255 host 10.0.0.5 eq 443 を、動作・プロトコル・送信元・宛先・ポートの部品に分けた図" class="svg-text">
+  <g font-family="monospace" font-size="14" font-weight="800">
+    <rect x="4" y="10" width="64" height="30" rx="6" fill="#dcf3e7"/><text x="36" y="31" text-anchor="middle">permit</text>
+    <rect x="72" y="10" width="40" height="30" rx="6" fill="#e8f1ff"/><text x="92" y="31" text-anchor="middle">tcp</text>
+    <rect x="116" y="10" width="240" height="30" rx="6" fill="#fff1cc"/><text x="236" y="31" text-anchor="middle">192.168.1.0 0.0.0.255</text>
+    <rect x="4" y="50" width="160" height="30" rx="6" fill="#fde2e2"/><text x="84" y="71" text-anchor="middle">host 10.0.0.5</text>
+    <rect x="168" y="50" width="76" height="30" rx="6" fill="#efe4ff"/><text x="206" y="71" text-anchor="middle">eq 443</text>
+  </g>
+  <g font-size="13">
+    <rect x="10" y="96" width="14" height="14" rx="3" fill="#dcf3e7"/><text x="30" y="108">動作：permit（許可）／deny（拒否）</text>
+    <rect x="10" y="118" width="14" height="14" rx="3" fill="#e8f1ff"/><text x="30" y="130">プロトコル：ip（全部）・tcp・udp・icmp など</text>
+    <rect x="10" y="140" width="14" height="14" rx="3" fill="#fff1cc"/><text x="30" y="152">送信元（＋ワイルドカード）</text>
+    <rect x="10" y="162" width="14" height="14" rx="3" fill="#fde2e2"/><text x="30" y="174">宛先（＋ワイルドカード／host／any）</text>
+    <rect x="10" y="184" width="14" height="14" rx="3" fill="#efe4ff"/><text x="30" y="196">宛先ポート：eq 443（HTTPS）</text>
+  </g>
+</svg>
+<figcaption>図：「192.168.1.0/24 から 10.0.0.5 への HTTPS を許可」</figcaption>
+</figure>
+<p>順番は必ず <b>動作 → プロトコル → 送信元 → 宛先 → ポート</b>。<code>eq</code> は「equal（等しい）」です。ほかに <code>gt</code>（より大きい）、<code>lt</code>（より小さい）、<code>neq</code>（等しくない）、<code>range 20 21</code>（範囲）があります。</p>
+<p class="note">ポートは、その前に書いたアドレスに付きます。宛先の後ろに書けば宛先ポート、送信元の後ろに書けば送信元ポートです。普通は宛先ポートで指定します。</p>
+
+<h2>覚えておきたいポート番号</h2>
+<div class="table-wrap"><table>
+<tr><th>番号</th><th>サービス</th><th>TCP/UDP</th></tr>
+<tr><td>20・21</td><td>FTP（データ・制御）</td><td>TCP</td></tr>
+<tr><td>22</td><td>SSH・SCP・SFTP</td><td>TCP</td></tr>
+<tr><td>23</td><td>Telnet</td><td>TCP</td></tr>
+<tr><td>25</td><td>SMTP（メール送信）</td><td>TCP</td></tr>
+<tr><td>49</td><td>TACACS+</td><td>TCP</td></tr>
+<tr><td>53</td><td>DNS</td><td>UDP（大きいときTCP）</td></tr>
+<tr><td>67・68</td><td>DHCP（サーバー・クライアント）</td><td>UDP</td></tr>
+<tr><td>69</td><td>TFTP</td><td>UDP</td></tr>
+<tr><td>80</td><td>HTTP</td><td>TCP</td></tr>
+<tr><td>123</td><td>NTP</td><td>UDP</td></tr>
+<tr><td>161・162</td><td>SNMP（エージェント・Trap）</td><td>UDP</td></tr>
+<tr><td>443</td><td>HTTPS</td><td>TCP</td></tr>
+<tr><td>514</td><td>Syslog</td><td>UDP</td></tr>
+<tr><td>1812・1813</td><td>RADIUS</td><td>UDP</td></tr>
+</table></div>
+
+<h2>拡張ACLは「送信元の近く」に置く</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 150" role="img" aria-label="拡張ACLは送信元の近くに、標準ACLは宛先の近くに置く図" class="svg-text">
+  <use href="#ic-pc" x="4" y="50" width="46" height="34"/>
+  <use href="#ic-router" x="80" y="48" width="50" height="36"/>
+  <use href="#ic-router" x="160" y="48" width="50" height="36"/>
+  <use href="#ic-router" x="240" y="48" width="50" height="36"/>
+  <use href="#ic-server" x="312" y="44" width="44" height="44"/>
+  <path d="M50 66 H80 M130 66 H160 M210 66 H240 M290 66 H312" stroke="#334155" stroke-width="3"/>
+  <g font-size="12" font-weight="700" text-anchor="middle"><text x="27" y="102">送信元</text><text x="105" y="102">R1</text><text x="185" y="102">R2</text><text x="265" y="102">R3</text><text x="334" y="102">宛先</text></g>
+  <rect x="82" y="16" width="100" height="24" rx="6" fill="#dcf3e7" stroke="#2e8b57"/><text x="132" y="33" font-size="12" text-anchor="middle" font-weight="700">拡張ACLはここ</text>
+  <rect x="210" y="16" width="100" height="24" rx="6" fill="#fff1cc" stroke="#d4a017"/><text x="260" y="33" font-size="12" text-anchor="middle" font-weight="700">標準ACLはここ</text>
+  <text x="180" y="126" font-size="12" text-anchor="middle">拡張：宛先まで分かるので、早く止めて回線のムダを防ぐ</text>
+  <text x="180" y="144" font-size="12" text-anchor="middle">標準：送信元しか分からないので、止めすぎないよう宛先側</text>
+</svg>
+<figcaption>図：ACLを置く場所</figcaption>
+</figure>
+
+<h2>名前付きACLなら、あとから直しやすい</h2>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>ip access-list extended TO-SERVER</td><td>TO-SERVER という名前の拡張ACLを作り、設定モード（config-ext-nacl）に入る</td></tr>
+<tr><td>permit tcp 192.168.1.0 0.0.0.255 host 10.0.0.5 eq 443</td><td>行を追加。番号は自動で 10、20、30…と付く</td></tr>
+<tr><td>15 permit tcp host 192.168.1.50 host 10.0.0.5 eq 22</td><td>行番号を付けると、<b>10 と 20 の間</b>に入れられる</td></tr>
+<tr><td>no 30</td><td>30番の行だけを消す</td></tr>
+<tr><td>ip access-list standard ADMIN</td><td>名前付きの標準ACLも作れる</td></tr>
+<tr><td>ip access-group TO-SERVER in</td><td>（インターフェースで）名前で適用する</td></tr>
+</table></div>
+<div class="box caution"><span class="box-label">番号付きACLで「no」は危険</span>
+<p>番号付きACLで <code>no access-list 110 deny …</code> と1行だけ消そうとすると、古い機器では<b>ACL 110 全体が消えて</b>しまうことがあります。行の修正は名前付きACL（または行番号）で行うのが安全です。</p></div>
+
+<h2>CLIで練習しよう</h2>
+<p>PC側（192.168.1.0/24）からサーバー 10.0.0.5 へは、<b>HTTPSとping だけ</b>を許可し、そのほかのサーバーあての通信は拒否します。サーバー以外への通信は自由です。管理者PC（192.168.1.50）だけは SSH も許可します。</p>
+<div class="cli" id="cli-l94"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>拡張ACL：番号 <b>100〜199・2000〜2699</b>、<b>送信元の近く</b>に置く</li>
+  <li>書く順は <b>動作・プロトコル・送信元・宛先・ポート</b></li>
+  <li>ポートを指定するなら、プロトコルは <code>tcp</code> か <code>udp</code>（<code>ip</code> ではポートを書けない）</li>
+  <li>最後の <code>permit ip any any</code> がないと、ほかの通信もすべて止まる</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>拡張ACLは「誰から・誰へ・何の通信か」を細かく指定できる</li>
+  <li>名前付きACLなら、行番号で追加・削除ができて直しやすい</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="9-4"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l94", {
+  prompt: "R1#",
+  banner: "R1 にログインしています。G0/0 が PC側（192.168.1.0/24）です。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "TO-SERVER という名前の拡張ACLを作ります。", hint: "<code>ip access-list extended TO-SERVER</code>",
+      cmd: "ip access-list extended TO-SERVER", prompt: "R1(config-ext-nacl)#",
+      explain: [["ip access-list extended", "名前付きの拡張ACLを作る"], ["TO-SERVER", "ACLの名前（大文字小文字は区別される）"]] },
+    { text: "PCのネットワークから、サーバー 10.0.0.5 への HTTPS（TCP 443）を許可します。", hint: "<code>permit tcp 192.168.1.0 0.0.0.255 host 10.0.0.5 eq 443</code>",
+      cmd: "permit tcp 192.168.1.0 0.0.0.255 host 10.0.0.5 eq 443",
+      explain: [["permit tcp", "TCPの通信を許可"], ["192.168.1.0 0.0.0.255", "送信元：PCのネットワーク"], ["host 10.0.0.5", "宛先：サーバー1台"], ["eq 443", "宛先ポートが443（HTTPS）"]] },
+    { text: "同じくサーバーへの ping（ICMP）を許可します。", hint: "<code>permit icmp 192.168.1.0 0.0.0.255 host 10.0.0.5</code>",
+      cmd: "permit icmp 192.168.1.0 0.0.0.255 host 10.0.0.5",
+      explain: [["permit icmp", "pingなどのICMPを許可"], ["192.168.1.0 0.0.0.255 host 10.0.0.5", "送信元と宛先"]] },
+    { text: "それ以外の、サーバーあての通信はすべて拒否します。", hint: "<code>deny ip any host 10.0.0.5</code>",
+      cmd: "deny ip any host 10.0.0.5",
+      explain: [["deny ip", "IPの通信すべてを拒否"], ["any", "送信元：誰でも"], ["host 10.0.0.5", "宛先：サーバー"]] },
+    { text: "サーバー以外への通信はすべて許可します（これがないと暗黙の拒否で全部止まる）。", hint: "<code>permit ip any any</code>",
+      cmd: "permit ip any any",
+      explain: [["permit ip any any", "どこからどこへでも、すべて許可"]] },
+    { text: "管理者PC 192.168.1.50 からサーバーへの SSH（TCP 22）を、<b>行番号15</b>として追加します（30番の deny より前に入れたい）。", hint: "<code>15 permit tcp host 192.168.1.50 host 10.0.0.5 eq 22</code>",
+      cmd: "15 permit tcp host 192.168.1.50 host 10.0.0.5 eq 22",
+      explain: [["15", "行番号。10と20の間に入る"], ["permit tcp host 192.168.1.50", "送信元：管理者PC"], ["host 10.0.0.5 eq 22", "宛先：サーバーのSSH"]] },
+    { text: "ACLの設定を抜けます。", hint: "<code>exit</code>",
+      cmd: "exit", prompt: "R1(config)#", explain: [["exit", "グローバル設定モードへ戻る"]] },
+    { text: "送信元に近い G0/0 の設定に入ります。", hint: "<code>interface g0/0</code>",
+      cmd: "interface g0/0", prompt: "R1(config-if)#", explain: [["interface g0/0", "PC側のインターフェース"]] },
+    { text: "TO-SERVER を、G0/0 に<b>入ってくる</b>向きに適用します。", hint: "<code>ip access-group TO-SERVER in</code>",
+      cmd: "ip access-group TO-SERVER in",
+      explain: [["ip access-group TO-SERVER", "名前でACLを指定"], ["in", "PCから入ってくる通信を調べる"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "ACLの中身を確認します。", hint: "<code>show access-lists</code>",
+      cmd: "show access-lists",
+      output:
+"Extended IP access list TO-SERVER\n" +
+"    10 permit tcp 192.168.1.0 0.0.0.255 host 10.0.0.5 eq 443\n" +
+"    15 permit tcp host 192.168.1.50 host 10.0.0.5 eq 22\n" +
+"    20 permit icmp 192.168.1.0 0.0.0.255 host 10.0.0.5\n" +
+"    30 deny ip any host 10.0.0.5\n" +
+"    40 permit ip any any",
+      explain: [["show access-lists", "すべてのACLの中身"]],
+      note: "15番が10と20の間に入りました。<code>eq 443</code> は機器によって <code>eq https</code>、<code>eq 22</code> は <code>eq ssh</code> のように名前で表示されることもあります。" }
+  ]
+});
+</script>
+</body>
+</html>

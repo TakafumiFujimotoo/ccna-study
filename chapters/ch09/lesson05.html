@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9-5 スイッチのセキュリティ①（ポートセキュリティ・ストーム制御） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="9-5">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-5</span><span class="badge">⏱ 約20分</span><span class="badge">アニメーション</span><span class="badge">CLI演習</span></div>
+<h1>9-5 スイッチのセキュリティ①（ポートセキュリティ・ストーム制御）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>ポートセキュリティで、つないでよい機器を制限できる</li>
+    <li>違反したときの3つの動き（protect・restrict・shutdown）を区別できる</li>
+    <li>err-disabled になったポートを元に戻せる</li>
+    <li>ストーム制御の役割がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>会社の壁にあるLANの差し込み口。誰かが<b>自分のPCや、勝手に持ち込んだ機器</b>をつないだらどうなるでしょう？ スイッチには、こうした「知らない機器」を防ぐ機能があります。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>マンションの<b>駐車場</b>を思い浮かべてください。1台分の区画に「登録した車だけ駐車OK」というルールがあります。知らない車がとめられたら、管理人は「注意だけ」「記録して注意」「<b>区画ごと閉鎖</b>」のどれかで対応します。閉鎖した区画は、管理人が開けるまで使えません。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>ポートセキュリティ（Port Security）</dt><dd>スイッチのポートごとに、<b>つないでよいMACアドレス</b>とその数を決める機能。</dd>
+  <dt>スティッキー（Sticky）</dt><dd>最初につながった機器のMACアドレスを自動で覚えて、設定として「貼り付ける」方法。</dd>
+  <dt>err-disabled</dt><dd>エラーのためにスイッチが<b>自動で止めた</b>ポートの状態。管理者が戻すまで使えない。</dd>
+</dl></div>
+
+<h2>知らない機器をつなぐと…</h2>
+<div class="anim" id="anim-psec">
+  <div class="anim-head">アニメーション：ポートセキュリティ（最大1台・shutdown）</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 230" role="img" aria-label="登録したPCは通信でき、知らないノートPCをつなぐとポートがerr-disabledになるアニメーション" class="svg-text">
+    <use href="#ic-switch" x="20" y="14" width="80" height="44"/>
+    <text x="60" y="74" font-size="13" font-weight="700" text-anchor="middle">SW1</text>
+    <path d="M60 80 V150" stroke="#334155" stroke-width="3"/>
+    <g id="ps-port"><rect class="a-fill" x="10" y="90" width="100" height="26" rx="6" fill="#e2e8f0" stroke="#334155"/>
+      <text class="a-text" x="60" y="108" font-size="12" text-anchor="middle" font-weight="800">Gi0/5：待機中</text></g>
+    <g id="ps-pc"><use href="#ic-pc" x="34" y="150" width="54" height="40"/><text x="60" y="206" font-size="12" text-anchor="middle" font-weight="700">登録PC（…6801）</text></g>
+    <g id="ps-lap"><use href="#ic-laptop" x="34" y="150" width="54" height="40"/><text x="60" y="206" font-size="12" text-anchor="middle" font-weight="700" fill="#c2410c">持ち込みPC（…cccc）</text></g>
+    <rect x="132" y="14" width="222" height="86" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="142" y="34" font-size="12" font-weight="800" fill="#0f3d91">Gi0/5 の設定</text>
+    <g font-size="12" font-family="monospace"><text x="142" y="54">maximum 1</text><text x="142" y="72">mac-address sticky</text><text x="142" y="90">violation shutdown</text></g>
+    <rect x="132" y="112" width="222" height="56" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="142" y="132" font-size="12" font-weight="800" fill="#0f3d91">覚えたMACアドレス</text>
+    <text id="ps-mac" x="142" y="154" font-size="13" font-family="monospace" font-weight="700"></text>
+    <text id="ps-msg" x="244" y="198" font-size="13" text-anchor="middle" font-weight="800" fill="#c2410c"></text>
+  </svg>
+  </div>
+</div>
+
+<h2>違反したときの3つのモード</h2>
+<div class="table-wrap"><table>
+<tr><th>モード</th><th>知らない機器の通信</th><th>ログ・カウント</th><th>ポート</th></tr>
+<tr><td><b>protect</b></td><td>捨てる</td><td>しない（気づけない）</td><td>使える</td></tr>
+<tr><td><b>restrict</b></td><td>捨てる</td><td><b>する</b>（Syslog・違反カウント）</td><td>使える</td></tr>
+<tr><td><b>shutdown</b>（初期値）</td><td>捨てる</td><td>する</td><td><b>err-disabled で止まる</b></td></tr>
+</table></div>
+<p class="note">どのモードでも、登録した機器の通信はそのまま通ります（shutdown では、ポートが止まるので登録した機器も通信できなくなります）。</p>
+
+<h2>err-disabled から戻す</h2>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>show interfaces status err-disabled</td><td>止まっているポートの一覧</td></tr>
+<tr><td>interface g0/5 → shutdown → no shutdown</td><td>原因の機器を外してから、いったん止めて再開する（手動で戻す）</td></tr>
+<tr><td>errdisable recovery cause psecure-violation<br>errdisable recovery interval 300</td><td>ポートセキュリティ違反で止まったポートを、300秒後に自動で戻す</td></tr>
+</table></div>
+
+<h2>ストーム制御</h2>
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>ストーム制御（Storm Control）</dt><dd>ブロードキャストなどの「全員あて」の通信が、ポートの帯域の決めた割合を超えたら、超えた分を捨てる（または、ポートを止める）機能。ループや故障した機器による<b>洪水</b>から守る。</dd>
+</dl></div>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>storm-control broadcast level 20.00</td><td>ブロードキャストが帯域の20%を超えたら、超えた分を捨てる</td></tr>
+<tr><td>storm-control multicast level 30.00</td><td>マルチキャストにも同じように制限</td></tr>
+<tr><td>storm-control action trap</td><td>超えたら、SNMPのTrapで知らせる（<code>shutdown</code> ならポートを止める）</td></tr>
+</table></div>
+
+<h2>そのほかのスイッチの守り方</h2>
+<ul>
+  <li>使っていないポートは <code>shutdown</code> し、使わない専用のVLANに入れておく</li>
+  <li>PC用のポートは <code>switchport mode access</code> で固定し、<code>switchport nonegotiate</code> でDTP（トランクの自動交渉）を止める</li>
+  <li>ネイティブVLANを VLAN 1 から、使っていない番号に変える</li>
+</ul>
+
+<h2>CLIで練習しよう</h2>
+<p>SW1の Gi0/5 に、最大2台までの機器（PCとIP電話）だけをつなげるようにします。違反したら通信を捨てて記録します（ポートは止めない）。</p>
+<div class="cli" id="cli-l95"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>ポートセキュリティは <b>アクセスポート</b>で使う（<code>switchport mode access</code> が先に必要）</li>
+  <li>初期値：<b>最大1台・violation shutdown</b></li>
+  <li><b>protect＝記録なし／restrict＝記録あり／shutdown＝err-disabled</b></li>
+  <li>sticky で覚えたMACは running-config に入る（保存しないと再起動で消える）</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>ポートセキュリティで「つないでよい機器」を決める</li>
+  <li>ストーム制御で「全員あて」の洪水を止める</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="9-5"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+Anim.mount("anim-psec", {
+  wait: 2600,
+  init: { "ps-port": { text: "Gi0/5：待機中", fill: "#e2e8f0" }, "ps-pc": { show: false }, "ps-lap": { show: false }, "ps-mac": { text: "（まだなし）" }, "ps-msg": { text: "" } },
+  steps: [
+    { cap: "Gi0/5 に、「最大1台・最初の機器を自動で覚える・違反したら止める」設定をしました。" },
+    { cap: "社員のPCをつなぎました。最初の機器なので、MACアドレスを<b>覚えて</b>登録します（sticky）。",
+      set: { "ps-pc": { show: true }, "ps-port": { text: "Gi0/5：通信OK", fill: "#dcf3e7" }, "ps-mac": { text: "0050.7966.6801" }, "ps-msg": { text: "" } } },
+    { cap: "誰かがPCのケーブルを抜いて、<b>持ち込んだノートPC</b>をつなぎました。MACアドレスが登録と違います。",
+      set: { "ps-pc": { show: false }, "ps-lap": { show: true }, "ps-msg": { text: "⚠ 知らないMAC！" } } },
+    { cap: "違反です！ violation shutdown なので、ポートを <b>err-disabled</b> にして止めます。持ち込みPCは通信できません。",
+      set: { "ps-port": { text: "err-disabled", fill: "#fde2e2" }, "ps-msg": { text: "ポートを閉鎖" } } },
+    { cap: "管理者が持ち込みPCを外して、元のPCをつなぎ直し、<code>shutdown</code> → <code>no shutdown</code> でポートを再開しました。",
+      set: { "ps-lap": { show: false }, "ps-pc": { show: true }, "ps-port": { text: "Gi0/5：通信OK", fill: "#dcf3e7" }, "ps-msg": { text: "" } } }
+  ]
+});
+CLI.mount("cli-l95", {
+  prompt: "SW1#",
+  banner: "SW1 にログインしています。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "SW1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "Gi0/5 の設定に入ります。", hint: "<code>interface g0/5</code>",
+      cmd: "interface g0/5", prompt: "SW1(config-if)#", explain: [["interface g0/5", "Gi0/5 の設定へ"]] },
+    { text: "アクセスポートに固定します（ポートセキュリティの前提）。", hint: "<code>switchport mode access</code>",
+      cmd: "switchport mode access", explain: [["switchport mode access", "アクセスポートに固定"]] },
+    { text: "ポートセキュリティを有効にします。", hint: "<code>switchport port-security</code>",
+      cmd: "switchport port-security", explain: [["switchport port-security", "ポートセキュリティを有効にする（これを忘れると、ほかの設定が働かない）"]] },
+    { text: "つないでよい機器を最大2台にします。", hint: "<code>switchport port-security maximum 2</code>",
+      cmd: "switchport port-security maximum 2", explain: [["maximum 2", "MACアドレスを2つまで"]] },
+    { text: "最初につながった機器のMACアドレスを自動で覚えるようにします。", hint: "<code>switchport port-security mac-address sticky</code>",
+      cmd: "switchport port-security mac-address sticky", explain: [["mac-address sticky", "覚えたMACを設定に貼り付ける"]] },
+    { text: "違反したら、捨てて記録する（ポートは止めない）モードにします。", hint: "<code>switchport port-security violation restrict</code>",
+      cmd: "switchport port-security violation restrict", explain: [["violation restrict", "違反した通信を捨て、ログとカウントを残す"]] },
+    { text: "ブロードキャストが帯域の20%を超えたら捨てるようにします。", hint: "<code>storm-control broadcast level 20.00</code>",
+      cmd: "storm-control broadcast level 20.00", explain: [["storm-control broadcast", "ブロードキャストを制限"], ["level 20.00", "帯域の20%まで"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "SW1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "（PCをつないだあと）ポートセキュリティの状態を確認します。", hint: "<code>show port-security interface g0/5</code>",
+      cmd: "show port-security interface g0/5",
+      output:
+"Port Security              : Enabled\n" +
+"Port Status                : Secure-up\n" +
+"Violation Mode             : Restrict\n" +
+"Maximum MAC Addresses      : 2\n" +
+"Total MAC Addresses        : 1\n" +
+"Sticky MAC Addresses       : 1\n" +
+"Last Source Address:Vlan   : 0050.7966.6801:10\n" +
+"Security Violation Count   : 0",
+      explain: [["show port-security interface g0/5", "そのポートのポートセキュリティの状態"]],
+      note: "<b>Secure-up</b>＝正常に動いている。<b>Sticky MAC Addresses : 1</b>＝PCのMACを1つ覚えた。違反が起きると Security Violation Count が増えます。" }
+  ]
+});
+</script>
+</body>
+</html>
