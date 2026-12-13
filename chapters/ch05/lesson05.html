@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5-5 ログとパケットキャプチャの読み方 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+<style>
+.cap { border: 2px solid #e9e2d2; border-radius: var(--radius); overflow: hidden; margin: 1.2em 0; background: #fff; }
+.cap-head { background: #1f3a6e; color: #fff; font-weight: 700; padding: 8px 12px; font-size: .9rem; }
+.cap details { border-top: 1px solid #eef0f4; }
+.cap summary { cursor: pointer; padding: 8px 10px; display: grid; grid-template-columns: 1.6em 4.6em 1fr; gap: 6px; font-family: var(--mono); font-size: .8rem; align-items: center; }
+.cap summary::-webkit-details-marker { display: none; }
+.cap summary .pr { font-weight: 700; text-align: center; border-radius: 4px; padding: 1px 0; }
+.cap summary .inf { grid-column: 2 / 4; color: #334155; font-family: var(--font); font-size: .85rem; }
+.cap .arp { background: #fff1cc; } .cap .icmp { background: #ede9fe; } .cap .dns { background: #dcf3e7; } .cap .tcp { background: #dbeafe; }
+.cap details[open] summary { background: #f7f5ef; }
+.cap .dt { padding: 8px 14px 12px; font-size: .9rem; background: #fbfaf6; }
+.cap .dt ul { margin: .3em 0; padding-left: 1.2em; }
+</style>
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="5-5">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第5章 STPとトラブル調査</span><span class="badge">レッスン 5-5</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>5-5 ログとパケットキャプチャの読み方</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>機器のログ（<code>show logging</code>）からトラブルの手がかりを読み取れる</li>
+    <li>ログメッセージの形（%機能-重大度-名前）と重大度の数字の意味がわかる</li>
+    <li>パケットキャプチャで「実際に流れているパケット」を見る方法と、SPANの役割がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>トラブル調査の最後の決め手は、<b>機器が残した記録（ログ）</b>と、<b>実際に流れたパケットそのもの（キャプチャ）</b>です。「いつ」「何が」起きたかが、はっきりわかります。</p></div>
+
+<h2>ログ ― 機器の日記</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：飛行機のフライトレコーダー</span>
+  <p>何か起きたとき、あとから原因を調べられるように、機器は「何時何分に、どのポートが落ちた」などを<b>日記のように記録</b>しています。これがログです。</p>
+</div>
+
+<p>Ciscoの機器のログは、次の形をしています。</p>
+<figure class="figure">
+<svg viewBox="0 0 360 160" role="img" aria-label="ログメッセージを、時刻、機能名、重大度、名前、説明文に分けて示した図" class="svg-text">
+  <text x="180" y="24" font-size="13" text-anchor="middle" font-family="monospace" font-weight="700">*Mar 3 10:15:42: %LINK-3-UPDOWN:</text>
+  <text x="180" y="42" font-size="13" text-anchor="middle" font-family="monospace" font-weight="700">Interface Gi0/2, changed state to down</text>
+  <g font-size="12">
+    <rect x="4" y="62" width="84" height="40" rx="6" fill="#e2e8f0"/><text x="46" y="80" text-anchor="middle" font-weight="700">時刻</text><text x="46" y="96" text-anchor="middle">Mar 3 10:15:42</text>
+    <rect x="94" y="62" width="70" height="40" rx="6" fill="#fde7e2"/><text x="129" y="80" text-anchor="middle" font-weight="700">機能</text><text x="129" y="96" text-anchor="middle">LINK</text>
+    <rect x="170" y="62" width="70" height="40" rx="6" fill="#e0533d"/><text x="205" y="80" text-anchor="middle" font-weight="700" fill="#fff">重大度</text><text x="205" y="96" text-anchor="middle" fill="#fff">3（エラー）</text>
+    <rect x="246" y="62" width="110" height="40" rx="6" fill="#dbeafe"/><text x="301" y="80" text-anchor="middle" font-weight="700">名前</text><text x="301" y="96" text-anchor="middle">UPDOWN</text>
+  </g>
+  <text x="180" y="130" font-size="13" text-anchor="middle">その後ろに説明文：「Gi0/2 の状態が down に変わった」</text>
+  <text x="180" y="152" font-size="12" text-anchor="middle" fill="#5b6475">重大度は数字が<tspan font-weight="800">小さいほど深刻</tspan>（0〜7）</text>
+</svg>
+<figcaption>図：ログメッセージの読み方</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+  <tr><th>重大度</th><th>名前</th><th>意味</th></tr>
+  <tr><td>0</td><td>Emergency（緊急）</td><td>システムが使えない</td></tr>
+  <tr><td>1</td><td>Alert（警報）</td><td>すぐ対応が必要</td></tr>
+  <tr><td>2</td><td>Critical（重大）</td><td>重大な状態</td></tr>
+  <tr><td>3</td><td>Error（エラー）</td><td>エラーが起きた</td></tr>
+  <tr><td>4</td><td>Warning（警告）</td><td>注意が必要</td></tr>
+  <tr><td>5</td><td>Notification（通知）</td><td>正常だが重要な出来事</td></tr>
+  <tr><td>6</td><td>Informational（情報）</td><td>ふつうの情報</td></tr>
+  <tr><td>7</td><td>Debugging（デバッグ）</td><td>調査用のくわしい情報</td></tr>
+</table>
+</div>
+<p>覚え方の例：「<b>緊（0）・警（1）・重（2）・エ（3）・ワ（4）・ノ（5）・イ（6）・デ（7）</b>」。ログを別のサーバーに送るSyslogや、ファシリティについては第8章（8-5）でくわしく学びます。</p>
+
+<h2>パケットキャプチャ ― 流れているものをそのまま見る</h2>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>パケットキャプチャ（Packet Capture）</dt><dd>ネットワークを流れるパケットを記録して、中身（ヘッダーやデータ）を1つずつ見ること。Wireshark（ワイヤーシャーク）という無料のソフトが有名。</dd>
+    <dt>SPAN（スパン）</dt><dd>Switched Port Analyzer の略。スイッチの<b>あるポートの通信を、別のポートにコピー</b>する機能（ポートミラーリング）。コピー先にキャプチャ用のPCをつなぐ。</dd>
+  </dl>
+</div>
+
+<p>スイッチは宛先のポートにしかフレームを送らない（3-1）ので、キャプチャ用のPCをただつないでも、他人の通信は見えません。そこで<b>SPAN</b>で通信をコピーしてもらいます。Ciscoの機器の中には、機器自身でキャプチャできる機能（Embedded Packet Capture）を持つものもあります。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 360 170" role="img" aria-label="スイッチのGi0/1のサーバーの通信を、SPANでGi0/24にコピーして、キャプチャ用PCで見る図" class="svg-text">
+  <use href="#ic-switch" x="148" y="54" width="64" height="44"/>
+  <text x="180" y="46" font-size="14" text-anchor="middle" font-weight="700">SW1</text>
+  <use href="#ic-server" x="10" y="54" width="64" height="44"/>
+  <text x="42" y="116" font-size="13" text-anchor="middle">サーバー</text>
+  <use href="#ic-laptop" x="286" y="54" width="64" height="44"/>
+  <text x="302" y="116" font-size="13" text-anchor="middle">キャプチャ用PC</text>
+  <path d="M74 76 H148" stroke="#334155" stroke-width="3"/><path d="M212 76 H286" stroke="#334155" stroke-width="3" stroke-dasharray="6 4"/>
+  <g font-size="13" fill="#e0533d" font-weight="700" text-anchor="middle"><text x="111" y="68">Gi0/1</text><text x="249" y="68">Gi0/24</text></g>
+  <g font-size="12" fill="#5b6475" text-anchor="middle"><text x="111" y="94">コピー元</text><text x="249" y="94">コピー先</text></g>
+  <path d="M150 104 Q180 150 210 104" fill="none" stroke="#8e5bd6" stroke-width="2.5" marker-end="url(#arrS)"/>
+  <defs><marker id="arrS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#8e5bd6"/></marker></defs>
+  <text x="180" y="162" font-size="13" text-anchor="middle" fill="#8e5bd6" font-weight="700">Gi0/1 の通信をコピー（SPAN）</text>
+</svg>
+<figcaption>図：SPANで通信をコピーしてキャプチャする</figcaption>
+</figure>
+
+<h3>キャプチャを読んでみよう</h3>
+<p>PC（192.168.1.10）がWebサイトを開いたときのキャプチャです。<b>各行をタップ</b>すると解説が開きます。</p>
+
+<div class="cap">
+  <div class="cap-head">No. ／ プロトコル ／ 内容</div>
+  <details><summary><span>1</span><span class="pr arp">ARP</span><span>ブロードキャスト</span><span class="inf">192.168.1.1 は誰？ 192.168.1.10 に教えて</span></summary>
+    <div class="dt">PCがデフォルトゲートウェイのMACアドレスを調べる<b>ARP要求</b>（3-2）。宛先MACは ffff.ffff.ffff。</div></details>
+  <details><summary><span>2</span><span class="pr arp">ARP</span><span>ユニキャスト</span><span class="inf">192.168.1.1 は 0a1b.2cff.0001 です</span></summary>
+    <div class="dt">ルーターからの<b>ARP応答</b>。これでPCはフレームの宛先MACを書けるようになりました。</div></details>
+  <details><summary><span>3</span><span class="pr dns">DNS</span><span>UDP 53</span><span class="inf">問い合わせ：www.example.com のAレコード</span></summary>
+    <div class="dt">名前をIPアドレスに変えるための<b>DNS問い合わせ</b>（第8章）。UDPの53番ポートを使っています（1-7）。</div></details>
+  <details><summary><span>4</span><span class="pr dns">DNS</span><span>UDP 53</span><span class="inf">応答：www.example.com = 203.0.113.80</span></summary>
+    <div class="dt">DNSサーバーからの答え。PCは 203.0.113.80 に接続しに行きます。</div></details>
+  <details><summary><span>5</span><span class="pr tcp">TCP</span><span>→443</span><span class="inf">[SYN] 接続を申し込み</span></summary>
+    <div class="dt">TCPの<b>3ウェイハンドシェイク</b>の1つ目（1-7）。宛先ポート 443 は HTTPS です。</div></details>
+  <details><summary><span>6</span><span class="pr tcp">TCP</span><span>443→</span><span class="inf">[SYN, ACK] 了承＋こちらからも申し込み</span></summary>
+    <div class="dt">サーバーからの2つ目。<b>もしここで返事が来なければ</b>、サーバー側やファイアウォールで止められている可能性があります。</div></details>
+  <details><summary><span>7</span><span class="pr tcp">TCP</span><span>→443</span><span class="inf">[ACK] 了解。接続完了</span></summary>
+    <div class="dt">3つ目。これで接続が確立し、この後に暗号化されたWebのデータが流れます。</div></details>
+</div>
+
+<div class="box exam-point">
+  <span class="box-label">キャプチャで見るポイント</span>
+  <ul>
+    <li>ARPの返事が来ない → 同じネットワークの相手やGWがいない・VLANが違う</li>
+    <li>DNSの返事が来ない → DNSサーバーの問題</li>
+    <li>SYNを送っても SYN,ACK が来ない → 宛先が止まっている・途中で遮断されている</li>
+    <li>同じパケットの再送（Retransmission）が多い → 回線の品質が悪い・混雑している</li>
+  </ul>
+</div>
+
+<h2>CLI演習：ログを確認し、SPANを設定する</h2>
+<div id="cli-l55"></div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>ログは「%機能-重大度-名前: 説明」。重大度は0（緊急）〜7（デバッグ）で、小さいほど深刻</li>
+    <li>パケットキャプチャで実際の通信の流れを確認できる。スイッチではSPANで通信をコピーする</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="5-5"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l55", {
+  prompt: "SW1#",
+  banner: "SW1 にコンソール接続しました（特権EXECモード）。「朝9時ごろ、サーバーが数秒つながらなかった」という報告がありました。",
+  tasks: [
+    { text: "機器に保存されているログを表示します。", hint: "<code>show logging</code>（<code>sh log</code>）",
+      cmd: "show logging",
+      output:
+"Syslog logging: enabled\n" +
+"    Console logging: level debugging\n" +
+"    Buffer logging:  level debugging\n\n" +
+"Log Buffer (8192 bytes):\n" +
+"*Mar  3 08:58:10: %SYS-5-CONFIG_I: Configured from console by admin\n" +
+"*Mar  3 09:02:31: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down\n" +
+"*Mar  3 09:02:31: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to down\n" +
+"*Mar  3 09:02:35: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up\n" +
+"*Mar  3 09:02:36: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to up",
+      explain: [["show logging", "ログの設定と、機器の中（バッファ）に保存されたログを表示"]],
+      note: "<b>09:02:31 に Gi0/1（サーバーのポート）が down</b>、4秒後に up に戻っています。重大度3（エラー）。ケーブルのゆるみなどが疑われます。08:58 に誰かが設定を変えた記録（CONFIG_I）もありますね。" },
+    { text: "念のため、Gi0/1 の通信をキャプチャで見られるようにSPANを設定します。まずグローバル設定モードへ。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "SW1(config)#",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "コピー元を Gi0/1 にします（送受信の両方）。", hint: "<code>monitor session 1 source interface GigabitEthernet0/1</code>",
+      cmd: "monitor session 1 source interface GigabitEthernet0/1",
+      explain: [["monitor session 1", "SPANの設定その1"], ["source interface GigabitEthernet0/1", "コピー元のポート（何も付けなければ送受信の両方）"]] },
+    { text: "コピー先を Gi0/24（キャプチャ用PC）にします。", hint: "<code>monitor session 1 destination interface GigabitEthernet0/24</code>",
+      cmd: "monitor session 1 destination interface GigabitEthernet0/24",
+      explain: [["destination interface GigabitEthernet0/24", "コピーを送り出すポート。ここにキャプチャ用PCをつなぐ"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "SW1#",
+      explain: [["end", "特権EXECモードへ"]] },
+    { text: "SPANの設定を確認します。", hint: "<code>show monitor session 1</code>",
+      cmd: "show monitor session 1",
+      output:
+"Session 1\n" +
+"---------\n" +
+"Type                   : Local Session\n" +
+"Source Ports           :\n" +
+"    Both               : Gi0/1\n" +
+"Destination Ports      : Gi0/24\n" +
+"    Encapsulation      : Native",
+      explain: [["show monitor session 1", "SPANの設定内容"]],
+      note: "Gi0/1 の送受信（Both）が Gi0/24 にコピーされます。キャプチャ用PCでWiresharkを起動すれば、サーバーの通信を観察できます。" }
+  ]
+});
+</script>
+</body>
+</html>

@@ -654,7 +654,65 @@ window.GLOSSARY = {
     desc: "Ciscoの機器では最初から有効。名前・機種・ポート・IPアドレスなどがわかる。show cdp neighbors で確認する。" },
   lldp: { term: "LLDP", en: "Link Layer Discovery Protocol", reading: "LLDP", ref: "4-6",
     short: "となりにつながっている機器を発見する、標準のプロトコル。",
-    desc: "IEEE 802.1AB。他社の機器とも使える。Ciscoの機器では lldp run で有効にする。" }
+    desc: "IEEE 802.1AB。他社の機器とも使える。Ciscoの機器では lldp run で有効にする。" },
+  /* ---------- 第5章 STPとトラブル調査 ---------- */
+  bcstorm: { term: "ブロードキャストストーム", en: "Broadcast Storm", reading: "ぶろーどきゃすとすとーむ", ref: "5-1",
+    short: "L2のループの中でブロードキャストが回り続け、増え続ける状態。",
+    desc: "回線とスイッチの処理を使い果たし、ネットワーク全体が止まる。STPで防ぐ。" },
+  stp: { term: "STP（スパニングツリープロトコル）", en: "Spanning Tree Protocol", reading: "STP", ref: "5-1",
+    short: "ループになる所のポートを自動でブロックして、ループをなくすしくみ。",
+    desc: "IEEE 802.1D。ルートブリッジを決め、各スイッチのルートポート・リンクごとの指定ポートを決め、残りをブロックする。" },
+  rootbridge: { term: "ルートブリッジ", en: "Root Bridge", reading: "るーとぶりっじ", ref: "5-1",
+    short: "STPの中心になるスイッチ。ブリッジIDが一番小さいものが選ばれる。",
+    desc: "ルートブリッジのポートはすべて指定ポートになる。本番では優先度を設定して、中心のスイッチを選ばせる。" },
+  bridgeid: { term: "ブリッジID", en: "Bridge ID", reading: "ぶりっじあいでぃー", ref: "5-1",
+    short: "STPでスイッチを比べる番号。優先度＋MACアドレス。",
+    desc: "優先度は初期値32768＋VLAN番号（4096の倍数で設定）。小さいほど強く、まず優先度、同じならMACアドレスで比べる。" },
+  rootport: { term: "ルートポート", en: "Root Port", reading: "るーとぽーと", ref: "5-1",
+    short: "ルートブリッジへの一番近い道となるポート。各スイッチに1つ。",
+    desc: "ルートブリッジ以外のスイッチで選ばれる。転送状態になる。" },
+  desigport: { term: "指定ポート", en: "Designated Port", reading: "していぽーと", ref: "5-1",
+    short: "リンク（区間）ごとに1つ選ばれる、ルートブリッジに近い側のポート。",
+    desc: "転送状態になる。ルートブリッジのポートはすべて指定ポート。" },
+  pathcost: { term: "パスコスト", en: "Path Cost", reading: "ぱすこすと", ref: "5-1",
+    short: "STPで「ルートまでの遠さ」を表す値。速いリンクほど小さい。",
+    desc: "1Gbps＝4、100Mbps＝19、10Gbps＝2。ルートまでの合計（ルートパスコスト）が小さい道が選ばれる。" },
+  rpvst: { term: "Rapid PVST+", en: "Rapid Per-VLAN Spanning Tree Plus", reading: "Rapid PVST+", ref: "5-2",
+    short: "VLANごとに、切り替えの速いSTP（RSTP）を動かすCiscoの方式。",
+    desc: "RSTPはIEEE 802.1w。ポートの状態は破棄・学習・転送の3つ。VLANごとにルートを変えて線を使い分けられる。" },
+  altport: { term: "代替ポート", en: "Alternate Port", reading: "だいたいぽーと", ref: "5-2",
+    short: "ルートポートの予備として待機しているポート（破棄状態）。",
+    desc: "ルートポートが使えなくなると、すぐにルートポートの役割を引き継ぐ。" },
+  bpdu: { term: "BPDU", en: "Bridge Protocol Data Unit", reading: "BPDU", ref: "5-3",
+    short: "STPのためにスイッチどうしが交換する連絡メッセージ。",
+    desc: "ブリッジIDやルートまでのコストが書かれている。初期値で2秒ごとに送られる。" },
+  portfast: { term: "PortFast", en: "PortFast", reading: "PortFast", ref: "5-3",
+    short: "端末用のポートで、STPの確認を省略してすぐ転送状態にする機能。",
+    desc: "PCがすぐDHCPでアドレスをもらえる。スイッチどうしのポートには設定しない。BPDUガードとセットで使う。" },
+  bpduguard: { term: "BPDUガード", en: "BPDU Guard", reading: "BPDUがーど", ref: "5-3",
+    short: "BPDUを受け取ったらポートを強制停止（err-disabled）する機能。",
+    desc: "端末用ポートに勝手にスイッチをつながれるのを防ぐ。" },
+  rootguard: { term: "ルートガード", en: "Root Guard", reading: "るーとがーど", ref: "5-3",
+    short: "より強いBPDUを受けたらポートをブロックし、ルートブリッジを守る機能。",
+    desc: "下の階層に向かう指定ポートに設定する。root-inconsistent 状態になる。" },
+  loopguard: { term: "ループガード", en: "Loop Guard", reading: "るーぷがーど", ref: "5-3",
+    short: "BPDUが届かなくなっても、勝手に転送を始めないようにする機能。",
+    desc: "ルートポートや代替ポートに設定する。片方向だけ通信できない故障によるループを防ぐ。" },
+  errdisabled: { term: "err-disabled", en: "Error-Disabled", reading: "err-disabled", ref: "5-3",
+    short: "エラーを検知して、スイッチがポートを強制停止した状態。",
+    desc: "BPDUガードやポートセキュリティなどで起きる。原因を取り除き、shutdown → no shutdown で復旧する。" },
+  extping: { term: "拡張ping", en: "Extended Ping", reading: "かくちょうping", ref: "5-4",
+    short: "送信元・回数・サイズなどを指定して送るping。",
+    desc: "source で送信元アドレスを変え、戻りの経路も確かめられる。repeat で回数、size でサイズ、df-bit で分割禁止を指定できる。" },
+  logging: { term: "ログ", en: "Log", reading: "ろぐ", ref: "5-5",
+    short: "機器が「いつ・何が起きたか」を記録したもの。",
+    desc: "Ciscoの機器では %機能-重大度-名前: 説明 の形。重大度は0（緊急）〜7（デバッグ）。show logging で確認する。" },
+  pcap: { term: "パケットキャプチャ", en: "Packet Capture", reading: "ぱけっときゃぷちゃ", ref: "5-5",
+    short: "流れているパケットを記録して、中身を1つずつ見ること。",
+    desc: "Wiresharkなどのソフトを使う。ARP・DNS・TCPのやり取りが実際にどうなっているかを確認できる。" },
+  span: { term: "SPAN（スパン）", en: "Switched Port Analyzer", reading: "SPAN", ref: "5-5",
+    short: "スイッチのあるポートの通信を、別のポートにコピーする機能。",
+    desc: "ポートミラーリングとも呼ぶ。コピー先にキャプチャ用のPCをつないで通信を観察する。monitor session コマンドで設定する。" }
 };
 
 /* ---------------------------------------------------------
@@ -675,7 +733,8 @@ window.GLOSSARY = {
     sfp: "エスエフピー", bps: "ビーピーエス", iot: "アイオーティー", l3switch: "エルスリー・スイッチ", layer: "レイヤ（エル）",
     ipv4: "アイピー・ブイフォー", ipv6: "アイピー・ブイシックス", nat: "ナット", apipa: "エーピーパ", cidr: "サイダー", and: "アンド", vlsm: "ブイエルエスエム", gua: "ジーユーエー", ula: "ユーエルエー", eui64: "しゅうせい・イーユーアイろくじゅうよん", slaac: "スラーク", ra: "アールエー", ping: "ピング",
     arp: "アープ", ndp: "エヌディーピー", ssid: "エスエスアイディー", bss: "ビーエスエス", ess: "イーエスエス", capwap: "キャップワップ", wpa: "ダブリューピーエー", dot1x: "はちまるにー・てん・いち・エックス", rssi: "アールエスエスアイ", snr: "エスエヌアール", traceroute: "トレースルート", nslookup: "エヌエスルックアップ", ipconfig: "アイピーコンフィグ",
-    vlan: "ブイラン", dot1q: "はちまるにー・てん・いち・キュー", dtp: "ディーティーピー", svi: "エスブイアイ", etherchannel: "イーサチャネル", lacp: "ラクプ", pagp: "パグピー", cdp: "シーディーピー", lldp: "エルエルディーピー"
+    vlan: "ブイラン", dot1q: "はちまるにー・てん・いち・キュー", dtp: "ディーティーピー", svi: "エスブイアイ", etherchannel: "イーサチャネル", lacp: "ラクプ", pagp: "パグピー", cdp: "シーディーピー", lldp: "エルエルディーピー",
+    stp: "エスティーピー", rpvst: "ラピッド・ピーブイエスティー・プラス", bpdu: "ビーピーディーユー", portfast: "ポートファスト", errdisabled: "エラー・ディセーブルド", span: "スパン"
   };
   var A = {
     network: [], node: ["ノード"], host: ["ホスト"], client: ["クライアント"], server: ["サーバー"],
@@ -725,7 +784,11 @@ window.GLOSSARY = {
     vlan: ["VLAN"], accessport: ["アクセスポート"], defaultvlan: ["デフォルトVLAN"], trunk: ["トランクポート", "トランク"], dot1q: ["802.1Q"],
     nativevlan: ["ネイティブVLAN"], dtp: ["DTP"], intervlan: ["VLAN間ルーティング"], roas: ["ルーター・オン・ア・スティック"], subif: ["サブインターフェース"],
     svi: ["SVI"], routedport: ["ルーテッドポート"], etherchannel: ["EtherChannel"], portchannel: ["ポートチャネル", "Port-channel"], lacp: ["LACP"], pagp: ["PAgP"],
-    voicevlan: ["音声VLAN", "ボイスVLAN"], pse: ["電力バジェット"], cdp: ["CDP"], lldp: ["LLDP"]
+    voicevlan: ["音声VLAN", "ボイスVLAN"], pse: ["電力バジェット"], cdp: ["CDP"], lldp: ["LLDP"],
+    bcstorm: ["ブロードキャストストーム"], stp: ["スパニングツリー", "STP"], rootbridge: ["ルートブリッジ"], bridgeid: ["ブリッジID", "ブリッジ優先度"],
+    rootport: ["ルートポート"], desigport: ["指定ポート"], pathcost: ["パスコスト", "ルートパスコスト"], rpvst: ["Rapid PVST+", "RSTP"], altport: ["代替ポート"],
+    bpdu: ["BPDU"], portfast: ["PortFast"], bpduguard: ["BPDUガード"], rootguard: ["ルートガード"], loopguard: ["ループガード"], errdisabled: ["err-disabled", "err-disable"],
+    extping: ["拡張ping"], logging: ["ログ"], pcap: ["パケットキャプチャ", "キャプチャ"], span: ["SPAN", "ポートミラーリング"]
   };
   for (var id in G) if (G.hasOwnProperty(id)) {
     if (Y[id]) G[id].yomi = Y[id];

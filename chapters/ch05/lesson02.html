@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5-2 Rapid PVST+ | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="5-2">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第5章 STPとトラブル調査</span><span class="badge">レッスン 5-2</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>5-2 Rapid PVST+</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>Rapid PVST+ が「VLANごと」「素早く切り替わる」STPだとわかる</li>
+    <li>ポートの役割（ルート・指定・代替・バックアップ）と状態（破棄・学習・転送）を区別できる</li>
+    <li>ルートブリッジをプライマリー／セカンダリーで指定できる</li>
+    <li><code>show spanning-tree</code> の表示を読める</li>
+  </ul>
+</div>
+
+<div class="talk"><p>5-1で学んだ元祖のSTP（802.1D）は、線が切れてから予備に切り替わるまで<b>30〜50秒</b>もかかりました。いまのCiscoのスイッチで使う<b>Rapid PVST+</b>なら、ほんの数秒以下で切り替わります。v2.0の試験はこの Rapid PVST+ が中心です。</p></div>
+
+<h2>名前の意味</h2>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>RSTP（Rapid STP）</dt><dd>IEEE 802.1w。STPを改良して、<b>切り替えを速く</b>したもの。</dd>
+    <dt>PVST+</dt><dd>Per-VLAN Spanning Tree Plus。<b>VLANごとに別々のSTP</b>を動かすCiscoの方式。</dd>
+    <dt>Rapid PVST+</dt><dd>上の2つを合わせたもの。<b>VLANごとに、RSTPを動かす</b>。</dd>
+  </dl>
+</div>
+
+<div class="box analogy">
+  <span class="box-label">VLANごとに分けるうれしさ</span>
+  <p>VLAN 10 ではSW1をルートに、VLAN 20 ではSW2をルートにすると、VLAN 10 の通信は左の線、VLAN 20 の通信は右の線、と<b>両方の線を使い分けられます</b>（負荷分散）。STPが1つだけだと、予備の線はただ眠っているだけになってしまいます。</p>
+</div>
+
+<h2>ポートの役割（ロール）</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>役割</th><th>意味</th><th>状態</th></tr>
+  <tr><td><b>ルートポート</b>（Root）</td><td>ルートブリッジへの一番近い道</td><td>転送</td></tr>
+  <tr><td><b>指定ポート</b>（Designated）</td><td>リンクごとの、ルートに近い側</td><td>転送</td></tr>
+  <tr><td><b>代替ポート</b>（Alternate）</td><td>ルートポートの<b>予備</b>。ルートポートがダメになったらすぐ代わる</td><td>破棄（ブロック）</td></tr>
+  <tr><td><b>バックアップポート</b>（Backup）</td><td>同じスイッチの指定ポートの予備（ハブ経由など、まれ）</td><td>破棄（ブロック）</td></tr>
+</table>
+</div>
+
+<h2>ポートの状態</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>RSTPの状態</th><th>フレームの転送</th><th>MACの学習</th><th>元祖STP（802.1D）でいうと</th></tr>
+  <tr><td><b>破棄</b>（Discarding）</td><td>しない</td><td>しない</td><td>無効（Disabled）・ブロッキング・リスニング</td></tr>
+  <tr><td><b>学習</b>（Learning）</td><td>しない</td><td>する</td><td>ラーニング</td></tr>
+  <tr><td><b>転送</b>（Forwarding）</td><td>する</td><td>する</td><td>フォワーディング</td></tr>
+</table>
+</div>
+<p class="note">※ 元祖STPでは、ポートが使えるようになるまでに「リスニング15秒＋ラーニング15秒」の待ち時間（転送遅延）がありました。RSTPは、となりのスイッチと直接「切り替えていい？」と確認し合うので速いのです。</p>
+
+<h2>ルートブリッジを自分で決める</h2>
+
+<p>5-1で見たように、何もしないと「MACアドレスが一番小さいスイッチ」がルートになってしまいます。中心にある性能の良いスイッチ（ディストリビューション層・コア層）がルートになるように、設定で決めましょう。</p>
+
+<div class="table-wrap">
+<table class="cmd-table">
+  <tr><th>コマンド（グローバル設定モード）</th><th>意味</th></tr>
+  <tr><td>spanning-tree mode rapid-pvst</td><td>STPの方式を Rapid PVST+ にする</td></tr>
+  <tr><td>spanning-tree vlan 10 root primary</td><td>VLAN 10 のルートブリッジになるよう、優先度を自動で下げる（通常24576、必要ならさらに小さく）</td></tr>
+  <tr><td>spanning-tree vlan 10 root secondary</td><td>ルートが故障したときの次のルート候補にする（優先度28672）</td></tr>
+  <tr><td>spanning-tree vlan 10 priority 4096</td><td>優先度を数字で直接指定する（4096の倍数）</td></tr>
+  <tr><td>show spanning-tree vlan 10</td><td>VLAN 10 のSTPの状態を表示</td></tr>
+</table>
+</div>
+
+<h2>CLI演習：DSW1をVLAN 10のルートにする</h2>
+<p>DSW1（ディストリビューションスイッチ）を VLAN 10 のルートブリッジにします。いまは別のアクセススイッチがルートになっています。</p>
+<div id="cli-l52"></div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>Rapid PVST+ ＝ VLANごとのRSTP（802.1w）</li>
+    <li>RSTPの状態は 破棄・学習・転送 の3つ。代替ポートはルートポートの予備</li>
+    <li><code>root primary</code>／<code>root secondary</code> でルートとその予備を指定</li>
+    <li><code>show spanning-tree</code>：「This bridge is the root」ならそのスイッチがルート</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>Rapid PVST+ はVLANごとに速いSTPを動かし、線を使い分けられる</li>
+    <li>ルートブリッジは自動に任せず、中心のスイッチを指定する</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="5-2"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l52", {
+  prompt: "DSW1#",
+  banner: "DSW1 にコンソール接続しました（特権EXECモード）。",
+  tasks: [
+    { text: "まず、いまの VLAN 10 のSTPの状態を確認します。", hint: "<code>show spanning-tree vlan 10</code>（<code>sh span vl 10</code>）",
+      cmd: "show spanning-tree vlan 10",
+      output:
+"VLAN0010\n" +
+"  Spanning tree enabled protocol rstp\n" +
+"  Root ID    Priority    32778\n" +
+"             Address     000a.1111.0001\n" +
+"             Cost        4\n" +
+"             Port        1 (GigabitEthernet1/0/1)\n" +
+"  Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)\n" +
+"             Address     000a.2222.0009\n\n" +
+"Interface           Role Sts Cost      Prio.Nbr Type\n" +
+"------------------- ---- --- --------- -------- ----\n" +
+"Gi1/0/1             Root FWD 4         128.1    P2p\n" +
+"Gi1/0/2             Desg FWD 4         128.2    P2p\n" +
+"Gi1/0/3             Altn BLK 4         128.3    P2p",
+      explain: [["show spanning-tree vlan 10", "VLAN 10 のSTPの状態（ルートは誰か、各ポートの役割と状態）"]],
+      note: "<b>Root ID</b>（ルートブリッジ）のアドレスは 000a.1111.0001 で、自分（<b>Bridge ID</b> 000a.2222.0009）ではありません。優先度 32778 は 32768＋VLAN番号10。ポートは Root（ルート）・Desg（指定）・Altn（代替、BLK＝破棄中）です。" },
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "DSW1(config)#",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "STPの方式を Rapid PVST+ にします（すでにそうですが、確実にするために入れます）。", hint: "<code>spanning-tree mode rapid-pvst</code>",
+      cmd: "spanning-tree mode rapid-pvst",
+      explain: [["spanning-tree mode rapid-pvst", "STPの方式をRapid PVST+にする"]] },
+    { text: "DSW1を VLAN 10 のルートブリッジにします。", hint: "<code>spanning-tree vlan 10 root primary</code>",
+      cmd: "spanning-tree vlan 10 root primary",
+      explain: [["spanning-tree vlan 10", "VLAN 10 のSTPについて"], ["root primary", "ルートブリッジになるように、優先度を自動で小さくする"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "DSW1#",
+      explain: [["end", "特権EXECモードへ"]] },
+    { text: "もう一度 VLAN 10 のSTPを確認します。", hint: "<code>show spanning-tree vlan 10</code>",
+      cmd: "show spanning-tree vlan 10",
+      output:
+"VLAN0010\n" +
+"  Spanning tree enabled protocol rstp\n" +
+"  Root ID    Priority    24586\n" +
+"             Address     000a.2222.0009\n" +
+"             This bridge is the root\n" +
+"  Bridge ID  Priority    24586  (priority 24576 sys-id-ext 10)\n" +
+"             Address     000a.2222.0009\n\n" +
+"Interface           Role Sts Cost      Prio.Nbr Type\n" +
+"------------------- ---- --- --------- -------- ----\n" +
+"Gi1/0/1             Desg FWD 4         128.1    P2p\n" +
+"Gi1/0/2             Desg FWD 4         128.2    P2p\n" +
+"Gi1/0/3             Desg FWD 4         128.3    P2p",
+      explain: [["show spanning-tree vlan 10", "設定後の状態を確認"]],
+      note: "<b>This bridge is the root</b>＝DSW1がルートになりました！ 優先度は 24576＋10＝24586。ルートブリッジのポートは<b>すべて指定ポート（Desg）・転送（FWD）</b>です。" }
+  ]
+});
+</script>
+</body>
+</html>

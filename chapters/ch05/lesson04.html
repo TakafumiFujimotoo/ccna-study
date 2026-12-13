@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5-4 show・ping・tracerouteで原因を探す | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="5-4">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第5章 STPとトラブル調査</span><span class="badge">レッスン 5-4</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>5-4 show・ping・tracerouteで原因を探す</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>トラブル調査の進め方（下から・上から・分割・経路をたどる）がわかる</li>
+    <li>インターフェースの状態（up/down の組み合わせ）から原因の層を見分けられる</li>
+    <li>拡張ping（送信元・回数・サイズの指定）を使い分けられる</li>
+    <li>ping・tracerouteの記号（! . U *）の意味がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>ここまで、たくさんの <code>show</code> コマンドや ping を使ってきました。このレッスンでは、それらを<b>「調べる道具箱」</b>として整理し、トラブル調査の進め方を身につけます。v2.0の試験では、<b>拡張ping</b>も名指しで出題範囲に入っています。</p></div>
+
+<h2>トラブル調査の進め方</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>方法</th><th>やり方</th><th>向いている場面</th></tr>
+  <tr><td><b>ボトムアップ</b></td><td>L1（ケーブル）から順に上の層へ確かめる</td><td>物理的な問題がありそうなとき</td></tr>
+  <tr><td><b>トップダウン</b></td><td>アプリ（L7）から順に下の層へ</td><td>特定のアプリだけ使えないとき</td></tr>
+  <tr><td><b>分割統治</b></td><td>真ん中の層（L3：ping）から試し、結果で上か下かを決める</td><td>経験があり、すばやく絞りたいとき</td></tr>
+  <tr><td><b>経路をたどる</b></td><td>送信元から宛先まで、通る機器を1台ずつ確かめる</td><td>途中のどこかで止まっているとき（traceroute）</td></tr>
+</table>
+</div>
+
+<h2>インターフェースの状態で層を見分ける</h2>
+
+<p><code>show ip interface brief</code> や <code>show interfaces</code> の <b>Status（L1）</b> と <b>Protocol（L2）</b> の組み合わせで、どの層に問題があるか見当がつきます。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Status</th><th>Protocol</th><th>意味・よくある原因</th></tr>
+  <tr><td>up</td><td>up</td><td>正常。問題があるならL3以上（IPアドレス・ルーティングなど）</td></tr>
+  <tr><td><b>administratively down</b></td><td>down</td><td>管理者が <code>shutdown</code> している → <code>no shutdown</code></td></tr>
+  <tr><td><b>down</b></td><td>down</td><td>L1の問題：ケーブルが抜けている・断線・相手の機器の電源が切れている・相手がshutdown</td></tr>
+  <tr><td>up</td><td><b>down</b></td><td>L2の問題：両端のカプセル化（プロトコル）が合っていない、キープアライブの不一致など</td></tr>
+  <tr><td>down</td><td>down (err-disabled)</td><td>ポートセキュリティやBPDUガードなどで強制停止（5-3、第9章）</td></tr>
+</table>
+</div>
+
+<h2>ping の記号を読む</h2>
+
+<div class="table-wrap">
+<table class="cmd-table">
+  <tr><th>記号</th><th>意味</th></tr>
+  <tr><td>!</td><td>返事が来た（成功）</td></tr>
+  <tr><td>.</td><td>時間内に返事が来なかった（タイムアウト）</td></tr>
+  <tr><td>U</td><td>途中のルーターから「宛先に届けられない（Unreachable）」と返ってきた</td></tr>
+  <tr><td>Q</td><td>送る速さを落としてほしいと言われた</td></tr>
+  <tr><td>M</td><td>大きすぎて分割できなかった（DFビットが立っているとき）</td></tr>
+</table>
+</div>
+
+<h2>拡張ping ― 条件を変えてpingする</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：差出人を変えて手紙を出す</span>
+  <p>ルーターからふつうにpingすると、差出人（送信元アドレス）は<b>「出ていくインターフェースのアドレス」</b>になります。でも、本当に確かめたいのは「<b>LANのPCから</b>相手に届くか（返事が戻ってくるか）」ということがよくあります。拡張pingなら、<b>差出人をLAN側のアドレスに変えて</b>確かめられます。</p>
+</div>
+
+<div class="table-wrap">
+<table class="cmd-table">
+  <tr><th>指定できること</th><th>書き方の例（1行で入力）</th><th>使いどころ</th></tr>
+  <tr><td>送信元</td><td>ping 10.2.2.2 source GigabitEthernet0/1</td><td>LAN側からの経路・戻りの経路を確かめる</td></tr>
+  <tr><td>回数</td><td>ping 10.2.2.2 repeat 100</td><td>ときどき失敗する問題（パケットロス）を見つける</td></tr>
+  <tr><td>サイズ</td><td>ping 10.2.2.2 size 1500</td><td>大きいパケットだけ届かない問題を見つける</td></tr>
+  <tr><td>分割禁止（DFビット）</td><td>ping 10.2.2.2 size 1500 df-bit</td><td>途中で通れる最大サイズ（MTU）を調べる</td></tr>
+</table>
+</div>
+<p>特権EXECモードで <code>ping</code> とだけ入力してEnterを押すと、質問に答える形（対話式）で同じ指定ができます。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl><dt>拡張ping（Extended Ping）</dt><dd>送信元アドレス・回数・サイズなどを指定して送るping。ふつうのpingでは見つからない問題を調べられる。</dd></dl>
+</div>
+
+<h2>traceroute ― どこまで届いているか</h2>
+<p>traceroute（3-6）は、経路の途中のルーターを1台ずつ表示します。返事がない区間は <b>* * *</b> と表示されます。</p>
+<pre class="q-pre">R1#traceroute 10.9.9.9
+  1 10.1.12.2  1 msec  1 msec  1 msec
+  2 10.1.23.3  2 msec  2 msec  2 msec
+  3  *  *  *
+  4  *  *  *</pre>
+<p>この例では、<b>10.1.23.3（3台目）までは届いていて、その先で止まっている</b>ことがわかります。次は 10.1.23.3 のルーターにログインして、ルーティングテーブル（第6章）などを調べます。</p>
+<p class="note">※ 途中のルーターが、セキュリティのためにtracerouteへの返事を止めているだけのこともあります（その先は * でも、宛先まで届いている場合がある）。</p>
+
+<h2>CLI演習：「本社のサーバーに届かない」を調べる</h2>
+<p>支社ルーター R1 のLAN（Gi0/1：192.168.1.1）のPCから、本社のサーバー 10.9.9.9 に届かないという連絡がありました。R1で調べます。</p>
+<div id="cli-l54"></div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>administratively down＝shutdown、down/down＝L1、up/down＝L2</li>
+    <li>拡張pingで送信元・回数・サイズ・DFビットを指定できる</li>
+    <li>ping：! 成功、. タイムアウト、U 到達不能</li>
+    <li>traceroute：* * * の手前までは届いている</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>調べる順番を決め、show・ping・tracerouteで「どこまで正常か」を確かめる</li>
+    <li>送信元を変えた拡張pingで、戻りの経路の問題も見つけられる</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="5-4"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l54", {
+  prompt: "R1#",
+  banner: "R1 にコンソール接続しました（特権EXECモード）。",
+  tasks: [
+    { text: "まずインターフェースの状態を確認します。", hint: "<code>show ip interface brief</code>",
+      cmd: "show ip interface brief",
+      output:
+"Interface              IP-Address      OK? Method Status                Protocol\n" +
+"GigabitEthernet0/0     10.1.12.1       YES manual up                    up\n" +
+"GigabitEthernet0/1     192.168.1.1     YES manual up                    up",
+      explain: [["show ip interface brief", "インターフェースの状態とアドレス"]],
+      note: "両方 up/up。L1・L2は正常そうです。" },
+    { text: "R1からサーバーにpingします。", hint: "<code>ping 10.9.9.9</code>",
+      cmd: "ping 10.9.9.9",
+      output:
+"Sending 5, 100-byte ICMP Echos to 10.9.9.9, timeout is 2 seconds:\n" +
+"!!!!!\n" +
+"Success rate is 100 percent (5/5), round-trip min/avg/max = 4/5/8 ms",
+      explain: [["ping 10.9.9.9", "ふつうのping（送信元は出ていくGi0/0の10.1.12.1）"]],
+      note: "あれ？ 届きます。でもこれは<b>送信元が 10.1.12.1（WAN側）</b>のpingです。PCのいる 192.168.1.0/24 から試さないと、本当の確認になりません。" },
+    { text: "送信元を LAN側の Gi0/1（192.168.1.1）に変えて、拡張pingを送ります。", hint: "<code>ping 10.9.9.9 source GigabitEthernet0/1</code>（<code>ping 10.9.9.9 source g0/1</code>）",
+      cmd: "ping 10.9.9.9 source GigabitEthernet0/1", alt: ["ping 10.9.9.9 source 192.168.1.1"],
+      output:
+"Sending 5, 100-byte ICMP Echos to 10.9.9.9, timeout is 2 seconds:\n" +
+"Packet sent with a source address of 192.168.1.1\n" +
+".....\n" +
+"Success rate is 0 percent (0/5)",
+      explain: [["ping 10.9.9.9", "サーバーに確認のパケットを送る"], ["source GigabitEthernet0/1", "送信元（差出人）をGi0/1のアドレス 192.168.1.1 にする"]],
+      note: "<b>失敗しました！</b> 行きは届いても、サーバー側から <b>192.168.1.0/24 への帰り道</b>がない可能性があります（本社側のルーターに支社LANへのルートがない）。" },
+    { text: "どこまで届いているか、送信元を変えて traceroute します。", hint: "<code>traceroute 10.9.9.9 source GigabitEthernet0/1</code>",
+      cmd: "traceroute 10.9.9.9 source GigabitEthernet0/1", alt: ["traceroute 10.9.9.9 source 192.168.1.1"],
+      output:
+"Tracing the route to 10.9.9.9\n" +
+"  1 10.1.12.2 1 msec 1 msec 1 msec\n" +
+"  2  *  *  *\n" +
+"  3  *  *  *",
+      explain: [["traceroute 10.9.9.9", "経路の途中のルーターを表示"], ["source GigabitEthernet0/1", "送信元をLAN側に"]],
+      note: "1台目（本社ルーター 10.1.12.2）から先の返事が戻ってきません。<b>本社ルーターが 192.168.1.0/24 への戻り方を知らない</b>可能性が高い、と絞り込めました。次は本社ルーターのルーティングテーブルを確認します（第6章で学ぶスタティックルートで直せます）。" },
+    { text: "最後に、ときどき失敗するかどうかも見ておきます。WAN側で100回pingします。", hint: "<code>ping 10.9.9.9 repeat 100</code>",
+      cmd: "ping 10.9.9.9 repeat 100",
+      output:
+"Sending 100, 100-byte ICMP Echos to 10.9.9.9, timeout is 2 seconds:\n" +
+"!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n" +
+"!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n" +
+"Success rate is 100 percent (100/100), round-trip min/avg/max = 4/5/9 ms",
+      explain: [["repeat 100", "100回送る（ときどき失敗する問題＝パケットロスを見つける）"]],
+      note: "100%成功。回線そのものは安定しています。原因は「帰り道のルート」と判断できました。" }
+  ]
+});
+</script>
+</body>
+</html>

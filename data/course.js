@@ -84,12 +84,14 @@ window.COURSE = {
     {
       no: 5, id: "ch05", color: "#8e5bd6", title: "STPとトラブル調査",
       desc: "ループ防止のRapid PVST+、ガード機能、showコマンド・ping・tracerouteによる調査。",
+      quizFile: "data/quiz/ch05.js",
+      test: "chapters/ch05/test.html",
       lessons: [
-        { id: "5-1", title: "ループとSTPの考え方" },
-        { id: "5-2", title: "Rapid PVST+（ルートブリッジとポートの役割）" },
-        { id: "5-3", title: "PortFastと各種ガード機能" },
-        { id: "5-4", title: "show・ping・tracerouteで原因を探す" },
-        { id: "5-5", title: "ログとパケットキャプチャの読み方" }
+        { id: "5-1", title: "ループとSTPの考え方", file: "chapters/ch05/lesson01.html", min: 20 },
+        { id: "5-2", title: "Rapid PVST+（ルートブリッジとポートの役割）", file: "chapters/ch05/lesson02.html", min: 20 },
+        { id: "5-3", title: "PortFastと各種ガード機能", file: "chapters/ch05/lesson03.html", min: 20 },
+        { id: "5-4", title: "show・ping・tracerouteで原因を探す", file: "chapters/ch05/lesson04.html", min: 20 },
+        { id: "5-5", title: "ログとパケットキャプチャの読み方", file: "chapters/ch05/lesson05.html", min: 20 }
       ]
     },
     {
