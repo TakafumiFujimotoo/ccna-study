@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-1 VLAN ― 1台のスイッチを分ける | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="4-1">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第4章 スイッチをつなぐ</span><span class="badge">レッスン 4-1</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>4-1 VLAN ― 1台のスイッチを分ける</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>VLANが「1台のスイッチを、何台分ものスイッチのように分ける」技術だとわかる</li>
+    <li>VLANを分けると、ブロードキャストの範囲が分かれることを説明できる</li>
+    <li>アクセスポートにVLANを割り当てる設定ができる</li>
+    <li><code>show vlan brief</code> の表示を読める</li>
+  </ul>
+</div>
+
+<div class="talk"><p>第4章では、スイッチを<b>上手に分けたり、つないだり</b>する技術を学びます。最初は、ネットワークの仕事で毎日のように出てくる <b>VLAN</b> です。</p></div>
+
+<h2>VLANとは</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：大部屋をパーティションで区切る</span>
+  <p>大きなオフィスの1フロアに、営業部と開発部が一緒にいるとします。全員に聞こえる「放送（ブロードキャスト）」が多いと、うるさくて仕事になりません。そこで<b>パーティション（仕切り）</b>を立てて、部署ごとの部屋に分けます。建物（スイッチ）は1つのままです。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>VLAN（ブイラン）</dt><dd>Virtual LAN の略。1台の物理的なスイッチを、<b>ソフトウェアの設定で何台分ものスイッチ（別々のネットワーク）に分ける</b>技術。</dd>
+    <dt>VLAN ID</dt><dd>VLANを区別する番号（1〜4094）。「VLAN 10」「VLAN 20」のように呼ぶ。</dd>
+  </dl>
+</div>
+
+<div class="anim" id="anim-vlan">
+  <div class="anim-head">アニメーション：VLANを分けるとブロードキャストはどう届く？</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 250" role="img" aria-label="VLAN10の営業部PCが送ったブロードキャストが、同じVLAN10のPCにだけ届き、VLAN20の開発部には届かないアニメーション" class="svg-text">
+    <use href="#ic-switch" x="148" y="20" width="64" height="44"/>
+    <text x="180" y="14" font-size="14" text-anchor="middle" font-weight="700">SW1</text>
+    <g id="vl-zone">
+      <rect x="4" y="120" width="170" height="124" rx="12" fill="#fde7e2" stroke="#e0533d" stroke-width="2" stroke-dasharray="6 4"/>
+      <rect x="186" y="120" width="170" height="124" rx="12" fill="#dbeafe" stroke="#1e88c8" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="89" y="238" font-size="13" text-anchor="middle" font-weight="700" fill="#c2410c">VLAN 10（営業）</text>
+      <text x="271" y="238" font-size="13" text-anchor="middle" font-weight="700" fill="#1d4ed8">VLAN 20（開発）</text>
+    </g>
+    <g stroke="#94a3b8" stroke-width="3">
+      <line x1="160" y1="62" x2="48" y2="150"/><line x1="172" y1="64" x2="130" y2="150"/>
+      <line x1="188" y1="64" x2="230" y2="150"/><line x1="200" y1="62" x2="312" y2="150"/>
+    </g>
+    <use href="#ic-pc" x="16" y="150" width="64" height="44"/>
+    <use href="#ic-pc" x="98" y="150" width="64" height="44"/>
+    <use href="#ic-pc" x="198" y="150" width="64" height="44"/>
+    <use href="#ic-pc" x="280" y="150" width="64" height="44"/>
+    <g font-size="13" text-anchor="middle" font-weight="700"><text x="48" y="212">A</text><text x="130" y="212">B</text><text x="230" y="212">C</text><text x="312" y="212">D</text></g>
+    <g stroke-width="6" stroke-linecap="round">
+      <line id="vl-up" x1="48" y1="150" x2="160" y2="62" stroke="#e0533d"/>
+      <line id="vl-b" x1="172" y1="64" x2="130" y2="150" stroke="#e0533d"/>
+      <line id="vl-c" x1="188" y1="64" x2="230" y2="150" stroke="#e0533d"/>
+      <line id="vl-d" x1="200" y1="62" x2="312" y2="150" stroke="#e0533d"/>
+    </g>
+    <text id="vl-msg" x="180" y="100" font-size="15" text-anchor="middle" font-weight="800" fill="#1f3a6e" stroke="#fff" stroke-width="5" paint-order="stroke"></text>
+  </svg>
+  </div>
+</div>
+
+<h2>VLANを使う理由</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>理由</th><th>説明</th></tr>
+  <tr><td><b>ブロードキャストを減らす</b></td><td>VLANごとにブロードキャストドメインが分かれる（3-1）。余計な通信が減る</td></tr>
+  <tr><td><b>セキュリティ</b></td><td>別のVLANとは、ルーターなどを通さないと通信できない。部署やゲスト用を分けられる</td></tr>
+  <tr><td><b>柔軟さ</b></td><td>席替えしても、ケーブルではなく設定だけで所属ネットワークを変えられる</td></tr>
+</table>
+</div>
+
+<div class="box formal">
+  <span class="box-label">大事なルール</span>
+  <p><b>1つのVLAN ＝ 1つのブロードキャストドメイン ＝ 1つのサブネット</b>（例：VLAN 10 は 192.168.10.0/24、VLAN 20 は 192.168.20.0/24）として設計するのが基本です。別のVLANと通信するには、<b>ルーターやL3スイッチ</b>が必要です（4-3）。</p>
+</div>
+
+<h2>アクセスポートとVLANの番号</h2>
+
+<p>PCやプリンターなど、<b>1つのVLANだけに所属する端末をつなぐポート</b>を<a class="term" data-t="accessport">アクセスポート（Access Port）</a>と呼びます。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>VLAN ID</th><th>意味</th></tr>
+  <tr><td><b>1</b></td><td><b>デフォルトVLAN</b>。最初は全ポートがVLAN 1。削除できない</td></tr>
+  <tr><td>2〜1001</td><td>ふつうに使う範囲（標準VLAN）</td></tr>
+  <tr><td>1002〜1005</td><td>古い技術用の予約（削除できない）</td></tr>
+  <tr><td>1006〜4094</td><td>拡張VLAN</td></tr>
+</table>
+</div>
+
+<div class="box caution">
+  <span class="box-label">セキュリティのポイント</span>
+  <p>VLAN 1 は全ポートの初期値なので、<b>そのまま使い続けるのはおすすめされません</b>。使わないポートは「使っていないVLAN」に入れて shutdown しておくのが安全です（第9章）。</p>
+</div>
+
+<h2>設定コマンド</h2>
+<div class="table-wrap">
+<table class="cmd-table">
+  <tr><th>コマンド</th><th>意味</th></tr>
+  <tr><td>vlan 10</td><td>VLAN 10 を作る（グローバル設定モード → VLAN設定モードへ）</td></tr>
+  <tr><td>name SALES</td><td>VLANに名前を付ける（なくても動く）</td></tr>
+  <tr><td>interface GigabitEthernet0/1</td><td>設定するポートへ</td></tr>
+  <tr><td>switchport mode access</td><td>このポートをアクセスポートに固定する</td></tr>
+  <tr><td>switchport access vlan 10</td><td>このポートを VLAN 10 に所属させる</td></tr>
+  <tr><td>show vlan brief</td><td>VLANと所属ポートの一覧</td></tr>
+</table>
+</div>
+
+<h2>CLI演習：VLANを作ってポートに割り当てる</h2>
+<p>SW1に、営業用の VLAN 10（SALES）を作り、Gi0/1 を割り当てます。</p>
+<div id="cli-l41"></div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>VLANごとにブロードキャストドメインが分かれる。VLAN間の通信にはL3機器が必要</li>
+    <li>デフォルトVLANは1。全ポートは最初VLAN 1</li>
+    <li><code>switchport mode access</code> ＋ <code>switchport access vlan 番号</code></li>
+    <li><code>show vlan brief</code> にはアクセスポートだけが表示される（トランクポートは出ない）</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>VLANは、1台のスイッチを設定で複数のネットワークに分ける技術</li>
+    <li>端末をつなぐポートはアクセスポートとして1つのVLANに所属させる</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="4-1"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+(function () {
+  var hide = { show: false }, on = { show: true };
+  Anim.mount("anim-vlan", {
+    init: { "vl-zone": hide, "vl-up": hide, "vl-b": hide, "vl-c": hide, "vl-d": hide, "vl-msg": { text: "" } },
+    steps: [
+      { cap: "VLANを使っていないスイッチ。4台のPCはすべて同じネットワーク（VLAN 1）にいます。" },
+      { cap: "PC-Aがブロードキャストを送ると、スイッチは<b>全ポートにフラッディング</b>します。開発部のPC-C・PC-Dにも届いてしまいます。",
+        set: { "vl-up": on, "vl-b": on, "vl-c": on, "vl-d": on, "vl-msg": { text: "全員に届く" } } },
+      { cap: "そこで、ポートを <b>VLAN 10（営業）</b> と <b>VLAN 20（開発）</b> に分けました。スイッチは1台のままです。",
+        set: { "vl-up": hide, "vl-b": hide, "vl-c": hide, "vl-d": hide, "vl-zone": on, "vl-msg": { text: "VLANで区切る" } } },
+      { cap: "もう一度PC-Aがブロードキャストを送ると、届くのは<b>同じVLAN 10 のPC-Bだけ</b>。VLAN 20 には届きません。<b>VLANごとにブロードキャストドメインが分かれた</b>のです。",
+        set: { "vl-up": on, "vl-b": on, "vl-msg": { text: "VLAN 10 の中だけ" } } }
+    ]
+  });
+})();
+CLI.mount("cli-l41", {
+  prompt: "SW1#",
+  banner: "SW1 にコンソール接続しました（特権EXECモード）。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "SW1(config)#",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "VLAN 10 を作ります。", hint: "<code>vlan 10</code>",
+      cmd: "vlan 10", prompt: "SW1(config-vlan)#",
+      explain: [["vlan 10", "VLAN 10 を作成し、VLANの設定モードに入る"]] },
+    { text: "VLAN 10 に「SALES」という名前を付けます。", hint: "<code>name SALES</code>",
+      cmd: "name SALES",
+      explain: [["name SALES", "VLANの名前。わかりやすい名前を付けておくと管理しやすい"]] },
+    { text: "Gi0/1 の設定に入ります。", hint: "<code>interface GigabitEthernet0/1</code>（<code>int g0/1</code>）",
+      cmd: "interface GigabitEthernet0/1", prompt: "SW1(config-if)#",
+      explain: [["interface GigabitEthernet0/1", "VLANの設定から、ポートの設定に移る（exitしなくても移れる）"]] },
+    { text: "このポートをアクセスポートに固定します。", hint: "<code>switchport mode access</code>",
+      cmd: "switchport mode access",
+      explain: [["switchport mode access", "このポートはアクセスポート（1つのVLAN専用）にする"]] },
+    { text: "このポートを VLAN 10 に所属させます。", hint: "<code>switchport access vlan 10</code>",
+      cmd: "switchport access vlan 10",
+      explain: [["switchport access vlan 10", "アクセスポートの所属VLANを10にする"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "SW1#",
+      explain: [["end", "特権EXECモードへ"]] },
+    { text: "VLANの一覧を確認します。", hint: "<code>show vlan brief</code>（<code>sh vl br</code>）",
+      cmd: "show vlan brief",
+      output:
+"VLAN Name                             Status    Ports\n" +
+"---- -------------------------------- --------- ------------------------------\n" +
+"1    default                          active    Gi0/2, Gi0/3, Gi0/4, Gi0/5\n" +
+"                                                Gi0/6, Gi0/7, Gi0/8\n" +
+"10   SALES                            active    Gi0/1\n" +
+"1002 fddi-default                     act/unsup\n" +
+"1003 token-ring-default               act/unsup\n" +
+"1004 fddinet-default                  act/unsup\n" +
+"1005 trnet-default                    act/unsup",
+      explain: [["show vlan brief", "VLAN番号・名前・状態・所属ポートの一覧"]],
+      note: "VLAN 10（SALES）に <b>Gi0/1</b> が入りました。ほかのポートはまだ VLAN 1（default）です。1002〜1005 は古い技術用の予約VLANで、気にしなくてOKです。" }
+  ]
+});
+</script>
+</body>
+</html>

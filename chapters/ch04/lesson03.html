@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-3 SVIとVLAN間の通信 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="4-3">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第4章 スイッチをつなぐ</span><span class="badge">レッスン 4-3</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>4-3 SVIとVLAN間の通信</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>別のVLANどうしが通信するにはL3の機器が必要な理由がわかる</li>
+    <li>「ルーター・オン・ア・スティック」とL3スイッチのSVIの違いがわかる</li>
+    <li>L2のポート（switchport）とL3のポート（ルーテッドポート）の違いがわかる</li>
+    <li>L3スイッチにSVIを設定して、VLAN間をつなげられる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>VLANで部署を分けました。でも、営業部の人が開発部のファイルサーバーを使いたいときもありますね。<b>VLANをまたいで通信する</b>方法を学びましょう。</p></div>
+
+<h2>VLAN間の通信にはL3が必要</h2>
+
+<p>VLANが違う＝<b>ネットワーク（サブネット）が違う</b>ので、2-2で学んだように、別のネットワークへは<b>ルーター（L3）</b>が中継しなければなりません。この中継を<a class="term" data-t="intervlan">VLAN間ルーティング</a>と呼びます。方法は主に2つあります。</p>
+
+<h2>方法①：ルーター・オン・ア・スティック</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：1本の通路の先にある案内係</span>
+  <p>建物の各部屋（VLAN）から、1本の廊下（トランク）の先にいる案内係（ルーター）のところへ行き、別の部屋へ案内してもらう方法です。廊下が1本しかないので、混むと遅くなります。</p>
+</div>
+
+<p>ルーターの1つの物理インターフェースを、<b>VLANの数だけ「サブインターフェース」に分けて</b>、スイッチとはトランクでつなぎます。</p>
+
+<div class="table-wrap">
+<table class="cmd-table">
+  <tr><th>ルーターの設定</th><th>意味</th></tr>
+  <tr><td>interface GigabitEthernet0/0.10</td><td>Gi0/0 の中に「.10」というサブインターフェースを作る</td></tr>
+  <tr><td>encapsulation dot1Q 10</td><td>このサブインターフェースは VLAN 10 のタグを担当する</td></tr>
+  <tr><td>ip address 192.168.10.1 255.255.255.0</td><td>VLAN 10 のデフォルトゲートウェイになるアドレス</td></tr>
+</table>
+</div>
+
+<h2>方法②：L3スイッチのSVI（いまの主流）</h2>
+
+<p>1-2で学んだ<b>L3スイッチ</b>は、スイッチの中にルーターの機能を持っています。VLANごとに、スイッチの中に<b>仮想のインターフェース</b>を作り、そこにIPアドレスを付けます。これが<a class="term" data-t="svi">SVI（スイッチ仮想インターフェース）</a>です。</p>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>SVI（Switch Virtual Interface）</dt><dd>VLANごとにスイッチの中に作る<b>仮想のL3インターフェース</b>。<code>interface vlan 10</code> のように作り、IPアドレスを付けると、そのVLANのデフォルトゲートウェイになる。</dd>
+  </dl>
+</div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 230" role="img" aria-label="ルーター・オン・ア・スティックではルーターとスイッチを1本のトランクでつなぎ、L3スイッチではスイッチの中のSVIでVLAN間を中継する比較図" class="svg-text">
+  <g font-size="14" font-weight="700" text-anchor="middle"><text x="88" y="16">① ルーター＋トランク</text><text x="272" y="16">② L3スイッチ＋SVI</text></g>
+  <line x1="180" y1="24" x2="180" y2="224" stroke="#e2e8f0" stroke-width="2"/>
+  <use href="#ic-router" x="56" y="26" width="64" height="44"/>
+  <use href="#ic-switch" x="56" y="110" width="64" height="44"/>
+  <line x1="88" y1="70" x2="88" y2="110" stroke="#1f3a6e" stroke-width="5"/>
+  <text x="96" y="94" font-size="12" font-weight="700" fill="#1f3a6e">トランク</text>
+  <g font-size="11" font-family="monospace"><text x="124" y="42">Gi0/0.10</text><text x="124" y="58">Gi0/0.20</text></g>
+  <use href="#ic-pc" x="14" y="172" width="52" height="36"/><use href="#ic-pc" x="110" y="172" width="52" height="36"/>
+  <path d="M76 154 L42 174 M100 154 L134 174" stroke="#94a3b8" stroke-width="3"/>
+  <g font-size="12" text-anchor="middle" font-weight="700"><text x="40" y="222" fill="#c2410c">VLAN10</text><text x="136" y="222" fill="#1d4ed8">VLAN20</text></g>
+  <rect x="200" y="30" width="144" height="120" rx="10" fill="#f0f7ff" stroke="#1e88c8" stroke-width="2"/>
+  <use href="#ic-l3switch" x="240" y="96" width="64" height="44"/>
+  <g font-size="12" text-anchor="middle">
+    <rect x="208" y="40" width="62" height="40" rx="6" fill="#fde7e2"/><text x="239" y="56" font-weight="700">Vlan10</text><text x="239" y="72" font-family="monospace" font-size="10">.10.1</text>
+    <rect x="276" y="40" width="62" height="40" rx="6" fill="#dbeafe"/><text x="307" y="56" font-weight="700">Vlan20</text><text x="307" y="72" font-family="monospace" font-size="10">.20.1</text>
+  </g>
+  <text x="272" y="166" font-size="12" text-anchor="middle" fill="#0b5a8a" font-weight="700">中で直接ルーティング</text>
+  <use href="#ic-pc" x="198" y="172" width="52" height="36"/><use href="#ic-pc" x="294" y="172" width="52" height="36"/>
+  <path d="M252 140 L226 174 M292 140 L320 174" stroke="#94a3b8" stroke-width="3"/>
+  <g font-size="12" text-anchor="middle" font-weight="700"><text x="224" y="222" fill="#c2410c">VLAN10</text><text x="320" y="222" fill="#1d4ed8">VLAN20</text></g>
+</svg>
+<figcaption>図：VLAN間ルーティングの2つの方法</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>ルーター・オン・ア・スティック</th><th>L3スイッチ＋SVI</th></tr>
+  <tr><td>機器</td><td>ルーター＋L2スイッチ</td><td>L3スイッチ1台</td></tr>
+  <tr><td>速さ</td><td>トランク1本に集中するので混みやすい</td><td><b>速い</b>（スイッチの中で高速に処理）</td></tr>
+  <tr><td>使いどころ</td><td>小さな拠点・勉強用</td><td>会社のLANの中心（ディストリビューション層・コア層）</td></tr>
+</table>
+</div>
+
+<h2>L2のポートとL3のポート</h2>
+
+<p>L3スイッチのポートは、2つの使い方ができます。</p>
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>L2ポート（switchport）</th><th>L3ポート（ルーテッドポート）</th></tr>
+  <tr><td>動き</td><td>スイッチのポートとしてVLANに所属</td><td><b>ルーターのインターフェース</b>のように動く。IPアドレスを直接付ける</td></tr>
+  <tr><td>コマンド</td><td><code>switchport</code>（多くの機種で初期値）</td><td><code>no switchport</code> → <code>ip address …</code></td></tr>
+  <tr><td>使いどころ</td><td>PCやアクセススイッチをつなぐ</td><td>ルーターや別のL3スイッチと1対1でつなぐ</td></tr>
+</table>
+</div>
+
+<div class="box caution">
+  <span class="box-label">つまずきポイント</span>
+  <ul>
+    <li>L3スイッチでVLAN間ルーティングをするには、<code>ip routing</code> でルーティング機能をONにする必要があります（機種によっては初期値OFF）。</li>
+    <li>SVIは、<b>そのVLANが存在し、そのVLANのポートが1つ以上 up</b> していないと up になりません。</li>
+  </ul>
+</div>
+
+<h2>CLI演習：L3スイッチにSVIを作る</h2>
+<p>L3スイッチ DSW1 に、VLAN 10（192.168.10.0/24）と VLAN 20（192.168.20.0/24）がすでにあり、PCもつながっています。SVIを作ってVLAN間を通信できるようにします。</p>
+<div id="cli-l43"></div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>VLAN間の通信にはL3（ルーター、L3スイッチ）が必要</li>
+    <li>ルーター・オン・ア・スティック：サブインターフェース＋ <code>encapsulation dot1Q</code></li>
+    <li>SVI：<code>interface vlan 番号</code>＋IPアドレス、<code>ip routing</code></li>
+    <li>ルーテッドポート：<code>no switchport</code></li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>SVIのIPアドレスが、そのVLANのPCのデフォルトゲートウェイになる</li>
+    <li>大きなネットワークでは、L3スイッチのSVIでVLAN間ルーティングするのが一般的</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="4-3"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l43", {
+  prompt: "DSW1#",
+  banner: "L3スイッチ DSW1 にコンソール接続しました（特権EXECモード）。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "DSW1(config)#",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "ルーティング機能をONにします。", hint: "<code>ip routing</code>",
+      cmd: "ip routing",
+      explain: [["ip routing", "L3スイッチでIPv4のルーティング（別ネットワークへの中継）を有効にする"]] },
+    { text: "VLAN 10 のSVIを作ります。", hint: "<code>interface vlan 10</code>",
+      cmd: "interface vlan 10", prompt: "DSW1(config-if)#",
+      explain: [["interface vlan 10", "VLAN 10 用の仮想インターフェース（SVI）を作って設定モードに入る"]] },
+    { text: "VLAN 10 のゲートウェイアドレス 192.168.10.1/24 を設定します。", hint: "<code>ip address 192.168.10.1 255.255.255.0</code>",
+      cmd: "ip address 192.168.10.1 255.255.255.0",
+      explain: [["ip address 192.168.10.1 255.255.255.0", "VLAN 10 のPCのデフォルトゲートウェイになるアドレス"]] },
+    { text: "SVIを有効にします。", hint: "<code>no shutdown</code>",
+      cmd: "no shutdown",
+      output: "%LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan10, changed state to up",
+      explain: [["no shutdown", "SVIを有効にする"]] },
+    { text: "続けて VLAN 20 のSVIを作ります。", hint: "<code>interface vlan 20</code>",
+      cmd: "interface vlan 20",
+      explain: [["interface vlan 20", "VLAN 20 のSVIへ（設定モードのまま移れる）"]] },
+    { text: "VLAN 20 のゲートウェイアドレス 192.168.20.1/24 を設定します。", hint: "<code>ip address 192.168.20.1 255.255.255.0</code>",
+      cmd: "ip address 192.168.20.1 255.255.255.0",
+      explain: [["ip address 192.168.20.1 255.255.255.0", "VLAN 20 のゲートウェイ"]] },
+    { text: "SVIを有効にします。", hint: "<code>no shutdown</code>",
+      cmd: "no shutdown",
+      output: "%LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan20, changed state to up",
+      explain: [["no shutdown", "SVIを有効にする"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "DSW1#",
+      explain: [["end", "特権EXECモードへ"]] },
+    { text: "SVIの状態を確認します。", hint: "<code>show ip interface brief</code>",
+      cmd: "show ip interface brief",
+      output:
+"Interface              IP-Address      OK? Method Status                Protocol\n" +
+"Vlan1                  unassigned      YES unset  administratively down down\n" +
+"Vlan10                 192.168.10.1    YES manual up                    up\n" +
+"Vlan20                 192.168.20.1    YES manual up                    up\n" +
+"GigabitEthernet1/0/1   unassigned      YES unset  up                    up\n" +
+"GigabitEthernet1/0/2   unassigned      YES unset  up                    up",
+      explain: [["show ip interface brief", "インターフェースの一覧（SVIも表示される）"]],
+      note: "Vlan10・Vlan20 が <b>up/up</b>。これで VLAN 10 のPC（GW 192.168.10.1）と VLAN 20 のPC（GW 192.168.20.1）が、DSW1を通して通信できます。" },
+    { text: "VLAN 10 のPC（192.168.10.11）から VLAN 20 のPC（192.168.20.11）へ届くか、DSW1から両方にpingして確かめます。まずはVLAN 20 側へ。", hint: "<code>ping 192.168.20.11</code>",
+      cmd: "ping 192.168.20.11",
+      output:
+"Sending 5, 100-byte ICMP Echos to 192.168.20.11, timeout is 2 seconds:\n" +
+".!!!!\n" +
+"Success rate is 80 percent (4/5), round-trip min/avg/max = 1/1/2 ms",
+      explain: [["ping 192.168.20.11", "VLAN 20 のPCに確認のパケットを送る"]],
+      note: "届きました（最初の「.」はARPの時間）。PC側でゲートウェイが正しく設定されていれば、VLAN 10 と VLAN 20 のPCどうしも通信できます。" }
+  ]
+});
+</script>
+</body>
+</html>

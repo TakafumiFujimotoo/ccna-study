@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-2 トランク（802.1Q） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="4-2">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第4章 スイッチをつなぐ</span><span class="badge">レッスン 4-2</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>4-2 トランク（802.1Q）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>複数のVLANを1本のケーブルで運ぶ「トランク」の役割がわかる</li>
+    <li>802.1Qタグに何が書かれるかを説明できる</li>
+    <li>ネイティブVLANの意味と、不一致のトラブルがわかる</li>
+    <li>トランクの設定と <code>show interfaces trunk</code> の確認ができる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>VLANは便利ですが、スイッチが2台になったらどうでしょう？ VLANごとにケーブルを1本ずつ引くのは大変です。そこで、<b>1本のケーブルで全部のVLANを運ぶ</b>のがトランクです。</p></div>
+
+<h2>トランクとは</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：荷札を付けて1台のトラックで運ぶ</span>
+  <p>営業部行き・開発部行きの荷物を、部署ごとに別々のトラックで運ぶのはむだです。<b>荷物に「営業部行き」「開発部行き」の荷札</b>を付けて、1台のトラックにまとめて積めば、届いた先で荷札を見て仕分けられます。</p>
+  <p>この荷札が<b>VLANタグ</b>、まとめて運ぶトラックの道が<b>トランク</b>です。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>トランクポート（Trunk Port）</dt><dd>複数のVLANのフレームを、1本のケーブルで運ぶポート。スイッチどうし、スイッチとルーター・サーバーなどの間で使う。</dd>
+    <dt>802.1Q（ドット・ワン・キュー）</dt><dd>フレームに「どのVLANのものか」を示す<b>タグ（4バイト）</b>を入れるためのルール（IEEE規格）。</dd>
+  </dl>
+</div>
+
+<div class="anim" id="anim-trunk">
+  <div class="anim-head">アニメーション：タグを付けて、外して届ける</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 230" role="img" aria-label="SW1のVLAN10のPCから出たフレームに、トランクでVLAN10のタグが付けられ、SW2でタグが外されてVLAN10のPCに届くアニメーション" class="svg-text">
+    <use href="#ic-switch" x="40" y="70" width="64" height="44"/>
+    <use href="#ic-switch" x="256" y="70" width="64" height="44"/>
+    <g font-size="14" font-weight="700" text-anchor="middle"><text x="72" y="64">SW1</text><text x="288" y="64">SW2</text></g>
+    <line x1="104" y1="92" x2="256" y2="92" stroke="#1f3a6e" stroke-width="6"/>
+    <text x="180" y="122" font-size="13" text-anchor="middle" font-weight="700" fill="#1f3a6e">トランク（802.1Q）</text>
+    <use href="#ic-pc" x="4" y="160" width="56" height="38"/><use href="#ic-pc" x="84" y="160" width="56" height="38"/>
+    <use href="#ic-pc" x="220" y="160" width="56" height="38"/><use href="#ic-pc" x="300" y="160" width="56" height="38"/>
+    <path d="M60 114 L32 160 M84 114 L112 160 M276 114 L248 160 M300 114 L328 160" stroke="#94a3b8" stroke-width="3"/>
+    <g font-size="12" text-anchor="middle" font-weight="700">
+      <text x="32" y="214" fill="#c2410c">VLAN10</text><text x="112" y="214" fill="#1d4ed8">VLAN20</text>
+      <text x="248" y="214" fill="#c2410c">VLAN10</text><text x="328" y="214" fill="#1d4ed8">VLAN20</text>
+    </g>
+    <g id="tk-f">
+      <rect x="8" y="128" width="48" height="22" rx="4" fill="#f0a500"/>
+      <text x="32" y="144" font-size="12" text-anchor="middle" font-weight="700">データ</text>
+      <g id="tk-tag"><rect x="56" y="128" width="40" height="22" rx="4" fill="#e0533d"/><text x="76" y="144" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">10</text></g>
+    </g>
+    <text id="tk-msg" x="180" y="34" font-size="15" text-anchor="middle" font-weight="800" fill="#1f3a6e"></text>
+  </svg>
+  </div>
+</div>
+
+<h2>802.1Qタグの中身</h2>
+
+<figure class="figure">
+<svg viewBox="0 0 360 150" role="img" aria-label="イーサネットフレームの送信元MACアドレスの後ろに4バイトの802.1Qタグが入り、その中に12ビットのVLAN IDがある図" class="svg-text">
+  <g font-size="12" text-anchor="middle" font-weight="700">
+    <rect x="4" y="20" width="64" height="34" rx="4" fill="#dcf3e7"/><text x="36" y="34">宛先</text><text x="36" y="48">MAC</text>
+    <rect x="70" y="20" width="64" height="34" rx="4" fill="#dcf3e7"/><text x="102" y="34">送信元</text><text x="102" y="48">MAC</text>
+    <rect x="136" y="20" width="54" height="34" rx="4" fill="#e0533d"/><text x="163" y="42" fill="#fff">タグ</text>
+    <rect x="192" y="20" width="40" height="34" rx="4" fill="#e2e8f0"/><text x="212" y="42">タイプ</text>
+    <rect x="234" y="20" width="84" height="34" rx="4" fill="#fde68a"/><text x="276" y="42">データ</text>
+    <rect x="320" y="20" width="36" height="34" rx="4" fill="#15803d"/><text x="338" y="42" fill="#fff">FCS</text>
+  </g>
+  <path d="M136 56 L40 84 M190 56 L330 84" stroke="#e0533d" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <g font-size="12" text-anchor="middle">
+    <rect x="40" y="86" width="96" height="34" rx="4" fill="#fde7e2"/><text x="88" y="102" font-weight="700">TPID</text><text x="88" y="116">0x8100（タグの印）</text>
+    <rect x="138" y="86" width="60" height="34" rx="4" fill="#fde7e2"/><text x="168" y="102" font-weight="700">PRI</text><text x="168" y="116">優先度</text>
+    <rect x="200" y="86" width="130" height="34" rx="4" fill="#e0533d"/><text x="265" y="102" fill="#fff" font-weight="700">VLAN ID（12ビット）</text><text x="265" y="116" fill="#fff">1〜4094</text>
+  </g>
+  <text x="180" y="142" font-size="13" text-anchor="middle" fill="#5b6475">タグ全体で4バイト。送信元MACの後ろに入る</text>
+</svg>
+<figcaption>図：802.1Qタグ（12ビットなので最大4094個のVLAN）</figcaption>
+</figure>
+
+<p class="note">※ PRI（優先度）は、音声などを優先して運ぶためのQoSで使います。</p>
+
+<h2>ネイティブVLAN ― タグを付けないVLAN</h2>
+
+<p>トランクでは、<b>1つのVLANだけはタグを付けずに</b>運びます。このVLANを<a class="term" data-t="nativevlan">ネイティブVLAN（Native VLAN）</a>と呼び、初期値は <b>VLAN 1</b> です。タグのないフレームが届いたら「ネイティブVLANのもの」と判断します。</p>
+
+<div class="box caution">
+  <span class="box-label">トラブルの定番：ネイティブVLANの不一致</span>
+  <p>トランクの両端でネイティブVLANが違う（SW1は99、SW2は1 など）と、タグなしフレームが<b>別のVLANに紛れ込んで</b>しまいます。CDP（4-6）がログで「native VLAN mismatch」と警告してくれます。<b>両端で必ずそろえましょう</b>。</p>
+  <p>セキュリティのため、ネイティブVLANは<b>使っていないVLAN（例：99）</b>に変えるのがおすすめです。</p>
+</div>
+
+<h2>DTP ― トランクの自動交渉</h2>
+
+<p>Ciscoのスイッチには、相手とトランクにするかを自動で話し合う <b>DTP</b> という機能があります。</p>
+<div class="table-wrap">
+<table>
+  <tr><th>設定（switchport mode …）</th><th>動き</th></tr>
+  <tr><td><b>trunk</b></td><td>常にトランク</td></tr>
+  <tr><td><b>access</b></td><td>常にアクセス</td></tr>
+  <tr><td>dynamic desirable</td><td>自分から「トランクにしよう」と誘う</td></tr>
+  <tr><td>dynamic auto</td><td>誘われたらトランクになる（自分からは誘わない）</td></tr>
+</table>
+</div>
+<p><b>auto どうし</b>だと、どちらも誘わないので<b>トランクになりません</b>（アクセスになる）。トラブルのもとなので、実際の現場では <code>switchport mode trunk</code> で固定し、<code>switchport nonegotiate</code> で交渉自体を止めるのがおすすめです。</p>
+
+<h2>設定コマンド</h2>
+<div class="table-wrap">
+<table class="cmd-table">
+  <tr><th>コマンド</th><th>意味</th></tr>
+  <tr><td>switchport mode trunk</td><td>このポートをトランクに固定する</td></tr>
+  <tr><td>switchport trunk native vlan 99</td><td>ネイティブVLANを99にする</td></tr>
+  <tr><td>switchport trunk allowed vlan 10,20,99</td><td>トランクで運ぶVLANを10・20・99だけにしぼる</td></tr>
+  <tr><td>switchport trunk allowed vlan add 30</td><td>運ぶVLANに30を追加する（add を忘れると置き換わる！）</td></tr>
+  <tr><td>show interfaces trunk</td><td>トランクの状態・ネイティブVLAN・運ぶVLANを確認</td></tr>
+</table>
+</div>
+<p class="note">※ 機種によっては、先に <code>switchport trunk encapsulation dot1q</code>（タグの方式を802.1Qに指定）が必要です。</p>
+
+<h2>CLI演習：トランクを設定する</h2>
+<p>SW1 の Gi0/24 は SW2 につながっています。ここをトランクにして、ネイティブVLANを99に変えます（SW2側も同じ設定が済んでいるものとします）。</p>
+<div id="cli-l42"></div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>802.1Qタグは4バイト、VLAN IDは12ビット</li>
+    <li>ネイティブVLANはタグなし（初期値VLAN 1）。両端でそろえる</li>
+    <li>dynamic auto ＋ dynamic auto ではトランクにならない</li>
+    <li><code>allowed vlan</code> に追加するときは <code>add</code> を付ける</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>トランクは、VLANタグを付けて複数のVLANを1本で運ぶ</li>
+    <li>受け取った側はタグを見て、正しいVLANに仕分けてからタグを外す</li>
+    <li><code>show interfaces trunk</code> で状態を確認する</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="4-2"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+(function () {
+  var hide = { show: false }, on = { show: true };
+  Anim.mount("anim-trunk", {
+    init: { "tk-f": { x: 0, y: 0 }, "tk-tag": hide, "tk-msg": { text: "" } },
+    steps: [
+      { cap: "SW1の VLAN 10 のPCが、SW2の VLAN 10 のPCにフレームを送ります。PCが出すフレームには<b>タグはありません</b>。",
+        set: { "tk-msg": { text: "PCのフレーム（タグなし）" } } },
+      { cap: "SW1はトランクに送り出すときに、<b>「VLAN 10」のタグ</b>を差し込みます。",
+        set: { "tk-f": { x: 80, y: -56 }, "tk-tag": on, "tk-msg": { text: "トランクに出る時：タグを付ける" } } },
+      { cap: "1本のトランクの中を、タグ付きのフレームが運ばれます。VLAN 20 のフレームなら「20」のタグが付きます。",
+        set: { "tk-f": { x: 180, y: -56 } } },
+      { cap: "SW2はタグを見て「VLAN 10 のものだ」とわかり、<b>タグを外して</b> VLAN 10 のポートにだけ送ります。PCが受け取るのはタグなしのふつうのフレームです。",
+        set: { "tk-f": { x: 216, y: 0 }, "tk-tag": hide, "tk-msg": { text: "受け取った時：タグを見て外す" } } }
+    ]
+  });
+})();
+CLI.mount("cli-l42", {
+  prompt: "SW1#",
+  banner: "SW1 にコンソール接続しました（特権EXECモード）。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "SW1(config)#",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "Gi0/24 の設定に入ります。", hint: "<code>interface GigabitEthernet0/24</code>",
+      cmd: "interface GigabitEthernet0/24", prompt: "SW1(config-if)#",
+      explain: [["interface GigabitEthernet0/24", "SW2とつながっているポート"]] },
+    { text: "このポートをトランクに固定します。", hint: "<code>switchport mode trunk</code>",
+      cmd: "switchport mode trunk",
+      explain: [["switchport mode trunk", "常にトランクとして動作させる"]] },
+    { text: "ネイティブVLANを 99 に変えます。", hint: "<code>switchport trunk native vlan 99</code>",
+      cmd: "switchport trunk native vlan 99",
+      explain: [["switchport trunk native vlan 99", "タグを付けずに運ぶVLANを99にする（相手側もそろえる）"]] },
+    { text: "トランクで運ぶVLANを 10・20・99 にしぼります。", hint: "<code>switchport trunk allowed vlan 10,20,99</code>（カンマの後ろに空白は入れません）",
+      cmd: "switchport trunk allowed vlan 10,20,99",
+      explain: [["switchport trunk allowed vlan", "トランクで運んでよいVLANを指定する"], ["10,20,99", "運ぶVLANの一覧"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "SW1#",
+      explain: [["end", "特権EXECモードへ"]] },
+    { text: "トランクの状態を確認します。", hint: "<code>show interfaces trunk</code>（<code>sh int tru</code>）",
+      cmd: "show interfaces trunk",
+      output:
+"Port        Mode         Encapsulation  Status        Native vlan\n" +
+"Gi0/24      on           802.1q         trunking      99\n\n" +
+"Port        Vlans allowed on trunk\n" +
+"Gi0/24      10,20,99\n\n" +
+"Port        Vlans allowed and active in management domain\n" +
+"Gi0/24      10,20,99\n\n" +
+"Port        Vlans in spanning tree forwarding state and not pruned\n" +
+"Gi0/24      10,20,99",
+      explain: [["show interfaces trunk", "トランクになっているポートの一覧と詳しい状態"]],
+      note: "Mode <b>on</b>（固定でトランク）、Status <b>trunking</b>、Native vlan <b>99</b>。運ぶVLANは 10・20・99 です。最後の段は「実際に転送しているVLAN」で、STP（第5章）でブロックされたVLANはここから消えます。" }
+  ]
+});
+</script>
+</body>
+</html>

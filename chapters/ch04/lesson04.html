@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-4 EtherChannelとLACP | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="4-4">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第4章 スイッチをつなぐ</span><span class="badge">レッスン 4-4</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>4-4 EtherChannelとLACP</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>複数のケーブルを1本の太い線として使う EtherChannel の利点がわかる</li>
+    <li>LACP の active／passive の組み合わせで、まとまるかどうかを判断できる</li>
+    <li>EtherChannelを作るときに「そろえるべき設定」がわかる</li>
+    <li><code>show etherchannel summary</code> を読める</li>
+  </ul>
+</div>
+
+<div class="talk"><p>スイッチどうしを1本のケーブルでつなぐと、そこが<b>混雑の場所</b>にも<b>故障したら全部止まる場所</b>にもなります。2本、4本とつなげば解決…と思いきや、そのままでは次の章で学ぶSTPが「ループだ！」と判断して1本しか使わせてくれません。そこで登場するのが EtherChannel です。</p></div>
+
+<h2>EtherChannelとは</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：4車線の道路を「1本の道」として扱う</span>
+  <p>1車線の道を4本並べて、それぞれ別の道として扱うと、地図（STP）が「同じ場所をつなぐ道が4本もある、ぐるぐる回ってしまう！」と3本を通行止めにします。最初から<b>「4車線の1本の道」</b>として登録しておけば、全部の車線を使えて、1車線が工事中でも残りで通れます。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>EtherChannel（イーサチャネル）</dt><dd>複数の物理リンクを束ねて、<b>1本の論理的なリンク</b>として使う技術。リンクアグリゲーション（LAG）とも呼ぶ。</dd>
+    <dt>ポートチャネル（Port-channel）</dt><dd>束ねたリンクを表す論理インターフェース。<code>interface port-channel 1</code> のように番号で扱う。</dd>
+  </dl>
+</div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 170" role="img" aria-label="スイッチ2台の間の4本のケーブルを束ねて、1本のポートチャネルとして扱う図" class="svg-text">
+  <use href="#ic-switch" x="10" y="54" width="64" height="44"/>
+  <use href="#ic-switch" x="286" y="54" width="64" height="44"/>
+  <g font-size="14" font-weight="700" text-anchor="middle"><text x="42" y="46">SW1</text><text x="318" y="46">SW2</text></g>
+  <rect x="96" y="52" width="168" height="48" rx="24" fill="#1e88c8" fill-opacity=".15" stroke="#1e88c8" stroke-width="2"/>
+  <g stroke="#1f3a6e" stroke-width="3"><line x1="74" y1="62" x2="286" y2="62"/><line x1="74" y1="72" x2="286" y2="72"/><line x1="74" y1="82" x2="286" y2="82"/><line x1="74" y1="92" x2="286" y2="92"/></g>
+  <text x="180" y="124" font-size="14" text-anchor="middle" font-weight="800" fill="#0b5a8a">Port-channel 1（1Gbps×4 ＝ 4Gbps分）</text>
+  <text x="180" y="148" font-size="13" text-anchor="middle" fill="#5b6475">STPからは「1本のリンク」に見える</text>
+</svg>
+<figcaption>図：4本のリンクを1本に束ねる</figcaption>
+</figure>
+
+<h2>EtherChannelの利点</h2>
+<ul>
+  <li><b>帯域が増える</b>：束ねた本数分の通信をさばける（通信ごとにリンクを振り分ける＝<b>負荷分散</b>）</li>
+  <li><b>冗長化</b>：1本切れても、残りのリンクで通信が続く</li>
+  <li><b>STPでブロックされない</b>：1本の論理リンクとして扱われる</li>
+</ul>
+<p class="note">※ 1つの通信（同じ送信元・宛先の組み合わせ）は、順番が入れ替わらないように同じリンクを通ります。そのため、1つの通信だけが4倍速くなるわけではありません。</p>
+
+<h2>束ね方を決める3つの方法</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>方法</th><th>モード</th><th>特徴</th></tr>
+  <tr><td><b>LACP</b><br><small>IEEE 802.3ad（802.1AX）</small></td><td><b>active</b>／<b>passive</b></td><td>業界標準。他社の機器ともつなげる。<b>v2.0の出題範囲</b></td></tr>
+  <tr><td>PAgP</td><td>desirable／auto</td><td>Cisco独自</td></tr>
+  <tr><td>静的（スタティック）</td><td>on</td><td>交渉しない。両方 on にする。設定ミスに気づきにくい</td></tr>
+</table>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>LACP（ラクプ）</dt><dd>Link Aggregation Control Protocol の略。相手と「このリンクを束ねよう」と話し合うための標準のプロトコル。</dd>
+    <dt>active / passive</dt><dd>active＝自分から「束ねよう」と誘う。passive＝誘われたら応じる（自分からは誘わない）。</dd>
+  </dl>
+</div>
+
+<div class="table-wrap">
+<table style="text-align:center">
+  <tr><th>SW1 ＼ SW2</th><th>active</th><th>passive</th><th>on</th></tr>
+  <tr><th>active</th><td>⭕ まとまる</td><td>⭕ まとまる</td><td>✕</td></tr>
+  <tr><th>passive</th><td>⭕ まとまる</td><td><b>✕ どちらも誘わない</b></td><td>✕</td></tr>
+  <tr><th>on</th><td>✕</td><td>✕</td><td>⭕（交渉なし）</td></tr>
+</table>
+</div>
+
+<div class="box caution">
+  <span class="box-label">そろえるべき設定</span>
+  <p>束ねるポートどうしは、<b>速度・デュプレックス・アクセス/トランクのモード・アクセスVLAN・ネイティブVLAN・許可VLAN</b>が同じでなければなりません。1本でも違うと、そのポートは束に入れません（suspended になる）。</p>
+</div>
+
+<h2>CLI演習：LACPでEtherChannelを作る</h2>
+<p>SW1 の Gi0/1 と Gi0/2 を SW2 とつなぎ、LACP（active）で束ねます。SW2側は passive で設定済みです。束ねたあとはトランクにします。</p>
+<div id="cli-l44"></div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>LACP：active＋active または active＋passive でまとまる。passive＋passive はまとまらない</li>
+    <li>PAgP（Cisco独自）は desirable／auto。on は交渉なし</li>
+    <li><code>channel-group 番号 mode active</code> で束に入れる</li>
+    <li><code>show etherchannel summary</code>：<b>SU</b>（L2で使用中）・<b>P</b>（束に参加中）が正常</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>EtherChannelは複数リンクを1本として扱い、帯域と冗長性を得る</li>
+    <li>標準のLACPで、両端の設定をそろえて束ねる</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="4-4"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l44", {
+  prompt: "SW1#",
+  banner: "SW1 にコンソール接続しました（特権EXECモード）。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "SW1(config)#",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "Gi0/1 と Gi0/2 をまとめて設定します。", hint: "<code>interface range GigabitEthernet0/1 - 2</code>（<code>int range g0/1 - 2</code>）",
+      cmd: "interface range GigabitEthernet0/1 - 2", alt: ["interface range GigabitEthernet0/1-2"], prompt: "SW1(config-if-range)#",
+      explain: [["interface range", "複数のポートを一度に設定する"], ["GigabitEthernet0/1 - 2", "Gi0/1 から Gi0/2 まで"]] },
+    { text: "この2本を、LACP（active）でグループ1に入れます。", hint: "<code>channel-group 1 mode active</code>",
+      cmd: "channel-group 1 mode active",
+      output: "Creating a port-channel interface Port-channel 1",
+      explain: [["channel-group 1", "EtherChannelのグループ1に入れる（Port-channel 1 が自動で作られる）"], ["mode active", "LACPで自分から束ねようと誘う"]],
+      note: "Port-channel 1 という論理インターフェースが自動で作られました。" },
+    { text: "束ねた論理インターフェース Port-channel 1 の設定に入ります。", hint: "<code>interface port-channel 1</code>",
+      cmd: "interface port-channel 1", prompt: "SW1(config-if)#",
+      explain: [["interface port-channel 1", "束ねたリンク全体の設定。ここに入れた設定はメンバーのポートにも反映される"]] },
+    { text: "ポートチャネルをトランクにします。", hint: "<code>switchport mode trunk</code>",
+      cmd: "switchport mode trunk",
+      explain: [["switchport mode trunk", "束ねたリンクをトランクにする（メンバー全部がトランクになる）"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "SW1#",
+      explain: [["end", "特権EXECモードへ"]] },
+    { text: "EtherChannelの状態を確認します。", hint: "<code>show etherchannel summary</code>（<code>sh eth sum</code>）",
+      cmd: "show etherchannel summary",
+      output:
+"Flags:  D - down        P - bundled in port-channel\n" +
+"        I - stand-alone s - suspended\n" +
+"        S - Layer2      U - in use\n\n" +
+"Number of channel-groups in use: 1\n" +
+"Group  Port-channel  Protocol    Ports\n" +
+"------+-------------+-----------+-------------------------\n" +
+"1      Po1(SU)         LACP      Gi0/1(P)    Gi0/2(P)",
+      explain: [["show etherchannel summary", "EtherChannelの一覧と状態を1行で表示"]],
+      note: "<b>Po1(SU)</b>＝L2（S）で使用中（U）。<b>Gi0/1(P)・Gi0/2(P)</b>＝両方とも束に参加中（P）。Protocol は <b>LACP</b>。正常です！ もし (s) なら suspended＝設定の不一致、(D) なら down です。" }
+  ]
+});
+</script>
+</body>
+</html>

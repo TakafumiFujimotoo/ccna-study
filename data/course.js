@@ -70,13 +70,15 @@ window.COURSE = {
     {
       no: 4, id: "ch04", color: "#1e88c8", title: "スイッチをつなぐ",
       desc: "VLAN、トランク、EtherChannel、SVI、端末ごとのポート設定、CDP/LLDP。",
+      quizFile: "data/quiz/ch04.js",
+      test: "chapters/ch04/test.html",
       lessons: [
-        { id: "4-1", title: "VLAN ― 1台のスイッチを分ける" },
-        { id: "4-2", title: "トランク（802.1Q）" },
-        { id: "4-3", title: "SVIとVLAN間の通信" },
-        { id: "4-4", title: "EtherChannelとLACP" },
-        { id: "4-5", title: "端末に合わせたポート設定（PoE・IP電話・AP）" },
-        { id: "4-6", title: "CDPとLLDPで構成図を確かめる" }
+        { id: "4-1", title: "VLAN ― 1台のスイッチを分ける", file: "chapters/ch04/lesson01.html", min: 20 },
+        { id: "4-2", title: "トランク（802.1Q）", file: "chapters/ch04/lesson02.html", min: 20 },
+        { id: "4-3", title: "SVIとVLAN間の通信", file: "chapters/ch04/lesson03.html", min: 20 },
+        { id: "4-4", title: "EtherChannelとLACP", file: "chapters/ch04/lesson04.html", min: 20 },
+        { id: "4-5", title: "端末に合わせたポート設定（PoE・IP電話・AP）", file: "chapters/ch04/lesson05.html", min: 20 },
+        { id: "4-6", title: "CDPとLLDPで構成図を確かめる", file: "chapters/ch04/lesson06.html", min: 15 }
       ]
     },
     {

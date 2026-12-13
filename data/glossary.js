@@ -593,7 +593,68 @@ window.GLOSSARY = {
     desc: "「IPアドレスでは通信できるのに名前ではできない」ときに、DNSの問題かどうかを確かめる。" },
   ipconfig: { term: "ipconfig", en: "IP Configuration", reading: "ipconfig", ref: "3-6",
     short: "WindowsでIPアドレスなどの設定を表示するコマンド。",
-    desc: "/all で詳しい情報、/release と /renew でDHCPのアドレスを取り直す。Macでは ifconfig、Linuxでは ip address を使う。" }
+    desc: "/all で詳しい情報、/release と /renew でDHCPのアドレスを取り直す。Macでは ifconfig、Linuxでは ip address を使う。" },
+  /* ---------- 第4章 スイッチをつなぐ ---------- */
+  vlan: { term: "VLAN（ブイラン）", en: "Virtual LAN", reading: "VLAN", ref: "4-1",
+    short: "1台のスイッチを、設定で複数のネットワークに分ける技術。",
+    desc: "VLANごとにブロードキャストドメインが分かれる。1つのVLAN＝1つのサブネットとして設計するのが基本。VLAN IDは1〜4094。" },
+  accessport: { term: "アクセスポート", en: "Access Port", reading: "あくせすぽーと", ref: "4-1",
+    short: "1つのVLANだけに所属するポート。PCなどの端末をつなぐ。",
+    desc: "switchport mode access と switchport access vlan 番号 で設定する。フレームにタグは付けない。" },
+  defaultvlan: { term: "デフォルトVLAN", en: "Default VLAN", reading: "でふぉるとVLAN", ref: "4-1",
+    short: "最初から全ポートが所属しているVLAN 1。",
+    desc: "削除できない。セキュリティのため、そのまま使い続けないことが推奨される。" },
+  trunk: { term: "トランクポート", en: "Trunk Port", reading: "とらんくぽーと", ref: "4-2",
+    short: "複数のVLANのフレームを、1本のケーブルで運ぶポート。",
+    desc: "802.1Qのタグで、どのフレームがどのVLANのものかを区別する。スイッチどうし、スイッチとルーター・サーバーの間などで使う。" },
+  dot1q: { term: "802.1Q", en: "IEEE 802.1Q", reading: "802.1Q", ref: "4-2",
+    short: "フレームにVLANの番号（タグ）を入れるためのルール。",
+    desc: "送信元MACアドレスの後ろに4バイトのタグを入れる。その中の12ビットがVLAN ID。" },
+  nativevlan: { term: "ネイティブVLAN", en: "Native VLAN", reading: "ねいてぃぶVLAN", ref: "4-2",
+    short: "トランクで、タグを付けずに運ぶVLAN（初期値はVLAN 1）。",
+    desc: "トランクの両端でそろえる必要がある。不一致だとフレームが別のVLANに紛れ込む。" },
+  dtp: { term: "DTP", en: "Dynamic Trunking Protocol", reading: "DTP", ref: "4-2",
+    short: "相手とトランクにするかを自動で話し合う、Cisco独自のしくみ。",
+    desc: "dynamic desirable（誘う）、dynamic auto（誘われたら応じる）。auto どうしではトランクにならない。現場では無効にすることが多い。" },
+  intervlan: { term: "VLAN間ルーティング", en: "Inter-VLAN Routing", reading: "VLANかんるーてぃんぐ", ref: "4-3",
+    short: "違うVLANどうしの通信を、L3の機器で中継すること。",
+    desc: "ルーター・オン・ア・スティック（サブインターフェース）か、L3スイッチのSVIで行う。" },
+  roas: { term: "ルーター・オン・ア・スティック", en: "Router on a Stick", reading: "るーたーおんあすてぃっく", ref: "4-3",
+    short: "ルーターの1つのインターフェースをVLANごとのサブインターフェースに分け、トランクでスイッチとつなぐ方法。",
+    desc: "encapsulation dot1Q 番号 で、サブインターフェースが担当するVLANを決める。" },
+  subif: { term: "サブインターフェース", en: "Subinterface", reading: "さぶいんたーふぇーす", ref: "4-3",
+    short: "1つの物理インターフェースの中に作る、論理的なインターフェース。",
+    desc: "interface GigabitEthernet0/0.10 のように「.番号」を付けて作る。" },
+  svi: { term: "SVI", en: "Switch Virtual Interface", reading: "SVI", ref: "4-3",
+    short: "VLANごとにスイッチの中に作る、仮想のL3インターフェース。",
+    desc: "interface vlan 10 のように作り、IPアドレスを付けると、そのVLANのデフォルトゲートウェイになる。スイッチの管理用アドレスとしても使う。" },
+  routedport: { term: "ルーテッドポート", en: "Routed Port", reading: "るーてっどぽーと", ref: "4-3",
+    short: "L3スイッチのポートを、ルーターのインターフェースのように使うもの。",
+    desc: "no switchport で切り替え、直接IPアドレスを付ける。" },
+  etherchannel: { term: "EtherChannel", en: "EtherChannel", reading: "EtherChannel", ref: "4-4",
+    short: "複数の物理リンクを束ねて、1本の論理リンクとして使う技術。",
+    desc: "帯域が増え、1本切れても通信が続く。STPからは1本に見えるのでブロックされない。リンクアグリゲーション（LAG）とも呼ぶ。" },
+  portchannel: { term: "ポートチャネル", en: "Port-channel", reading: "ぽーとちゃねる", ref: "4-4",
+    short: "EtherChannelで束ねたリンクを表す論理インターフェース。",
+    desc: "interface port-channel 1 のように番号で設定する。ここでの設定は束のメンバー全部に反映される。" },
+  lacp: { term: "LACP（ラクプ）", en: "Link Aggregation Control Protocol", reading: "LACP", ref: "4-4",
+    short: "リンクを束ねるために相手と話し合う、標準のプロトコル。",
+    desc: "active（自分から誘う）と passive（誘われたら応じる）。active＋active、active＋passive でまとまる。IEEE 802.3ad。" },
+  pagp: { term: "PAgP", en: "Port Aggregation Protocol", reading: "PAgP", ref: "4-4",
+    short: "リンクを束ねるための、Cisco独自のプロトコル。",
+    desc: "desirable（誘う）と auto（誘われたら応じる）。" },
+  voicevlan: { term: "音声VLAN", en: "Voice VLAN", reading: "おんせいVLAN", ref: "4-5",
+    short: "IP電話の通信専用のVLAN。",
+    desc: "switchport voice vlan 番号 で設定する。1つのポートで、電話（音声VLAN・タグ付き）と後ろのPC（データVLAN・タグなし）を分けられる。" },
+  pse: { term: "電力バジェット", en: "Power Budget", reading: "でんりょくばじぇっと", ref: "4-5",
+    short: "PoEスイッチ全体で配れる電力の上限。",
+    desc: "つないだ機器の合計がこれを超えると、新しい機器に給電できない。show power inline で確認する。" },
+  cdp: { term: "CDP", en: "Cisco Discovery Protocol", reading: "CDP", ref: "4-6",
+    short: "となりにつながっている機器を発見する、Cisco独自のプロトコル。",
+    desc: "Ciscoの機器では最初から有効。名前・機種・ポート・IPアドレスなどがわかる。show cdp neighbors で確認する。" },
+  lldp: { term: "LLDP", en: "Link Layer Discovery Protocol", reading: "LLDP", ref: "4-6",
+    short: "となりにつながっている機器を発見する、標準のプロトコル。",
+    desc: "IEEE 802.1AB。他社の機器とも使える。Ciscoの機器では lldp run で有効にする。" }
 };
 
 /* ---------------------------------------------------------
@@ -613,7 +674,8 @@ window.GLOSSARY = {
     nvram: "エヌブイラム", l1: "エルワン", l2: "エルツー", l3: "エルスリー", l4: "エルフォー", l5: "エルファイブ", l6: "エルシックス", l7: "エルセブン", userexec: "ユーザー・エグゼック", privexec: "とっけん・エグゼック", rj45: "アールジェイ・よんじゅうご",
     sfp: "エスエフピー", bps: "ビーピーエス", iot: "アイオーティー", l3switch: "エルスリー・スイッチ", layer: "レイヤ（エル）",
     ipv4: "アイピー・ブイフォー", ipv6: "アイピー・ブイシックス", nat: "ナット", apipa: "エーピーパ", cidr: "サイダー", and: "アンド", vlsm: "ブイエルエスエム", gua: "ジーユーエー", ula: "ユーエルエー", eui64: "しゅうせい・イーユーアイろくじゅうよん", slaac: "スラーク", ra: "アールエー", ping: "ピング",
-    arp: "アープ", ndp: "エヌディーピー", ssid: "エスエスアイディー", bss: "ビーエスエス", ess: "イーエスエス", capwap: "キャップワップ", wpa: "ダブリューピーエー", dot1x: "はちまるにー・てん・いち・エックス", rssi: "アールエスエスアイ", snr: "エスエヌアール", traceroute: "トレースルート", nslookup: "エヌエスルックアップ", ipconfig: "アイピーコンフィグ"
+    arp: "アープ", ndp: "エヌディーピー", ssid: "エスエスアイディー", bss: "ビーエスエス", ess: "イーエスエス", capwap: "キャップワップ", wpa: "ダブリューピーエー", dot1x: "はちまるにー・てん・いち・エックス", rssi: "アールエスエスアイ", snr: "エスエヌアール", traceroute: "トレースルート", nslookup: "エヌエスルックアップ", ipconfig: "アイピーコンフィグ",
+    vlan: "ブイラン", dot1q: "はちまるにー・てん・いち・キュー", dtp: "ディーティーピー", svi: "エスブイアイ", etherchannel: "イーサチャネル", lacp: "ラクプ", pagp: "パグピー", cdp: "シーディーピー", lldp: "エルエルディーピー"
   };
   var A = {
     network: [], node: ["ノード"], host: ["ホスト"], client: ["クライアント"], server: ["サーバー"],
@@ -659,7 +721,11 @@ window.GLOSSARY = {
     ndp: ["NDP", "近隣探索"], wlan: ["無線LAN", "WLAN"], band: ["周波数帯"], channel: ["チャネル"], ssid: ["SSID"], bss: ["BSSID", "BSS"], ess: ["ESS"],
     roaming: ["ローミング"], capwap: ["CAPWAP"], wpa: ["WPA2", "WPA3"], dot1x: ["802.1X"], rssi: ["RSSI"], snr: ["SNR"],
     interference: ["同一チャネル干渉", "隣接チャネル干渉", "干渉"], virtualization: ["仮想化"], vm: ["仮想マシン", "VM"], hypervisor: ["ハイパーバイザー"],
-    container: ["コンテナ"], vswitch: ["仮想スイッチ", "vSwitch"], traceroute: ["traceroute", "tracert"], nslookup: ["nslookup"], ipconfig: ["ipconfig"]
+    container: ["コンテナ"], vswitch: ["仮想スイッチ", "vSwitch"], traceroute: ["traceroute", "tracert"], nslookup: ["nslookup"], ipconfig: ["ipconfig"],
+    vlan: ["VLAN"], accessport: ["アクセスポート"], defaultvlan: ["デフォルトVLAN"], trunk: ["トランクポート", "トランク"], dot1q: ["802.1Q"],
+    nativevlan: ["ネイティブVLAN"], dtp: ["DTP"], intervlan: ["VLAN間ルーティング"], roas: ["ルーター・オン・ア・スティック"], subif: ["サブインターフェース"],
+    svi: ["SVI"], routedport: ["ルーテッドポート"], etherchannel: ["EtherChannel"], portchannel: ["ポートチャネル", "Port-channel"], lacp: ["LACP"], pagp: ["PAgP"],
+    voicevlan: ["音声VLAN", "ボイスVLAN"], pse: ["電力バジェット"], cdp: ["CDP"], lldp: ["LLDP"]
   };
   for (var id in G) if (G.hasOwnProperty(id)) {
     if (Y[id]) G[id].yomi = Y[id];

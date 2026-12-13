@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-5 端末に合わせたポート設定（PoE・IP電話・AP） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="4-5">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第4章 スイッチをつなぐ</span><span class="badge">レッスン 4-5</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>4-5 端末に合わせたポート設定（PoE・IP電話・AP）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>つなぐ機器（PC・プリンター・IoT・IP電話・AP・サーバー）ごとに、ポートの設定を選べる</li>
+    <li>音声VLAN（ボイスVLAN）で、IP電話とPCを1つのポートにつなぐ設定ができる</li>
+    <li>PoEの規格と、給電の確認方法がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>v2.0の試験では「<b>つなぐ機器に合わせて、スイッチのポート（エッジポート）を正しく設定する</b>」ことが新しく求められています。ここまで学んだアクセスポート・トランク・EtherChannelを、どこで使い分けるのかを整理しましょう。</p></div>
+
+<h2>機器ごとのポート設定 早見表</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>つなぐ機器</th><th>ポートの設定</th><th>ポイント</th></tr>
+  <tr><td>PC・プリンター・IoT機器</td><td><b>アクセスポート</b>（1つのVLAN）</td><td>IoTやカメラは専用VLANに分けると安全。PoEで給電することも</td></tr>
+  <tr><td>IP電話（＋後ろにPC）</td><td><b>アクセスポート＋音声VLAN</b></td><td>電話は音声VLAN、PCはデータVLANに分かれる。PoEで給電</td></tr>
+  <tr><td>コントローラー型AP</td><td><b>アクセスポート</b>（管理用VLAN）</td><td>端末のデータはCAPWAPでWLCへ運ばれるので、トランク不要。PoE給電</td></tr>
+  <tr><td>自律型AP（複数のSSID）</td><td><b>トランク</b></td><td>SSIDごとに別のVLANに流すため</td></tr>
+  <tr><td>WLC</td><td><b>トランク</b>（LAG/EtherChannelでまとめることも）</td><td>たくさんのVLANの通信が集まる</td></tr>
+  <tr><td>仮想化サーバー（ハイパーバイザー）</td><td><b>トランク</b>（LACPで束ねることも）</td><td>VMごとにVLANが違う（3-5）</td></tr>
+  <tr><td>ファイアウォールなどのネットワーク機器</td><td><b>トランク</b>またはルーテッドポート、LACP</td><td>複数のVLANを中継・冗長化</td></tr>
+</table>
+</div>
+
+<h2>IP電話と音声VLAN</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：電話機についている「コンセントの差し込み口」</span>
+  <p>IP電話機の裏には、スイッチにつなぐ口と、<b>PCをつなぐための口</b>があります。机のLANの口が1つしかなくても、スイッチ → 電話機 → PC とつなげます。電話機の中には小さなスイッチが入っているのです。</p>
+</div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 190" role="img" aria-label="スイッチのポートにIP電話がつながり、IP電話の後ろにPCがつながっている。電話の通信はVLAN20のタグ付き、PCの通信はVLAN10のタグなしで流れる図" class="svg-text">
+  <use href="#ic-switch" x="8" y="60" width="64" height="44"/>
+  <use href="#ic-ipphone" x="148" y="60" width="64" height="44"/>
+  <use href="#ic-pc" x="288" y="60" width="64" height="44"/>
+  <g font-size="14" font-weight="700" text-anchor="middle"><text x="40" y="52">SW1</text><text x="180" y="52">IP電話</text><text x="320" y="52">PC</text></g>
+  <path d="M72 82 H148 M212 82 H288" stroke="#334155" stroke-width="3"/>
+  <text x="110" y="74" font-size="12" text-anchor="middle" fill="#e0533d" font-weight="700">Gi0/5</text>
+  <g font-size="12">
+    <rect x="76" y="94" width="68" height="20" rx="4" fill="#8e5bd6"/><text x="110" y="108" text-anchor="middle" fill="#fff" font-weight="700">音声 20</text>
+    <rect x="76" y="118" width="68" height="20" rx="4" fill="#f0a500"/><text x="110" y="132" text-anchor="middle" font-weight="700">データ</text>
+    <rect x="216" y="94" width="68" height="20" rx="4" fill="#f0a500"/><text x="250" y="108" text-anchor="middle" font-weight="700">データ</text>
+  </g>
+  <g font-size="13">
+    <text x="8" y="162"><tspan fill="#8e5bd6" font-weight="800">■ 音声VLAN 20</tspan>：電話の通信。タグ付き（802.1Q）</text>
+    <text x="8" y="182"><tspan fill="#b7791f" font-weight="800">■ データVLAN 10</tspan>：PCの通信。タグなし</text>
+  </g>
+</svg>
+<figcaption>図：1つのポートで、電話とPCのVLANを分ける</figcaption>
+</figure>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>音声VLAN（Voice VLAN）</dt><dd>IP電話の通信専用のVLAN。データVLANと分けることで、音声を優先して運んだり、管理しやすくしたりできる。</dd>
+  </dl>
+</div>
+
+<div class="table-wrap">
+<table class="cmd-table">
+  <tr><th>コマンド</th><th>意味</th></tr>
+  <tr><td>switchport mode access</td><td>アクセスポートにする</td></tr>
+  <tr><td>switchport access vlan 10</td><td>PC（データ）用のVLAN</td></tr>
+  <tr><td>switchport voice vlan 20</td><td>IP電話（音声）用のVLAN。スイッチがCDP/LLDPで電話に「音声はVLAN 20で」と伝える</td></tr>
+</table>
+</div>
+<p class="note">※ 音声VLANを設定したポートは、ふつうのトランクとは扱いが違い、<code>show interfaces trunk</code> には出てきません。</p>
+
+<h2>PoE ― LANケーブルで電気も送る</h2>
+
+<p>1-2で学んだ<b>PoE</b>は、LANケーブルでデータと一緒に電気を送るしくみです。IP電話・AP・監視カメラなどは、コンセントがなくても動かせます。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>規格</th><th>通称</th><th>1ポートあたりの最大（スイッチ側）</th><th>主な機器</th></tr>
+  <tr><td>802.3af</td><td>PoE</td><td>15.4W</td><td>IP電話・小さなAP</td></tr>
+  <tr><td>802.3at</td><td>PoE+</td><td>30W</td><td>AP・カメラ</td></tr>
+  <tr><td>802.3bt</td><td>PoE++（UPOE相当）</td><td>60W／90W</td><td>高性能AP・照明・小型PC</td></tr>
+</table>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>PSE と PD</dt><dd>PSE（給電する側：スイッチ）、PD（電気を受け取る側：電話・APなど）。</dd>
+    <dt>電力バジェット</dt><dd>スイッチ全体で配れる電力の上限。たくさんの機器をつなぐと、足りなくなることがある。</dd>
+  </dl>
+</div>
+
+<div class="box caution">
+  <span class="box-label">トラブルの定番</span>
+  <p>「新しいAPを付けたのに電源が入らない」── スイッチ全体の<b>電力バジェットが足りない</b>、またはAPが必要とする規格（PoE+など）にスイッチが対応していないことがあります。<code>show power inline</code> で確認します。</p>
+</div>
+
+<h2>CLI演習：IP電話用のポートを設定する</h2>
+<p>SW1 の Gi0/5 に、IP電話（後ろにPC）をつなぎます。PCは VLAN 10、電話は VLAN 20 にします。</p>
+<div id="cli-l45"></div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>PC・プリンター・IoT・コントローラー型AP → アクセスポート</li>
+    <li>自律型AP（複数SSID）・WLC・仮想化サーバー → トランク</li>
+    <li>IP電話：<code>switchport access vlan</code> ＋ <code>switchport voice vlan</code></li>
+    <li>PoE：af＝15.4W、at＝30W、bt＝60/90W</li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>つなぐ機器が「1つのVLANだけ」ならアクセス、「複数のVLAN」ならトランク</li>
+    <li>IP電話は音声VLANでPCと分ける。PoEで電気も送れる</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="4-5"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l45", {
+  prompt: "SW1#",
+  banner: "SW1 にコンソール接続しました（特権EXECモード）。VLAN 10（DATA）と VLAN 20（VOICE）は作成済みです。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "SW1(config)#",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "Gi0/5 の設定に入ります。", hint: "<code>interface GigabitEthernet0/5</code>",
+      cmd: "interface GigabitEthernet0/5", prompt: "SW1(config-if)#",
+      explain: [["interface GigabitEthernet0/5", "IP電話をつなぐポート"]] },
+    { text: "アクセスポートにします。", hint: "<code>switchport mode access</code>",
+      cmd: "switchport mode access",
+      explain: [["switchport mode access", "アクセスポートにする"]] },
+    { text: "PC用のデータVLANを 10 にします。", hint: "<code>switchport access vlan 10</code>",
+      cmd: "switchport access vlan 10",
+      explain: [["switchport access vlan 10", "タグなしで届く通信（PC）をVLAN 10に"]] },
+    { text: "電話用の音声VLANを 20 にします。", hint: "<code>switchport voice vlan 20</code>",
+      cmd: "switchport voice vlan 20",
+      explain: [["switchport voice vlan 20", "IP電話の通信をVLAN 20に（電話はタグ付きで送ってくる）"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "SW1#",
+      explain: [["end", "特権EXECモードへ"]] },
+    { text: "ポートのVLAN設定を確認します。", hint: "<code>show interfaces GigabitEthernet0/5 switchport</code>（<code>sh int g0/5 sw</code>）",
+      cmd: "show interfaces GigabitEthernet0/5 switchport",
+      output:
+"Name: Gi0/5\n" +
+"Switchport: Enabled\n" +
+"Administrative Mode: static access\n" +
+"Operational Mode: static access\n" +
+"Access Mode VLAN: 10 (DATA)\n" +
+"Trunking Native Mode VLAN: 1 (default)\n" +
+"Voice VLAN: 20 (VOICE)",
+      explain: [["show interfaces GigabitEthernet0/5 switchport", "ポートのモードやVLANの設定を詳しく表示"]],
+      note: "<b>Access Mode VLAN: 10</b>（PC用）と <b>Voice VLAN: 20</b>（電話用）が設定されています。" },
+    { text: "PoEで電話に電気が送られているか確認します。", hint: "<code>show power inline</code>",
+      cmd: "show power inline",
+      output:
+"Available:370.0(w)  Used:21.4(w)  Remaining:348.6(w)\n\n" +
+"Interface Admin  Oper       Power   Device              Class Max\n" +
+"                            (Watts)\n" +
+"--------- ------ ---------- ------- ------------------- ----- ----\n" +
+"Gi0/5     auto   on         6.3     IP-Phone-201        2     30.0\n" +
+"Gi0/6     auto   on         15.1    AP-3F-East          4     30.0\n" +
+"Gi0/7     auto   off        0.0     n/a                 n/a   30.0",
+      explain: [["show power inline", "PoEの給電状況（全体の残り電力とポートごとの使用量）"]],
+      note: "Gi0/5 は <b>Oper: on・6.3W</b> で電話に給電中。全体では 370W 中 21.4W を使っていて、残りは 348.6W です（電力バジェット）。Gi0/7 は何もつながっていないので off です。" }
+  ]
+});
+</script>
+</body>
+</html>

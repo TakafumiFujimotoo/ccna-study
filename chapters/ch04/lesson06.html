@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-6 CDPとLLDP | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="4-6">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第4章 スイッチをつなぐ</span><span class="badge">レッスン 4-6</span><span class="badge">⏱ 約15分</span><span class="badge">CLI演習</span></div>
+<h1>4-6 CDPとLLDP</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>CDP・LLDPが「となりにつながっている機器」を教えてくれるしくみだとわかる</li>
+    <li>CDPとLLDPの違い（Cisco独自か標準か）を説明できる</li>
+    <li><code>show cdp neighbors</code> の結果から、構成図が正しいか確かめられる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>現場では「構成図と、実際のケーブルのつながりが違う！」ということがよくあります。そんなとき、<b>機器どうしが自己紹介し合うしくみ</b>を使えば、ケーブルをたどらなくても、となりの機器がわかります。</p></div>
+
+<h2>CDP・LLDPとは</h2>
+
+<div class="box analogy">
+  <span class="box-label">たとえ話：お隣さんへのあいさつ</span>
+  <p>引っ越してきたら、お隣さんに「〇〇です。この部屋に住んでいます」とあいさつしますね。ネットワーク機器も、<b>となりの機器に定期的に自己紹介</b>（名前・機種・つながっているポート・IPアドレスなど）を送り合っています。</p>
+</div>
+
+<div class="box hitokoto">
+  <span class="box-label">ひとことで言うと</span>
+  <dl>
+    <dt>CDP</dt><dd>Cisco Discovery Protocol の略。<b>Cisco独自</b>の、となりの機器を発見するプロトコル。Ciscoの機器では<b>最初から有効</b>。</dd>
+    <dt>LLDP</dt><dd>Link Layer Discovery Protocol の略。<b>業界標準（IEEE 802.1AB）</b>の同じしくみ。他社の機器とも使える。Ciscoの機器では多くの場合<b>最初は無効</b>。</dd>
+  </dl>
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>CDP</th><th>LLDP</th></tr>
+  <tr><td>種類</td><td>Cisco独自</td><td>標準（IEEE 802.1AB）</td></tr>
+  <tr><td>初期状態（Cisco機器）</td><td>有効</td><td>無効が多い（<code>lldp run</code> で有効化）</td></tr>
+  <tr><td>送る間隔（初期値）</td><td>60秒</td><td>30秒</td></tr>
+  <tr><td>情報を保持する時間（初期値）</td><td>180秒</td><td>120秒</td></tr>
+  <tr><td>届く範囲</td><td colspan="2"><b>直接つながったとなりの機器だけ</b>（ルーターもスイッチも越えない。L2で動く）</td></tr>
+</table>
+</div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 170" role="img" aria-label="R1とSW1とSW2がつながっていて、SW1からはR1とSW2だけが見え、その先のPCは見えないことを示す図" class="svg-text">
+  <use href="#ic-router" x="8" y="40" width="64" height="44"/>
+  <use href="#ic-switch" x="148" y="40" width="64" height="44"/>
+  <use href="#ic-switch" x="288" y="40" width="64" height="44"/>
+  <g font-size="14" font-weight="700" text-anchor="middle"><text x="40" y="32">R1</text><text x="180" y="32">SW1</text><text x="320" y="32">SW2</text></g>
+  <path d="M72 62 H148 M212 62 H288" stroke="#334155" stroke-width="3"/>
+  <g font-size="12" fill="#e0533d" font-weight="700"><text x="78" y="56">Gi0/0</text><text x="116" y="80">Gi0/1</text><text x="216" y="56">Gi0/2</text><text x="252" y="80">Gi0/1</text></g>
+  <g fill="#2e9e6b" font-size="13" font-weight="700" text-anchor="middle">
+    <text x="110" y="108">⇄ 自己紹介</text><text x="250" y="108">⇄ 自己紹介</text>
+  </g>
+  <rect x="94" y="124" width="172" height="38" rx="8" fill="#dcf3e7"/>
+  <text x="180" y="140" font-size="13" text-anchor="middle">SW1から見える「となり」</text>
+  <text x="180" y="156" font-size="13" text-anchor="middle" font-weight="800">R1 と SW2 の2台だけ</text>
+</svg>
+<figcaption>図：CDP・LLDPは「直接つながったとなり」だけがわかる</figcaption>
+</figure>
+
+<h2>何に使う？</h2>
+<ul>
+  <li><b>構成図（ドキュメント）が正しいか確かめる</b>：「SW1のGi0/2の先はSW2のGi0/1」という図の内容と、実際が一致するか</li>
+  <li><b>トラブル調査</b>：となりの機器のIPアドレスがわかるので、リモートでログインしに行ける。ネイティブVLANの不一致なども警告してくれる</li>
+  <li><b>IP電話への情報提供</b>：音声VLANの番号や、必要な電力を伝え合う（4-5）</li>
+</ul>
+
+<div class="box caution">
+  <span class="box-label">セキュリティのポイント</span>
+  <p>CDP・LLDPは、機種やIPアドレスを<b>誰にでも教えてしまいます</b>。インターネットにつながるポートや、知らない機器がつながる可能性のあるポートでは<b>無効にしておく</b>のが安全です（<code>no cdp enable</code>、<code>no lldp transmit</code> など）。</p>
+</div>
+
+<h2>コマンド</h2>
+<div class="table-wrap">
+<table class="cmd-table">
+  <tr><th>コマンド</th><th>意味</th></tr>
+  <tr><td>show cdp neighbors</td><td>CDPで見つけたとなりの機器の一覧</td></tr>
+  <tr><td>show cdp neighbors detail</td><td>となりの機器のIPアドレス・OSのバージョンなども表示</td></tr>
+  <tr><td>lldp run</td><td>LLDPを機器全体で有効にする（グローバル設定モード）</td></tr>
+  <tr><td>show lldp neighbors</td><td>LLDPで見つけたとなりの機器の一覧</td></tr>
+  <tr><td>no cdp run</td><td>CDPを機器全体で無効にする</td></tr>
+  <tr><td>no cdp enable</td><td>そのインターフェースだけCDPを無効にする</td></tr>
+</table>
+</div>
+
+<h2>CLI演習：となりの機器を調べて構成図と照らし合わせる</h2>
+<p>手元の構成図では「SW1 Gi0/1 ── R1 Gi0/0」「SW1 Gi0/2 ── SW2 Gi0/1」となっています。SW1で確かめましょう。</p>
+<div id="cli-l46"></div>
+
+<div class="box exam-point">
+  <span class="box-label">試験のポイント</span>
+  <ul>
+    <li>CDP＝Cisco独自・初期値で有効、LLDP＝標準・<code>lldp run</code> で有効化</li>
+    <li>わかるのは直接つながった機器だけ</li>
+    <li>Local Intrfce＝自分のポート、Port ID＝相手のポート</li>
+    <li>IPアドレスを知るには <code>show cdp neighbors detail</code></li>
+  </ul>
+</div>
+
+<div class="box summary">
+  <span class="box-label">まとめ</span>
+  <ul>
+    <li>CDP・LLDPは、となりの機器の名前・機種・ポート・アドレスを教えてくれる</li>
+    <li>構成図の確認やトラブル調査に便利。ただし外向きのポートでは無効にする</li>
+  </ul>
+</div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="4-6"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l46", {
+  prompt: "SW1#",
+  banner: "SW1 にコンソール接続しました（特権EXECモード）。",
+  tasks: [
+    { text: "CDPで、となりの機器の一覧を表示します。", hint: "<code>show cdp neighbors</code>（<code>sh cdp nei</code>）",
+      cmd: "show cdp neighbors",
+      output:
+"Capability Codes: R - Router, S - Switch, I - IGMP, P - Phone\n\n" +
+"Device ID   Local Intrfce   Holdtme   Capability  Platform   Port ID\n" +
+"R1          Gig 0/1         152          R        RTR-X100   Gig 0/0\n" +
+"SW2         Gig 0/3         138          S I      SW-24G     Gig 0/1",
+      explain: [["show cdp neighbors", "CDPで見つけた、となりの機器の一覧"]],
+      note: "<b>Device ID</b>＝相手の名前、<b>Local Intrfce</b>＝<b>自分（SW1）の</b>ポート、<b>Port ID</b>＝<b>相手の</b>ポート、Holdtme＝あと何秒情報を保つか。<br>あれ？ SW2 は SW1 の <b>Gig 0/3</b> につながっています。構成図（Gi0/2）と違いますね！ 構成図を直す必要があります。" },
+    { text: "R1のIPアドレスも知りたいので、詳しい情報を表示します。", hint: "<code>show cdp neighbors detail</code>",
+      cmd: "show cdp neighbors detail",
+      output:
+"-------------------------\n" +
+"Device ID: R1\n" +
+"Entry address(es):\n" +
+"  IP address: 192.168.1.1\n" +
+"Platform: RTR-X100,  Capabilities: Router\n" +
+"Interface: GigabitEthernet0/1,  Port ID (outgoing port): GigabitEthernet0/0\n" +
+"Holdtime : 148 sec\n" +
+"Version :\n" +
+"Cisco IOS XE Software, Version 17.x\n" +
+"Native VLAN: 1\n" +
+"Duplex: full\n" +
+"-------------------------\n" +
+"Device ID: SW2\n" +
+"Entry address(es):\n" +
+"  IP address: 192.168.1.3\n" +
+"Interface: GigabitEthernet0/3,  Port ID (outgoing port): GigabitEthernet0/1\n" +
+"Native VLAN: 1\n" +
+"Duplex: full",
+      explain: [["detail", "IPアドレス・OSのバージョン・ネイティブVLANなど、詳しい情報も表示"]],
+      note: "R1 のIPアドレスは <b>192.168.1.1</b>、SW2 は <b>192.168.1.3</b>。ここからSSHでログインしに行けます。" },
+    { text: "他社の機器も見つけられるように、LLDPを有効にします。まずグローバル設定モードへ。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "SW1(config)#",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "LLDPを有効にします。", hint: "<code>lldp run</code>",
+      cmd: "lldp run",
+      explain: [["lldp run", "機器全体でLLDPを有効にする"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "SW1#",
+      explain: [["end", "特権EXECモードへ"]] },
+    { text: "少し待ってから、LLDPのとなりの機器を表示します。", hint: "<code>show lldp neighbors</code>",
+      cmd: "show lldp neighbors",
+      output:
+"Capability codes:\n" +
+"    (R) Router, (B) Bridge, (T) Telephone, (W) WLAN Access Point, (S) Station\n\n" +
+"Device ID       Local Intf     Hold-time  Capability      Port ID\n" +
+"R1              Gi0/1          120        R               Gi0/0\n" +
+"SW2             Gi0/3          120        B               Gi0/1\n" +
+"AP-2F-West      Gi0/8          120        W               eth0\n\n" +
+"Total entries displayed: 3",
+      explain: [["show lldp neighbors", "LLDPで見つけた、となりの機器の一覧"]],
+      note: "LLDPでは、CDPに対応していない他社のAP（<b>AP-2F-West</b>）も見つかりました。Capability の <b>B</b>（Bridge）はスイッチのことです。" }
+  ]
+});
+</script>
+</body>
+</html>
