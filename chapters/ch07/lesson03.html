@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7-3 DR/BDRとルーターID | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="7-3">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-3</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>7-3 DR/BDRとルーターID</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>ルーターIDの決まり方（3段階）を言える</li>
+    <li>DR・BDR・DROTHERの役割と、選ばれ方がわかる</li>
+    <li>ネットワークタイプ（ブロードキャスト・ポイントツーポイント）の違いがわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>OSPFでは、ルーター1台1台に「名前（ルーターID）」があります。また、たくさんのルーターが1つのLANにつながると、<b>まとめ役</b>を決めて連絡を効率化します。v2.0の出題範囲にも、ネイバー・ネットワークタイプ・ルーターIDがはっきり書かれています。</p></div>
+
+<h2>ルーターID</h2>
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>ルーターID（Router ID）</dt><dd>OSPFの中でルーターを見分けるための名前。IPv4アドレスと同じ形（例：1.1.1.1）の32ビットの番号。全ルーターで重複してはいけない。</dd>
+</dl></div>
+<p>ルーターIDは、次の順番で決まります。上の方法が使えるなら、それが優先です。</p>
+<figure class="figure">
+<svg viewBox="0 0 360 180" role="img" aria-label="ルーターIDの決まり方。1 router-idコマンドで手で決めた値、2 ループバックの中で一番大きいIPアドレス、3 動いているインターフェースの中で一番大きいIPアドレス" class="svg-text">
+  <g font-size="14">
+    <rect x="10" y="8" width="340" height="48" rx="10" fill="#1f3a6e"/>
+    <text x="24" y="30" fill="#fff" font-weight="800">① router-id コマンドで手で決めた値</text>
+    <text x="24" y="48" fill="#dbe4f3" font-size="12">いちばん確実。本番ではこれを使う</text>
+    <rect x="10" y="64" width="340" height="48" rx="10" fill="#5b7bb5"/>
+    <text x="24" y="86" fill="#fff" font-weight="800">② ループバックの中で一番大きいIP</text>
+    <text x="24" y="104" fill="#eef2fa" font-size="12">ループバック＝ずっと up の仮想インターフェース</text>
+    <rect x="10" y="120" width="340" height="48" rx="10" fill="#a9bbdc"/>
+    <text x="24" y="142" font-weight="800">③ 動いているポートの中で一番大きいIP</text>
+    <text x="24" y="160" font-size="12">up しているインターフェースから選ぶ</text>
+  </g>
+</svg>
+<figcaption>図：ルーターIDの決まり方（上ほど優先）</figcaption>
+</figure>
+<p>注意点は、ルーターIDは<b>OSPFが起動したときに決まり、あとから変えても自動では切り替わらない</b>ことです。変えたら <code>clear ip ospf process</code> でOSPFをやり直すか、再起動が必要です。</p>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>ループバックインターフェース（Loopback）</dt><dd>ルーターの中に作る仮想のポート。ケーブルがなく、ルーターが動いている限り down しないので、ルーターIDや管理用アドレスに向いている。</dd>
+</dl></div>
+
+<h2>DRとBDR</h2>
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>クラスの全員が全員と個別に連絡し合うと、連絡の数がものすごく増えます。そこで<b>学級委員（DR）</b>と<b>副委員（BDR）</b>を決め、みんなは委員にだけ連絡し、委員が全員に伝える、というルールにします。</p></div>
+
+<figure class="figure">
+<svg viewBox="0 0 360 190" role="img" aria-label="左は5台が全員と隣接して10本の関係が必要な図、右はDRとBDRとだけ隣接する図" class="svg-text">
+  <g stroke="#e0533d" stroke-width="1.6">
+    <line x1="90" y1="30" x2="40" y2="70"/><line x1="90" y1="30" x2="140" y2="70"/><line x1="90" y1="30" x2="58" y2="130"/><line x1="90" y1="30" x2="122" y2="130"/>
+    <line x1="40" y1="70" x2="140" y2="70"/><line x1="40" y1="70" x2="58" y2="130"/><line x1="40" y1="70" x2="122" y2="130"/>
+    <line x1="140" y1="70" x2="58" y2="130"/><line x1="140" y1="70" x2="122" y2="130"/><line x1="58" y1="130" x2="122" y2="130"/>
+  </g>
+  <g fill="#1e88c8"><circle cx="90" cy="30" r="12"/><circle cx="40" cy="70" r="12"/><circle cx="140" cy="70" r="12"/><circle cx="58" cy="130" r="12"/><circle cx="122" cy="130" r="12"/></g>
+  <text x="90" y="166" font-size="13" text-anchor="middle" font-weight="700">全員と：10本</text>
+  <g stroke="#2e8b57" stroke-width="2.4">
+    <line x1="250" y1="30" x2="200" y2="70"/><line x1="250" y1="30" x2="218" y2="130"/><line x1="250" y1="30" x2="282" y2="130"/><line x1="250" y1="30" x2="300" y2="70"/>
+  </g>
+  <g stroke="#7a3fb8" stroke-width="2.4">
+    <line x1="300" y1="70" x2="200" y2="70"/><line x1="300" y1="70" x2="218" y2="130"/><line x1="300" y1="70" x2="282" y2="130"/>
+  </g>
+  <g fill="#1e88c8"><circle cx="200" cy="70" r="12"/><circle cx="218" cy="130" r="12"/><circle cx="282" cy="130" r="12"/></g>
+  <circle cx="250" cy="30" r="14" fill="#f0a500"/><circle cx="300" cy="70" r="13" fill="#7a3fb8"/>
+  <g font-size="11" font-weight="800" text-anchor="middle" fill="#fff"><text x="250" y="34">DR</text><text x="300" y="74">BDR</text></g>
+  <text x="250" y="166" font-size="13" text-anchor="middle" font-weight="700">DR・BDRとだけ：7本</text>
+  <text x="250" y="184" font-size="12" text-anchor="middle" fill="#5b6475">（ほかの組は 2-Way のまま）</text>
+</svg>
+<figcaption>図：DR・BDRがいると、地図を交換する相手が減る</figcaption>
+</figure>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>DR（代表ルーター）</dt><dd>Designated Router。1つのLAN（マルチアクセス）で、地図の更新情報を集めて全員に配るまとめ役。</dd>
+  <dt>BDR（バックアップ代表ルーター）</dt><dd>Backup Designated Router。DRが故障したときにすぐ代わる副委員。</dd>
+  <dt>DROTHER</dt><dd>DRでもBDRでもない、そのほかのルーター。DROTHER どうしは 2-Way のまま止まるのが正常。</dd>
+</dl></div>
+
+<div class="table-wrap"><table>
+<tr><th>DRの選び方</th><th>説明</th></tr>
+<tr><td>① インターフェースの<b>優先度</b>が一番大きい</td><td>初期値は 1。0〜255で設定（<code>ip ospf priority</code>）。<b>0 にすると絶対にDR・BDRにならない</b></td></tr>
+<tr><td>② 優先度が同じなら、<b>ルーターID</b>が一番大きい</td><td>2番目に強いルーターがBDR</td></tr>
+<tr><td>③ <b>横取りしない</b></td><td>一度決まったら、あとから強いルーターが来てもDRは交代しない（DRが故障したときに交代）</td></tr>
+</table></div>
+<p class="note">DROTHERは、DR・BDRあての連絡に <b>224.0.0.6</b> を使います。DRは全員に <b>224.0.0.5</b> で配ります。</p>
+
+<h2>ネットワークタイプ</h2>
+<div class="table-wrap"><table>
+<tr><th>タイプ</th><th>主な使いどころ</th><th>DR/BDRの選出</th><th>Hello/Dead</th></tr>
+<tr><td><b>ブロードキャスト</b></td><td>イーサネット（初期値）</td><td>する</td><td>10秒／40秒</td></tr>
+<tr><td><b>ポイントツーポイント</b></td><td>1対1の回線</td><td>しない</td><td>10秒／40秒</td></tr>
+</table></div>
+<p>ルーター同士を1本のイーサネットで1対1につなぐ場合でも、初期値ではブロードキャストタイプなのでDR選出が行われます。相手が1台しかいないのに選挙をするのはムダなので、<code>ip ospf network point-to-point</code> でポイントツーポイントに変えることがよくあります（両側でそろえる）。</p>
+
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>router-id 1.1.1.1</td><td>（router ospf の中で）ルーターIDを手で決める</td></tr>
+<tr><td>clear ip ospf process</td><td>OSPFをやり直す（ルーターIDの変更を反映）</td></tr>
+<tr><td>ip ospf priority 0</td><td>（インターフェースで）DR・BDRにならないようにする</td></tr>
+<tr><td>ip ospf network point-to-point</td><td>（インターフェースで）ネットワークタイプを変える</td></tr>
+<tr><td>show ip ospf interface brief</td><td>OSPFが動くポート、コスト、役割（DR/BDR/DROTH/P2P）の一覧</td></tr>
+</table></div>
+
+<h2>CLIで練習しよう</h2>
+<p>R1は、172.16.0.0/24 のLANで3台のルーター（R2〜R4）とつながっています。役割を確認し、ルーターIDを手で決めます。</p>
+<div class="cli" id="cli-l73"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>ルーターID：<b>router-id → ループバックの最大IP → 動いているポートの最大IP</b></li>
+  <li>DR：<b>優先度（初期値1）→ ルーターID</b>の大きい順。優先度0は不参加。<b>横取りなし</b></li>
+  <li>DROTHERどうしは <b>2-Way</b> が正常。DR・BDRとは Full</li>
+  <li>ポイントツーポイントでは DR/BDR を選ばない</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>ルーターID＝OSPFでの名前。手で決めるのが確実</li>
+  <li>DR・BDRはLANのまとめ役。連絡の数を減らす</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="7-3"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l73", {
+  prompt: "R1#",
+  banner: "R1 にログインしています。OSPFは動いています。",
+  tasks: [
+    { text: "OSPFが動いているポートと役割を確認します。", hint: "<code>show ip ospf interface brief</code>",
+      cmd: "show ip ospf interface brief",
+      output:
+"Interface    PID   Area     IP Address/Mask    Cost  State Nbrs F/C\n" +
+"Gi0/0        1     0        172.16.0.1/24      1     DROTH 2/3",
+      explain: [["show ip ospf interface brief", "OSPFのポートごとの一覧"]],
+      note: "State＝DROTH（R1は DROTHER）。Nbrs F/C＝2/3 は「ネイバー3台のうち、Full は2台」という意味です。" },
+    { text: "ネイバーの状態を確認します。", hint: "<code>show ip ospf neighbor</code>",
+      cmd: "show ip ospf neighbor",
+      output:
+"Neighbor ID     Pri   State           Dead Time   Address         Interface\n" +
+"4.4.4.4           1   FULL/DR         00:00:33    172.16.0.4      GigabitEthernet0/0\n" +
+"3.3.3.3           1   FULL/BDR        00:00:36    172.16.0.3      GigabitEthernet0/0\n" +
+"192.168.9.1       1   2WAY/DROTHER    00:00:31    172.16.0.2      GigabitEthernet0/0",
+      explain: [["show ip ospf neighbor", "ネイバーと、相手の役割"]],
+      note: "優先度が全員1なので、ルーターIDが一番大きい 4.4.4.4 がDR、次の 3.3.3.3 がBDR。DROTHERどうし（R1とR2）は <b>2WAY</b> で正常です。R2のIDはLANのアドレスから自動で決まったようで、わかりにくいですね。" },
+    { text: "R1のルーターIDを 1.1.1.1 に決めます。まず設定モードへ。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "OSPFの設定モードに入ります。", hint: "<code>router ospf 1</code>",
+      cmd: "router ospf 1", prompt: "R1(config-router)#",
+      explain: [["router ospf 1", "プロセスID 1 のOSPF設定へ"]] },
+    { text: "ルーターIDを 1.1.1.1 にします。", hint: "<code>router-id 1.1.1.1</code>",
+      cmd: "router-id 1.1.1.1",
+      output: "% OSPF: Reload or use \"clear ip ospf process\" command, for this to take effect",
+      explain: [["router-id 1.1.1.1", "ルーターIDを手で決める"]],
+      note: "「反映するには再起動か clear ip ospf process を」というメッセージ。ルーターIDは自動では切り替わりません。" },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "OSPFをやり直して、新しいルーターIDを反映します。", hint: "<code>clear ip ospf process</code>",
+      cmd: "clear ip ospf process",
+      output:
+"Reset ALL OSPF processes? [no]: yes\n" +
+"%OSPF-5-ADJCHG: Process 1, Nbr 4.4.4.4 on GigabitEthernet0/0 from FULL to DOWN, Neighbor Down: Interface down or detached\n" +
+"%OSPF-5-ADJCHG: Process 1, Nbr 4.4.4.4 on GigabitEthernet0/0 from LOADING to FULL, Loading Done",
+      explain: [["clear ip ospf process", "OSPFを最初からやり直す（ネイバーが一度切れる）"]],
+      note: "本物の機器では確認の質問に <b>yes</b> と入力します（ここでは自動で入力しました）。ネイバーが一度切れて、すぐ戻ります。本番では通信が止まるので、時間を選んで行います。" },
+    { text: "ルーターIDが変わったか確認します。", hint: "<code>show ip ospf</code>",
+      cmd: "show ip ospf",
+      output:
+" Routing Process \"ospf 1\" with ID 1.1.1.1\n" +
+" Supports only single TOS(TOS0) routes\n" +
+" ...",
+      explain: [["show ip ospf", "OSPFプロセス全体の情報（1行目にルーターID）"]],
+      note: "ID 1.1.1.1 になりました。DRは横取りしないので、R1の役割は DROTHER のままです。" }
+  ]
+});
+</script>
+</body>
+</html>

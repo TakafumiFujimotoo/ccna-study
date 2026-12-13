@@ -111,13 +111,15 @@ window.COURSE = {
     {
       no: 7, id: "ch07", color: "#0f9e9e", title: "OSPFと冗長化",
       desc: "単一エリアOSPFv2/OSPFv3、DR/BDR、HSRP・VRRP。",
+      quizFile: "data/quiz/ch07.js",
+      test: "chapters/ch07/test.html",
       lessons: [
-        { id: "7-1", title: "OSPFの考え方" },
-        { id: "7-2", title: "ネイバーと隣接関係" },
-        { id: "7-3", title: "DR/BDRとルーターID" },
-        { id: "7-4", title: "OSPFv3（IPv6用）" },
-        { id: "7-5", title: "HSRPとVRRP" },
-        { id: "7-6", title: "Packet Tracer演習：OSPF" }
+        { id: "7-1", title: "OSPFの考え方", file: "chapters/ch07/lesson01.html", min: 20 },
+        { id: "7-2", title: "ネイバーと隣接関係", file: "chapters/ch07/lesson02.html", min: 20 },
+        { id: "7-3", title: "DR/BDRとルーターID", file: "chapters/ch07/lesson03.html", min: 20 },
+        { id: "7-4", title: "OSPFv3（IPv6用）", file: "chapters/ch07/lesson04.html", min: 15 },
+        { id: "7-5", title: "HSRPとVRRP", file: "chapters/ch07/lesson05.html", min: 20 },
+        { id: "7-6", title: "Packet Tracer演習：OSPF", file: "chapters/ch07/lesson06.html", min: 30 }
       ]
     },
     {

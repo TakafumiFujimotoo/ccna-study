@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7-1 OSPFの考え方 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="7-1">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-1</span><span class="badge">⏱ 約20分</span></div>
+<h1>7-1 OSPFの考え方</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>OSPFが「全員で同じ地図を持ち、自分で最短の道を計算する」しくみだとわかる</li>
+    <li>コスト（OSPFのメトリック）の計算方法がわかる</li>
+    <li>エリア・エリア0・シングルエリアの意味がわかる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>第6章では、ルートを手で書きました。ルーターが10台、100台と増えたら大変ですよね。そこで登場するのが、ルーター同士がルートを自動で教え合う<b>ルーティングプロトコル</b>です。CCNAでは、その代表の <b>OSPF</b> を深く学びます。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>町内の各家が「うちの前の道はこことつながっていて、歩いて何分」という情報を<b>全員に配る</b>とします。全員の情報を集めると、みんなが<b>同じ町の地図</b>を持てます。あとは各自がその地図を見て、自分から目的地までの<b>いちばん近い道</b>を自分で計算すればOK。これがOSPFのやり方です。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>OSPF</dt><dd>Open Shortest Path First。ルーター同士が「つながり情報」を交換して全員で同じ地図を作り、各自が最短の道を計算するルーティングプロトコル。業界標準で、Cisco以外の機器とも使える。AD は 110。</dd>
+  <dt>リンクステート型（Link-State）</dt><dd>「どこと、どんな線（コスト）でつながっているか」という情報（LSA）を交換して、地図を作る方式。OSPFはこの型。</dd>
+  <dt>LSA</dt><dd>Link-State Advertisement。各ルーターが配る「うちのつながり情報」のお知らせ。</dd>
+  <dt>LSDB</dt><dd>Link-State Database。集めたLSAで作った<b>地図</b>。同じエリアのルーターは全員同じLSDBを持つ。</dd>
+</dl></div>
+
+<h2>OSPFが道を決めるまで</h2>
+<div class="anim" id="anim-ospf">
+  <div class="anim-head">アニメーション：地図を共有して最短の道を計算</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 250" role="img" aria-label="4台のルーターがLSAを配り合って同じ地図を持ち、R1がR4のLANへの最短経路をR2経由と計算するアニメーション" class="svg-text">
+    <g stroke="#94a3b8" stroke-width="4">
+      <line x1="66" y1="112" x2="152" y2="56"/><line x1="208" y1="56" x2="294" y2="112"/>
+      <line x1="66" y1="136" x2="152" y2="190"/><line x1="208" y1="190" x2="294" y2="136"/>
+    </g>
+    <path id="os-path" d="M66 112 L152 56 M208 56 L294 112" stroke="#2e8b57" stroke-width="8" stroke-linecap="round" opacity=".85"/>
+    <use href="#ic-router" x="10" y="104" width="56" height="40"/>
+    <use href="#ic-router" x="152" y="30" width="56" height="40"/>
+    <use href="#ic-router" x="152" y="172" width="56" height="40"/>
+    <use href="#ic-router" x="294" y="104" width="56" height="40"/>
+    <g font-size="13" font-weight="700" text-anchor="middle"><text x="38" y="160">R1</text><text x="180" y="22">R2</text><text x="180" y="230">R3</text><text x="322" y="160">R4</text></g>
+    <g font-size="13" font-weight="800" fill="#c2410c" text-anchor="middle">
+      <text x="96" y="76">1</text><text x="264" y="76">1</text><text x="96" y="178">1</text><text x="264" y="178">10</text>
+    </g>
+    <path d="M322 160 V178 H350" stroke="#334155" stroke-width="2" fill="none"/>
+    <text x="300" y="194" font-size="12" fill="#0f3d91" font-weight="700">LAN</text>
+    <g id="os-lsa" font-size="16" text-anchor="middle">
+      <text x="110" y="100">✉️</text><text x="250" y="100">✉️</text><text x="110" y="160">✉️</text><text x="250" y="160">✉️</text>
+    </g>
+    <g id="os-map" font-size="16" text-anchor="middle">
+      <text x="72" y="104">🗺️</text><text x="214" y="30">🗺️</text><text x="214" y="214">🗺️</text><text x="352" y="104">🗺️</text>
+    </g>
+    <g id="os-calc"><rect x="96" y="112" width="168" height="26" rx="6" fill="#fff" stroke="#2e8b57" stroke-width="2"/>
+      <text x="180" y="130" font-size="13" text-anchor="middle" font-weight="700">R2経由 2 ／ R3経由 11</text></g>
+  </svg>
+  </div>
+</div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>SPF（ダイクストラ法）</dt><dd>Shortest Path First。地図（LSDB）から、自分を出発点にした最短の道を計算する方法。</dd>
+  <dt>コスト（Cost）</dt><dd>OSPFのメトリック。通る線のコストの<b>合計</b>が小さい道ほど良い道。</dd>
+</dl></div>
+
+<h2>コストの計算</h2>
+<p>OSPFのコストは、インターフェースの<b>速さ（帯域幅）</b>から自動で決まります。</p>
+<div class="box formal"><span class="box-label">計算式</span>
+<p style="text-align:center;font-weight:700">コスト ＝ 基準帯域幅 ÷ インターフェースの帯域幅</p>
+<p>基準帯域幅の初期値は <b>100Mbps</b>。答えが1より小さくなるときは1になります。</p></div>
+<div class="table-wrap"><table>
+<tr><th>速さ</th><th>コスト（初期値のまま）</th><th>基準を 10000Mbps にしたとき</th></tr>
+<tr><td>10Mbps</td><td>10</td><td>1000</td></tr>
+<tr><td>100Mbps</td><td>1</td><td>100</td></tr>
+<tr><td>1Gbps</td><td><b>1</b></td><td>10</td></tr>
+<tr><td>10Gbps</td><td><b>1</b></td><td>1</td></tr>
+</table></div>
+<p>初期値のままだと、100Mbpsも1Gbpsも10Gbpsも全部「コスト1」になり、速さの違いを区別できません。そのため、実際には基準帯域幅を大きくすることがよくあります。</p>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>auto-cost reference-bandwidth 10000</td><td>基準帯域幅を 10000Mbps（10Gbps）にする（router ospf の中で。全ルーターでそろえる）</td></tr>
+<tr><td>ip ospf cost 50</td><td>インターフェースのコストを直接 50 に決める（インターフェース設定モードで）</td></tr>
+<tr><td>bandwidth 50000</td><td>インターフェースの帯域幅の値（kbps）を変える。コストの計算に使われる（実際の速さは変わらない）</td></tr>
+</table></div>
+
+<h2>エリア</h2>
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>エリア（Area）</dt><dd>同じ地図（LSDB）を共有するルーターのグループ。大きなネットワークはエリアに分けて、地図を小さく保つ。</dd>
+  <dt>バックボーンエリア（エリア0）</dt><dd>エリアの中心になる、番号0のエリア。複数のエリアがあるときは、必ずエリア0につなぐ。</dd>
+</dl></div>
+<p>CCNA v2.0で出題されるのは、エリアが1つだけの<b>シングルエリアOSPF</b>です。ふつうはエリア0だけで構成します。</p>
+
+<div class="table-wrap"><table>
+<tr><th></th><th>スタティックルート</th><th>OSPF</th></tr>
+<tr><td>ルートの作り方</td><td>手で1つずつ書く</td><td>自動で教え合い、計算する</td></tr>
+<tr><td>故障したとき</td><td>自動では切り替わらない</td><td>地図を作り直して自動で別の道へ</td></tr>
+<tr><td>AD</td><td>1</td><td>110</td></tr>
+<tr><td>メトリック</td><td>なし（0）</td><td>コスト（帯域幅から計算）</td></tr>
+</table></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>OSPFは<b>リンクステート型</b>。AD は <b>110</b>、メトリックは<b>コスト</b></li>
+  <li>コスト＝基準帯域幅（初期値100Mbps）÷ 帯域幅。初期値では 100M以上はすべて1</li>
+  <li>同じエリアのルーターは<b>同じLSDB</b>を持つ。v2.0は<b>シングルエリア</b>（エリア0）</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>OSPF＝つながり情報（LSA）を配り合って地図（LSDB）を共有し、各自がSPFで最短の道を計算</li>
+  <li>道の良さはコストの合計で決まる</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="7-1"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script>
+(function () {
+  var hide = { show: false }, on = { show: true };
+  Anim.mount("anim-ospf", {
+    wait: 2700,
+    init: { "os-path": hide, "os-lsa": hide, "os-map": hide, "os-calc": hide },
+    steps: [
+      { cap: "4台のルーターでOSPFを動かします。線の横の数字は<b>コスト</b>です。R1から、R4の先のLANへの道を考えましょう。" },
+      { cap: "まず、各ルーターが「自分は誰と、どのコストでつながっているか」という<b>LSA</b>を、まわりに配ります。受け取ったLSAは、さらに隣へ配られます。",
+        set: { "os-lsa": { show: true, hl: true } } },
+      { cap: "全員のLSAが全員に届きました。これで全員が<b>同じ地図（LSDB）</b>を持っています。",
+        set: { "os-lsa": hide, "os-map": on } },
+      { cap: "R1は自分の地図で<b>SPF計算</b>をします。R2経由は 1＋1＝<b>2</b>、R3経由は 1＋10＝<b>11</b>。",
+        set: { "os-calc": on } },
+      { cap: "コストの合計が小さい <b>R2経由</b> が最短の道に決まり、ルーティングテーブルに「O」のルートとして入ります。もしR2が故障しても、地図を作り直してR3経由に<b>自動で切り替わります</b>。",
+        set: { "os-path": { show: true, hl: true } } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

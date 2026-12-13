@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7-5 HSRPとVRRP | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="7-5">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-5</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>7-5 HSRPとVRRP</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>デフォルトゲートウェイを二重化する理由（FHRP）がわかる</li>
+    <li>仮想IPアドレス・アクティブ／スタンバイ・優先度・プリエンプトの意味がわかる</li>
+    <li>HSRP と VRRP の違いを言える</li>
+  </ul>
+</div>
+
+<div class="talk"><p>PCのデフォルトゲートウェイは1つしか設定できません。そのルーターが故障したら、PCは外へ出られなくなります。ルーターを2台にしても、PCの設定を書き換えて回るのは大変…。これを解決するのが、今回のしくみです。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>会社の代表電話番号を思い浮かべてください。お客さんはいつも<b>同じ番号</b>にかけます。ふだんはAさんが受けますが、Aさんが休みの日は、Bさんが<b>同じ番号のまま</b>受けてくれます。お客さんは担当が変わったことに気づきません。</p>
+<p>この「代表番号」にあたるのが<b>仮想IPアドレス</b>です。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>FHRP</dt><dd>First Hop Redundancy Protocol（ファーストホップ冗長化プロトコル）。複数のルーターで1つの「仮想のデフォルトゲートウェイ」を作り、1台が故障しても別の1台が引き継ぐしくみの総称。HSRP・VRRP・GLBP がある。</dd>
+  <dt>仮想IPアドレス（Virtual IP）</dt><dd>ルーターのグループ全体で共有する、架空のIPアドレス。PCはこれをデフォルトゲートウェイに設定する。仮想MACアドレスとセットで使う。</dd>
+</dl></div>
+
+<div class="anim" id="anim-fhrp">
+  <div class="anim-head">アニメーション：ゲートウェイが故障しても通信が続く</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 240" role="img" aria-label="R1がアクティブ、R2がスタンバイで、仮想IP 192.168.1.254 をPCがゲートウェイにしている。R1が故障するとR2がアクティブになり通信が続くアニメーション" class="svg-text">
+    <path d="M90 66 V96 H270 V66 M180 96 V130" stroke="#334155" stroke-width="3" fill="none"/>
+    <path id="fh-up1" d="M90 30 L150 8" stroke="#94a3b8" stroke-width="3"/>
+    <path d="M270 30 L210 8" stroke="#94a3b8" stroke-width="3"/>
+    <use href="#ic-cloud" x="148" y="-6" width="64" height="34"/>
+    <use href="#ic-router" x="62" y="28" width="56" height="40"/>
+    <use href="#ic-router" x="242" y="28" width="56" height="40"/>
+    <use href="#ic-switch" x="152" y="124" width="56" height="38"/>
+    <use href="#ic-pc" x="84" y="180" width="44" height="32"/><use href="#ic-pc" x="232" y="180" width="44" height="32"/>
+    <path d="M160 160 L110 182 M200 160 L250 182" stroke="#334155" stroke-width="3"/>
+    <g font-size="13" font-weight="700"><text x="20" y="54">R1</text><text x="314" y="54">R2</text></g>
+    <g font-size="11" fill="#5b6475"><text x="4" y="86">.1 優先度110</text><text x="356" y="86" text-anchor="end">.2 優先度100</text></g>
+    <g id="fh-r1"><rect class="a-fill" x="56" y="104" width="68" height="20" rx="10" fill="#2e8b57"/><text x="90" y="118" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">Active</text></g>
+    <g id="fh-r2"><rect class="a-fill" x="236" y="104" width="68" height="20" rx="10" fill="#94a3b8"/><text x="270" y="118" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">Standby</text></g>
+    <rect x="70" y="218" width="220" height="20" rx="6" fill="#fff4dc" stroke="#f0c060"/>
+    <text x="180" y="232" font-size="12" text-anchor="middle" font-weight="700">PCのGW：仮想IP 192.168.1.254</text>
+    <g id="fh-x"><text x="90" y="56" font-size="40" font-weight="900" text-anchor="middle" fill="#e0533d">✕</text></g>
+    <g id="fh-pkt"><circle cx="106" cy="178" r="8" fill="#e0533d"/></g>
+  </svg>
+  </div>
+</div>
+
+<h2>HSRPの用語</h2>
+<div class="table-wrap"><table>
+<tr><th>用語</th><th>意味</th></tr>
+<tr><td><b>アクティブ（Active）</b></td><td>いま実際に仮想IP あての通信を転送しているルーター</td></tr>
+<tr><td><b>スタンバイ（Standby）</b></td><td>アクティブの故障に備えて待機しているルーター</td></tr>
+<tr><td><b>優先度（Priority）</b></td><td>大きい方がアクティブ。初期値は <b>100</b>（0〜255）。同じならIPアドレスの大きい方</td></tr>
+<tr><td><b>プリエンプト（Preempt）</b></td><td>優先度の高いルーターが復活したとき、アクティブを<b>取り返す</b>設定。HSRPでは<b>初期値は無効</b></td></tr>
+<tr><td>Hello／Hold</td><td>Helloを3秒ごとに送り合い、10秒届かなければ相手が故障したと判断（HSRPの初期値）</td></tr>
+</table></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>HSRP</dt><dd>Hot Standby Router Protocol。Cisco独自のFHRP。アクティブ1台・スタンバイ1台で、仮想IPを引き継ぐ。</dd>
+  <dt>VRRP</dt><dd>Virtual Router Redundancy Protocol。標準化されたFHRP（他社の機器とも使える）。マスター1台・バックアップで、仮想IPを引き継ぐ。</dd>
+  <dt>プリエンプト（Preempt）</dt><dd>「横取り」。優先度の高いルーターが、あとから戻ってきたときに役割を取り返すこと。</dd>
+</dl></div>
+
+<h2>HSRP と VRRP の違い</h2>
+<div class="table-wrap"><table>
+<tr><th></th><th>HSRP</th><th>VRRP</th></tr>
+<tr><td>どこの規格？</td><td>Cisco独自</td><td>業界標準（RFC）</td></tr>
+<tr><td>役割の名前</td><td>アクティブ／スタンバイ</td><td>マスター／バックアップ</td></tr>
+<tr><td>優先度の初期値</td><td>100</td><td>100</td></tr>
+<tr><td>プリエンプトの初期値</td><td><b>無効</b>（設定が必要）</td><td><b>有効</b></td></tr>
+<tr><td>仮想IP</td><td>どのルーターとも違うアドレス</td><td>ルーターの実際のアドレスを使うこともできる</td></tr>
+<tr><td>仮想MAC</td><td>v1：0000.0c07.acXX<br>v2：0000.0c9f.fXXX</td><td>0000.5e00.01XX</td></tr>
+<tr><td>Helloの宛先</td><td>v1：224.0.0.2<br>v2：224.0.0.102</td><td>224.0.0.18</td></tr>
+</table></div>
+<p class="note">XX の部分にはグループ番号（16進数）が入ります。もう1つのFHRP、<b>GLBP</b>（Cisco独自）は、複数のルーターで同時に通信を分担できるのが特徴です。</p>
+
+<h2>HSRPの設定</h2>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド（インターフェース設定モード）</th><th>意味</th></tr>
+<tr><td>standby version 2</td><td>HSRPのバージョン2を使う（グループ番号を大きくできる、IPv6対応）</td></tr>
+<tr><td>standby 1 ip 192.168.1.254</td><td>グループ1の仮想IPを決める（全ルーターで同じ）</td></tr>
+<tr><td>standby 1 priority 110</td><td>優先度を110にする（アクティブにしたい方を大きく）</td></tr>
+<tr><td>standby 1 preempt</td><td>復活したらアクティブを取り返す</td></tr>
+<tr><td>show standby brief</td><td>HSRPの状態の一覧</td></tr>
+</table></div>
+<p>VRRPなら <code>vrrp 1 ip 192.168.1.254</code>、<code>vrrp 1 priority 110</code> のように、<code>standby</code> を <code>vrrp</code> に変えた形で設定します（機器の種類によって書き方が違うこともあります）。</p>
+
+<h2>CLIで練習しよう</h2>
+<p>R1をHSRPのアクティブにします（R2は優先度100で設定済み）。</p>
+<div class="cli" id="cli-l75"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>PCのデフォルトゲートウェイには<b>仮想IP</b>を設定する</li>
+  <li>優先度の初期値は<b>100</b>。大きい方がアクティブ（マスター）</li>
+  <li>プリエンプトの初期値：<b>HSRPは無効、VRRPは有効</b></li>
+  <li>HSRP＝Cisco独自、VRRP＝標準。仮想MAC：HSRPv1 0000.0c07.acXX、VRRP 0000.5e00.01XX</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>FHRPは、ルーター2台で1つの「代表番号（仮想IP）」を持つしくみ</li>
+  <li>アクティブが故障すると、スタンバイが同じ仮想IP・仮想MACのまま引き継ぐ</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="7-5"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+(function () {
+  var hide = { show: false }, on = { show: true };
+  var act = function (t, c) { return { text: t, fill: c }; };
+  Anim.mount("anim-fhrp", {
+    wait: 2700,
+    init: { "fh-x": hide, "fh-pkt": { show: true, x: 0, y: 0 }, "fh-r1": act("Active", "#2e8b57"), "fh-r2": act("Standby", "#94a3b8") },
+    steps: [
+      { cap: "R1（優先度110）とR2（優先度100）でHSRPのグループを作りました。PCのデフォルトゲートウェイは、どちらのルーターでもない<b>仮想IP 192.168.1.254</b>です。優先度の大きいR1が<b>アクティブ</b>です。" },
+      { cap: "PCが外へ送るパケットは、仮想IP（仮想MAC）あて。それを受け取って転送するのは<b>アクティブのR1</b>です。",
+        set: { "fh-pkt": { x: 74, y: -60 } } },
+      { cap: "R1とR2は、Helloを3秒ごとに送り合って、相手が元気か確かめています。…あっ、R1が故障しました！",
+        set: { "fh-pkt": { show: false, x: 0, y: 0 }, "fh-x": { show: true, hl: true } } },
+      { cap: "R2は、R1からのHelloが10秒（Hold）届かなかったので、自分が<b>アクティブ</b>になりました。仮想IPと仮想MACを引き継ぎます。",
+        set: { "fh-x": on, "fh-r1": act("Down", "#e0533d"), "fh-r2": act("Active", "#2e8b57") } },
+      { cap: "PCは何も設定を変えずに、同じ仮想IPあてに送るだけ。今度はR2が転送します。<b>PCは故障に気づかない</b>まま、通信が続きます！",
+        set: { "fh-pkt": { show: true, x: 150, y: -60 } } }
+    ]
+  });
+})();
+CLI.mount("cli-l75", {
+  prompt: "R1#",
+  banner: "R1 にログインしています。Gi0/0（192.168.1.1/24）がPCのいるLAN側です。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "LAN側のポート Gi0/0 の設定モードに入ります。", hint: "<code>interface GigabitEthernet0/0</code>",
+      cmd: "interface GigabitEthernet0/0", prompt: "R1(config-if)#",
+      explain: [["interface GigabitEthernet0/0", "LAN側のポート"]] },
+    { text: "HSRPのバージョン2を使います。", hint: "<code>standby version 2</code>",
+      cmd: "standby version 2", explain: [["standby version 2", "HSRP v2 を使う（R2とそろえる）"]] },
+    { text: "グループ1の仮想IPを 192.168.1.254 にします。", hint: "<code>standby 1 ip 192.168.1.254</code>",
+      cmd: "standby 1 ip 192.168.1.254",
+      explain: [["standby 1", "HSRPのグループ1"], ["ip 192.168.1.254", "仮想IP（PCのデフォルトゲートウェイ）"]] },
+    { text: "優先度を110にして、R2（100）より強くします。", hint: "<code>standby 1 priority 110</code>",
+      cmd: "standby 1 priority 110", explain: [["standby 1 priority 110", "優先度110（初期値は100）"]] },
+    { text: "復活したときにアクティブを取り返せるよう、プリエンプトを有効にします。", hint: "<code>standby 1 preempt</code>",
+      cmd: "standby 1 preempt",
+      output: "%HSRP-6-STATECHANGE: GigabitEthernet0/0 Grp 1 state Standby -> Active",
+      explain: [["standby 1 preempt", "優先度が高ければアクティブを取り返す（HSRPは初期値で無効）"]],
+      note: "プリエンプトを有効にしたので、R1がR2からアクティブを取り返しました。" },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "HSRPの状態を確認します。", hint: "<code>show standby brief</code>",
+      cmd: "show standby brief",
+      output:
+"                     P indicates configured to preempt.\n" +
+"                     |\n" +
+"Interface   Grp  Pri P State   Active          Standby         Virtual IP\n" +
+"Gi0/0       1    110 P Active  local           192.168.1.2     192.168.1.254",
+      explain: [["show standby brief", "HSRPの状態の一覧"]],
+      note: "Pri＝110、P＝プリエンプト有効、State＝Active、Active＝local（自分）、Standby＝192.168.1.2（R2）、Virtual IP＝192.168.1.254。" }
+  ]
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7-2 ネイバーと隣接関係 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="7-2">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-2</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<h1>7-2 ネイバーと隣接関係</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>Helloパケットでネイバーになるしくみと、なれる条件がわかる</li>
+    <li>ネイバーの状態（2-Way・Full など）の意味がわかる</li>
+    <li>ワイルドカードマスクを使って OSPF を設定し、確認できる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>OSPFで地図を交換するには、まず隣のルーターと「お友だち」になる必要があります。この関係を<b>ネイバー</b>と言います。ネイバーになれない原因探しは、試験でも現場でもよく出るテーマです。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>引っ越してきたら、まず隣の家に「こんにちは」とあいさつしますね。相手も「こんにちは、あなたのことも知っていますよ」と返してくれたら知り合いです。さらに仲良くなると、お互いの持っている地図を全部見せ合います。OSPFもまったく同じ順番で関係を深めます。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>Helloパケット</dt><dd>OSPFルーターが定期的に送る「あいさつ」。隣にOSPFルーターがいるかを見つけ、元気かを確かめる。宛先は 224.0.0.5（全OSPFルーター）。</dd>
+  <dt>ネイバー（Neighbor）</dt><dd>Helloを交換して、お互いを認識している隣のOSPFルーター。</dd>
+  <dt>隣接関係（Adjacency）</dt><dd>ネイバーの中でも、地図（LSDB）を完全に交換し終えた関係。状態は Full。</dd>
+</dl></div>
+
+<h2>ネイバーになるまで</h2>
+<div class="anim" id="anim-nbr">
+  <div class="anim-head">アニメーション：あいさつから地図の交換まで</div>
+  <div class="anim-stage">
+  <svg viewBox="0 0 360 200" role="img" aria-label="R1とR2がHelloを交換し、Init、2-Way、地図の交換を経てFullになるアニメーション" class="svg-text">
+    <path d="M90 80 H270" stroke="#334155" stroke-width="3"/>
+    <use href="#ic-router" x="34" y="60" width="56" height="40"/>
+    <use href="#ic-router" x="270" y="60" width="56" height="40"/>
+    <g font-size="14" font-weight="700" text-anchor="middle"><text x="62" y="50">R1</text><text x="298" y="50">R2</text></g>
+    <g font-size="13" font-weight="800" text-anchor="middle">
+      <rect x="12" y="112" width="100" height="26" rx="13" fill="#e6ecf6"/><text id="nb-s1" x="62" y="130">Down</text>
+      <rect x="248" y="112" width="100" height="26" rx="13" fill="#e6ecf6"/><text id="nb-s2" x="298" y="130">Down</text>
+    </g>
+    <g id="nb-h1"><rect x="96" y="56" width="74" height="22" rx="5" fill="#fff1cc" stroke="#d4a017"/><text x="133" y="72" font-size="12" text-anchor="middle" font-weight="700">Hello</text></g>
+    <g id="nb-h2"><rect x="190" y="84" width="74" height="22" rx="5" fill="#dbeafe" stroke="#1e88c8"/><text x="227" y="100" font-size="12" text-anchor="middle" font-weight="700">Hello</text></g>
+    <g id="nb-db"><text x="180" y="72" font-size="18" text-anchor="middle">🗺️ ⇄ 🗺️</text></g>
+    <text id="nb-msg" x="180" y="176" font-size="13" text-anchor="middle" font-weight="700" fill="#0f3d91"></text>
+  </svg>
+  </div>
+</div>
+
+<div class="table-wrap"><table>
+<tr><th>状態</th><th>意味</th></tr>
+<tr><td>Down</td><td>まだ相手からHelloが届いていない</td></tr>
+<tr><td>Init</td><td>相手のHelloは届いたが、相手はまだ自分を知らない</td></tr>
+<tr><td><b>2-Way</b></td><td>お互いのHelloに自分の名前（ルーターID）が書かれていた＝<b>ネイバー成立</b></td></tr>
+<tr><td>ExStart → Exchange → Loading</td><td>地図（LSDB）の目次を交換し、足りない部分を取り寄せている途中</td></tr>
+<tr><td><b>Full</b></td><td>地図の交換が完了＝<b>隣接関係</b>の完成</td></tr>
+</table></div>
+<p class="note">イーサネットで3台以上がつながる場合、DR・BDR以外のルーター同士は 2-Way のままで止まるのが正常です（7-3）。</p>
+
+<h2>ネイバーになれる条件</h2>
+<p>次の項目が<b>相手と一致</b>していないと、ネイバーになれません。</p>
+<div class="table-wrap"><table>
+<tr><th>一致が必要なもの</th><th>補足</th></tr>
+<tr><td>エリア番号</td><td>同じエリアどうし</td></tr>
+<tr><td>サブネット（ネットワークアドレスとマスク）</td><td>同じネットワークにいること</td></tr>
+<tr><td>Helloタイマー・Deadタイマー</td><td>イーサネットの初期値は Hello 10秒・Dead 40秒</td></tr>
+<tr><td>認証の設定</td><td>パスワードを使う場合は同じものを</td></tr>
+<tr><td>MTU（一度に送れる大きさ）</td><td>違うと ExStart／Exchange で止まる</td></tr>
+</table></div>
+<p>逆に、<b>ルーターIDは重複してはいけません</b>（全員ちがう番号が必要）。また、<code>passive-interface</code> が設定されたポートはHelloを送らないので、そこではネイバーになれません。</p>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>Deadタイマー（Dead Interval）</dt><dd>この時間Helloが届かなかったら「相手は故障した」と判断する時間。初期値はHelloの4倍（40秒）。</dd>
+  <dt>パッシブインターフェース（Passive Interface）</dt><dd>OSPFの情報を広告はするが、Helloは送らないポート。PCしかいないLAN側に設定する。</dd>
+</dl></div>
+
+<h2>ワイルドカードマスク</h2>
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>ワイルドカードマスク（Wildcard Mask）</dt><dd>サブネットマスクの0と1を<b>逆にした</b>もの。0のビットは「同じでなければダメ」、1のビットは「何でもよい」という意味。OSPFの network コマンドや ACL（第9章）で使う。</dd>
+</dl></div>
+<p>計算は簡単です。<b>255.255.255.255 からサブネットマスクを引く</b>だけ。</p>
+<div class="table-wrap"><table>
+<tr><th>プレフィックス</th><th>サブネットマスク</th><th>ワイルドカードマスク</th></tr>
+<tr><td>/24</td><td>255.255.255.0</td><td><b>0.0.0.255</b></td></tr>
+<tr><td>/30</td><td>255.255.255.252</td><td><b>0.0.0.3</b></td></tr>
+<tr><td>/26</td><td>255.255.255.192</td><td><b>0.0.0.63</b></td></tr>
+<tr><td>/16</td><td>255.255.0.0</td><td><b>0.0.255.255</b></td></tr>
+<tr><td>/32</td><td>255.255.255.255</td><td><b>0.0.0.0</b>（1つのアドレスにぴったり）</td></tr>
+</table></div>
+
+<h2>OSPFの設定コマンド</h2>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>router ospf 1</td><td>OSPFを起動し、設定モードに入る。1は<b>プロセスID</b>（このルーターの中だけの番号。相手と一致しなくてよい）</td></tr>
+<tr><td>network 192.168.1.0 0.0.0.255 area 0</td><td>この範囲にアドレスがあるインターフェースで、OSPFを動かす（エリア0）</td></tr>
+<tr><td>passive-interface GigabitEthernet0/0</td><td>このポートからはHelloを送らない（LAN側）</td></tr>
+<tr><td>ip ospf 1 area 0</td><td>（インターフェース設定モードで）network の代わりに、ポートごとにOSPFを有効にする方法</td></tr>
+<tr><td>show ip ospf neighbor</td><td>ネイバーの一覧と状態</td></tr>
+<tr><td>show ip route ospf</td><td>OSPFで覚えたルート（O）だけを表示</td></tr>
+<tr><td>show ip protocols</td><td>動いているルーティングプロトコルの設定を表示</td></tr>
+</table></div>
+
+<h2>CLIで練習しよう</h2>
+<p>R1でOSPFを設定します（R2はすでに設定済み）。構成は 6-4 と同じで、R1のLANは 192.168.1.0/24、R2との間は 10.0.12.0/30 です。</p>
+<div class="cli" id="cli-l72"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>ネイバーになるには、エリア・サブネット・Hello/Deadタイマー・認証・MTUの一致が必要。ルーターIDは<b>重複禁止</b></li>
+  <li>プロセスIDは<b>相手と違ってもよい</b></li>
+  <li>ワイルドカードマスク＝255.255.255.255 − サブネットマスク</li>
+  <li>ネイバーの状態：2-Way でネイバー、Full で隣接関係の完成</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>Hello（224.0.0.5、10秒ごと）であいさつし、条件が合えばネイバーになる</li>
+  <li><code>router ospf</code> → <code>network アドレス ワイルドカード area 0</code> で設定</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="7-2"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/anim.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+(function () {
+  var hide = { show: false };
+  Anim.mount("anim-nbr", {
+    wait: 2600,
+    init: { "nb-h1": { show: false, x: 0 }, "nb-h2": { show: false, x: 0 }, "nb-db": hide, "nb-s1": { text: "Down" }, "nb-s2": { text: "Down" }, "nb-msg": { text: "" } },
+    steps: [
+      { cap: "R1とR2をつなぎ、両方でOSPFを有効にしました。まだお互いを知りません（<b>Down</b>）。" },
+      { cap: "R1が<b>Hello</b>を送りました。中身は「私はR1。知っている隣人：まだいません」。受け取ったR2は「誰かいる！」と気づきます（<b>Init</b>）。",
+        set: { "nb-h1": { show: true, x: 100 }, "nb-s2": { text: "Init" }, "nb-msg": { text: "Hello：私はR1（隣人：なし）" } } },
+      { cap: "R2もHelloを返します。中身は「私はR2。知っている隣人：<b>R1</b>」。自分の名前が書いてあったので、R1は「知り合いになれた」とわかります（<b>2-Way</b>）。条件（エリア・タイマーなど）が一致していればネイバー成立です。",
+        set: { "nb-h1": hide, "nb-h2": { show: true, x: -100 }, "nb-s1": { text: "2-Way" }, "nb-s2": { text: "2-Way" }, "nb-msg": { text: "Hello：私はR2（隣人：R1）" } } },
+      { cap: "次に、お互いの地図（LSDB）の目次を見せ合い、足りない情報を取り寄せます（ExStart → Exchange → Loading）。",
+        set: { "nb-h2": hide, "nb-db": { show: true, hl: true }, "nb-s1": { text: "Exchange" }, "nb-s2": { text: "Exchange" }, "nb-msg": { text: "地図を交換中…" } } },
+      { cap: "地図の交換が終わり、両方が同じ地図を持ちました。状態は <b>Full</b>（隣接関係の完成）。その後もHelloは10秒ごとに送られ、40秒（Dead）届かなければ相手が故障したと判断します。",
+        set: { "nb-db": hide, "nb-s1": { text: "Full" }, "nb-s2": { text: "Full" }, "nb-msg": { text: "完成！ 10秒ごとにHelloで見守る" } } }
+    ]
+  });
+})();
+CLI.mount("cli-l72", {
+  prompt: "R1#",
+  banner: "R1 にログインしています。インターフェースのアドレスは設定済みです。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>（conf t）",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "プロセスID 1 で OSPF を起動します。", hint: "<code>router ospf 1</code>",
+      cmd: "router ospf 1", prompt: "R1(config-router)#",
+      explain: [["router ospf", "OSPFの設定モードへ"], ["1", "プロセスID（このルーターの中だけの番号）"]] },
+    { text: "LAN（192.168.1.0/24）でOSPFを動かし、エリア0に入れます。", hint: "<code>network 192.168.1.0 0.0.0.255 area 0</code>",
+      cmd: "network 192.168.1.0 0.0.0.255 area 0",
+      explain: [["network 192.168.1.0", "対象の範囲の先頭"], ["0.0.0.255", "ワイルドカードマスク（/24）"], ["area 0", "エリア0に入れる"]] },
+    { text: "R2との間（10.0.12.0/30）も同じように設定します。", hint: "<code>network 10.0.12.0 0.0.0.3 area 0</code>",
+      cmd: "network 10.0.12.0 0.0.0.3 area 0",
+      output: "%OSPF-5-ADJCHG: Process 1, Nbr 2.2.2.2 on GigabitEthernet0/1 from LOADING to FULL, Loading Done",
+      explain: [["network 10.0.12.0 0.0.0.3", "/30 のワイルドカードは 0.0.0.3"], ["area 0", "エリア0"]],
+      note: "ログが出ました！ R2（ルーターID 2.2.2.2）との関係が <b>FULL</b> になりました。" },
+    { text: "PCしかいないLAN側（Gi0/0）からはHelloを送らないようにします。", hint: "<code>passive-interface GigabitEthernet0/0</code>（passive-interface g0/0）",
+      cmd: "passive-interface GigabitEthernet0/0",
+      explain: [["passive-interface GigabitEthernet0/0", "このポートからはHelloを送らない（ネットワークの情報は広告する）"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "ネイバーを確認します。", hint: "<code>show ip ospf neighbor</code>（sh ip os nei）",
+      cmd: "show ip ospf neighbor",
+      output:
+"Neighbor ID     Pri   State           Dead Time   Address         Interface\n" +
+"2.2.2.2           1   FULL/DR         00:00:37    10.0.12.2       GigabitEthernet0/1",
+      explain: [["show ip ospf neighbor", "OSPFのネイバー一覧"]],
+      note: "Neighbor ID＝相手のルーターID、State＝FULL（隣接完成）/DR（相手の役割：7-3）、Dead Time＝あと何秒Helloが来なければ切るか、Address＝相手のアドレス。" },
+    { text: "OSPFで覚えたルートを確認します。", hint: "<code>show ip route ospf</code>",
+      cmd: "show ip route ospf",
+      output: "O     192.168.2.0/24 [110/2] via 10.0.12.2, 00:00:21, GigabitEthernet0/1",
+      explain: [["show ip route ospf", "O のルートだけを表示"]],
+      note: "R2のLAN（192.168.2.0/24）を自動で覚えました！ スタティックルートを書かなくても届きます。[110/2] は AD 110、コスト 2（1＋1）。" }
+  ]
+});
+</script>
+</body>
+</html>

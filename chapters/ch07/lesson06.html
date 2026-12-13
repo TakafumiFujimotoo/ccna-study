@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7-6 Packet Tracer演習：OSPF | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="7-6">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-6</span><span class="badge">⏱ 約30分</span><span class="badge">Packet Tracer演習</span></div>
+<h1>7-6 Packet Tracer演習：OSPF</h1>
+
+<div class="goals">
+  <h2>この演習のゴール</h2>
+  <ul>
+    <li>3台のルーターでシングルエリアOSPFを設定し、ネイバーとルートを確認できる</li>
+    <li>線が切れたとき、OSPFが自動で別の道に切り替わる様子を確かめられる</li>
+    <li>コストを変えて、通る道を変えられる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>第6章の演習ではスタティックルートを手で書きました。今回は<b>OSPF</b>に任せます。3台のルーターを三角形につなぎ、わざと線を切って、OSPFが<b>自動で道を切り替える</b>ところを自分の目で確かめましょう。</p></div>
+<div class="box caution"><span class="box-label">この演習の前に</span>
+<p>パソコンに Packet Tracer が必要です。まだの人は「<a href="../../guide/packet-tracer.html">🧪 Packet Tracerの準備</a>」を見てください。スマホで読んでいる人は、手順を確認しておき、パソコンで操作するときにこのページを開き直すと便利です（各コマンド欄の「📋 コピー」で、まとめてコピーできます）。</p></div>
+
+<h2>完成構成図</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 250" role="img" aria-label="R1、R2、R3を三角形につなぎ、R1にPC1、R3にPC3をつないだ完成構成図" class="svg-text">
+  <path d="M100 76 L152 40 M208 40 L260 76 M112 96 H248" stroke="#334155" stroke-width="3"/>
+  <path d="M72 120 V160 M288 120 V160" stroke="#334155" stroke-width="3"/>
+  <use href="#ic-router" x="44" y="78" width="56" height="40"/>
+  <use href="#ic-router" x="152" y="18" width="56" height="40"/>
+  <use href="#ic-router" x="260" y="78" width="56" height="40"/>
+  <use href="#ic-pc" x="50" y="160" width="44" height="34"/><use href="#ic-pc" x="266" y="160" width="44" height="34"/>
+  <g font-size="13" font-weight="700" text-anchor="middle"><text x="40" y="74">R1</text><text x="180" y="12">R2</text><text x="322" y="74">R3</text><text x="72" y="210">PC1</text><text x="288" y="210">PC3</text></g>
+  <g font-size="11" fill="#c2410c" text-anchor="middle">
+    <text x="116" y="86">G0/1</text><text x="140" y="36">G0/1</text>
+    <text x="220" y="36">G0/2</text><text x="244" y="86">G0/1</text>
+    <text x="124" y="112">G0/2</text><text x="236" y="112">G0/2</text>
+    <text x="94" y="146">G0/0</text><text x="266" y="146">G0/0</text>
+  </g>
+  <g font-size="12" fill="#0f3d91" text-anchor="middle">
+    <text x="72" y="30">10.0.12.0/30</text><text x="288" y="30">10.0.23.0/30</text><text x="180" y="90">10.0.13.0/30</text>
+    <text x="72" y="228">192.168.1.0/24</text><text x="288" y="228">192.168.3.0/24</text>
+  </g>
+  <text x="180" y="246" font-size="12" text-anchor="middle" fill="#5b6475">すべてエリア0</text>
+</svg>
+<figcaption>図：この演習で作るネットワーク（R2とR3の間はR2がG0/2、R3がG0/1）</figcaption>
+</figure>
+
+<h3>アドレス表</h3>
+<div class="table-wrap"><table>
+<tr><th>機器</th><th>ポート</th><th>IPv4アドレス</th><th>つながる相手</th></tr>
+<tr><td rowspan="3">R1<br>（ID 1.1.1.1）</td><td>G0/0</td><td>192.168.1.1/24</td><td>PC1</td></tr>
+<tr><td>G0/1</td><td>10.0.12.1/30</td><td>R2</td></tr>
+<tr><td>G0/2</td><td>10.0.13.1/30</td><td>R3</td></tr>
+<tr><td rowspan="2">R2<br>（ID 2.2.2.2）</td><td>G0/1</td><td>10.0.12.2/30</td><td>R1</td></tr>
+<tr><td>G0/2</td><td>10.0.23.1/30</td><td>R3</td></tr>
+<tr><td rowspan="3">R3<br>（ID 3.3.3.3）</td><td>G0/0</td><td>192.168.3.1/24</td><td>PC3</td></tr>
+<tr><td>G0/1</td><td>10.0.23.2/30</td><td>R2</td></tr>
+<tr><td>G0/2</td><td>10.0.13.2/30</td><td>R1</td></tr>
+<tr><td>PC1</td><td>Fa0</td><td>192.168.1.10/24 GW 192.168.1.1</td><td>R1</td></tr>
+<tr><td>PC3</td><td>Fa0</td><td>192.168.3.10/24 GW 192.168.3.1</td><td>R3</td></tr>
+</table></div>
+<p class="note">今回は手順を短くするため、PCをルーターに直接つなぎます（本来はスイッチを間にはさみます）。PCとルーターを直接つなぐときは<b>クロスケーブル</b>（または自動で選ぶケーブル）を使います。</p>
+
+<h2>パートA：組み立てとアドレス</h2>
+<ol class="pt-steps">
+  <li><h3>機器を置いてつなぐ</h3>
+    <p>ルーター <b>2911</b> を3台、PCを2台置き、名前を図のとおりに変えます。ケーブルは、ルーター同士・PCとルーターのどちらも <b>Copper Cross-Over</b>（迷ったら自動で選ぶケーブル）でつなぎます。ポート番号は図とアドレス表のとおりにします。</p></li>
+  <li><h3>PCのアドレスを設定する</h3>
+    <p>PC1：192.168.1.10 ／ 255.255.255.0 ／ GW 192.168.1.1<br>PC3：192.168.3.10 ／ 255.255.255.0 ／ GW 192.168.3.1</p></li>
+  <li><h3>R1のインターフェースを設定する</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">Router&gt;</span>enable</code><span>特権EXECモードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router(config)#</span>hostname R1</code><span>名前をR1に</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>interface GigabitEthernet0/0</code><span>PC1側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip address 192.168.1.1 255.255.255.0</code><span>PC1のゲートウェイになるアドレス</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>interface GigabitEthernet0/1</code><span>R2側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip address 10.0.12.1 255.255.255.252</code><span>R2との間の /30</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>interface GigabitEthernet0/2</code><span>R3側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip address 10.0.13.1 255.255.255.252</code><span>R3との間の /30</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+  </li>
+  <li><h3>R2・R3のインターフェースを設定する</h3>
+<div class="pt-code"><div class="pt-dev">R2 の CLI</div>
+  <div class="pt-line"><code><span class="pr">Router&gt;</span>enable</code><span>特権EXECモードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router(config)#</span>hostname R2</code><span>名前をR2に</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config)#</span>interface GigabitEthernet0/1</code><span>R1側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>ip address 10.0.12.2 255.255.255.252</code><span>R1との間の /30</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>interface GigabitEthernet0/2</code><span>R3側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>ip address 10.0.23.1 255.255.255.252</code><span>R3との間の /30</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-if)#</span>end</code><span>特権EXECモードへ</span></div>
+</div><div class="pt-code"><div class="pt-dev">R3 の CLI</div>
+  <div class="pt-line"><code><span class="pr">Router&gt;</span>enable</code><span>特権EXECモードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">Router(config)#</span>hostname R3</code><span>名前をR3に</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config)#</span>interface GigabitEthernet0/0</code><span>PC3側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-if)#</span>ip address 192.168.3.1 255.255.255.0</code><span>PC3のゲートウェイになるアドレス</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-if)#</span>interface GigabitEthernet0/1</code><span>R2側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-if)#</span>ip address 10.0.23.2 255.255.255.252</code><span>R2との間の /30</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-if)#</span>interface GigabitEthernet0/2</code><span>R1側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-if)#</span>ip address 10.0.13.2 255.255.255.252</code><span>R1との間の /30</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-if)#</span>no shutdown</code><span>ポートを起動</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-if)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+    <p>ここで <code>show ip interface brief</code> を各ルーターで打ち、使うポートがすべて <b>up / up</b> か確かめておくと、後で迷いません。</p></li>
+</ol>
+
+<h2>パートB：OSPFを設定する</h2>
+<ol class="pt-steps">
+  <li><h3>R1でOSPFを動かす</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>router ospf 1</code><span>OSPF（プロセスID 1）の設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-router)#</span>router-id 1.1.1.1</code><span>ルーターIDを手で決める（7-3）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-router)#</span>network 192.168.1.0 0.0.0.255 area 0</code><span>PC1側のLANをOSPFに参加させる（ワイルドカード：7-2）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-router)#</span>network 10.0.12.0 0.0.0.3 area 0</code><span>R2との線</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-router)#</span>network 10.0.13.0 0.0.0.3 area 0</code><span>R3との線</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-router)#</span>passive-interface GigabitEthernet0/0</code><span>PCしかいないポートからはHelloを送らない</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-router)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+  </li>
+  <li><h3>R2・R3でOSPFを動かす</h3>
+<div class="pt-code"><div class="pt-dev">R2 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R2#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config)#</span>router ospf 1</code><span>プロセスIDは R1 と違っても動くが、そろえると分かりやすい</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-router)#</span>router-id 2.2.2.2</code><span>ルーターID</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-router)#</span>network 10.0.12.0 0.0.0.3 area 0</code><span>R1との線</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-router)#</span>network 10.0.23.0 0.0.0.3 area 0</code><span>R3との線</span></div>
+  <div class="pt-line"><code><span class="pr">R2(config-router)#</span>end</code><span>特権EXECモードへ</span></div>
+</div><div class="pt-code"><div class="pt-dev">R3 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R3#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config)#</span>router ospf 1</code><span>OSPFの設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-router)#</span>router-id 3.3.3.3</code><span>ルーターID</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-router)#</span>network 192.168.3.0 0.0.0.255 area 0</code><span>PC3側のLAN</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-router)#</span>network 10.0.23.0 0.0.0.3 area 0</code><span>R2との線</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-router)#</span>network 10.0.13.0 0.0.0.3 area 0</code><span>R1との線</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-router)#</span>passive-interface GigabitEthernet0/0</code><span>PC3側はHelloを送らない</span></div>
+  <div class="pt-line"><code><span class="pr">R3(config-router)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+    <p>設定すると、<code>%OSPF-5-ADJCHG: ... from LOADING to FULL</code> というログが出ます。ネイバーができた合図です。</p></li>
+  <li><h3>確認①：ネイバーとルート</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show ip ospf neighbor</code><span>2.2.2.2 と 3.3.3.3 の2台が <b>FULL</b> で表示されればOK</span></div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show ip route ospf</code><span><b>O 192.168.3.0/24 [110/2] via 10.0.13.2</b>（R3経由）があるか</span></div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show ip ospf interface brief</code><span>OSPFが動くポートとコスト（1Gbpsなので初期値は1）</span></div>
+</div><div class="pt-code"><div class="pt-dev">PC1 のコマンドプロンプト</div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>ping 192.168.3.10</code><span>PC3へ届くか</span></div>
+  <div class="pt-line"><code><span class="pr">C:\&gt;</span>tracert 192.168.3.10</code><span>192.168.1.1 → 10.0.13.2 → 192.168.3.10。R1からR3へ<b>直接</b>行っている</span></div>
+</div>
+    <p class="note"><code>show ip route ospf</code> で、10.0.23.0/30 へのルートが <b>2行（R2経由とR3経由）</b>表示されることがあります。どちらもコスト2なので、両方を使う<b>ECMP</b>（6-3）です。</p></li>
+</ol>
+
+<h2>パートC：故障とコストの実験</h2>
+<ol class="pt-steps">
+  <li><h3>実験1：R1-R3の線を切る</h3>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>interface GigabitEthernet0/2</code><span>R3側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>shutdown</code><span>故障の代わりにポートを止める。R3とのネイバーが切れるログが出る</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>end</code><span>特権EXECモードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show ip route ospf</code><span>192.168.3.0/24 が <b>[110/3] via 10.0.12.2</b>（R2経由）に変わったか</span></div>
+</div>
+    <p>PC1から <code>tracert 192.168.3.10</code> をもう一度打つと、今度は <b>R2（10.0.12.2）を通る</b>道に変わっています。設定は何も書き換えていないのに、OSPFが自動で道を見つけ直しました！</p>
+<div class="pt-code"><div class="pt-dev">R1 の CLI（元に戻す）</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>interface GigabitEthernet0/2</code><span>R3側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>no shutdown</code><span>ポートを起動して元に戻す</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+  </li>
+  <li><h3>実験2：コストで道を変える</h3>
+    <p>線が生きていても、わざとR2経由を使わせたいときは、コストを変えます。</p>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>interface GigabitEthernet0/2</code><span>R3側のポート</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ip ospf cost 10</code><span>このポートのコストを10にする（R3直行は10＋1＝11、R2経由は1＋1＋1＝3）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>end</code><span>特権EXECモードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1#</span>show ip route ospf</code><span>192.168.3.0/24 が R2 経由（[110/3]）になったか</span></div>
+</div>
+    <p class="note">行きの道だけが変わります。R3から見た帰りの道は、R3のコストで決まります（R3のG0/2は変えていないので、帰りはR1直行のまま）。行きと帰りで道が違うことは、実際のネットワークでもよくあります。</p></li>
+  <li><h3>保存する</h3>
+<div class="pt-code"><div class="pt-dev">各ルーターの CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>copy running-config startup-config</code><span>設定を保存（R2・R3でも同じように）</span></div>
+</div>
+  </li>
+</ol>
+
+<h2>チャレンジ：OSPFv3 も動かす</h2>
+<p>R1とR2の間だけで、OSPFv3（7-4）を動かしてみましょう。R1のG0/1に 2001:db8:12::1/64、R2のG0/1に 2001:db8:12::2/64 を使います。</p>
+<div class="pt-code"><div class="pt-dev">R1 の CLI</div>
+  <div class="pt-line"><code><span class="pr">R1#</span>configure terminal</code><span>グローバル設定モードへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ipv6 unicast-routing</code><span>IPv6ルーティングを有効に</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config)#</span>ipv6 router ospf 1</code><span>OSPFv3のプロセスを作る</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-rtr)#</span>router-id 1.1.1.1</code><span>ルーターID（OSPFv3でも32ビット）</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-rtr)#</span>interface GigabitEthernet0/1</code><span>R2側のポートへ</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ipv6 address 2001:db8:12::1/64</code><span>IPv6アドレス</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>ipv6 ospf 1 area 0</code><span>このポートでOSPFv3を動かす</span></div>
+  <div class="pt-line"><code><span class="pr">R1(config-if)#</span>end</code><span>特権EXECモードへ</span></div>
+</div>
+<p>R2でも同じように設定し（ルーターIDは 2.2.2.2、アドレスは 2001:db8:12::2/64）、<code>show ipv6 ospf neighbor</code> で相手が FULL になっていれば成功です。</p>
+
+<h2>確認チェックリスト</h2>
+<ul class="pt-check">
+  <li>R1の <code>show ip ospf neighbor</code> に 2.2.2.2 と 3.3.3.3 が FULL で表示された</li>
+  <li>R1の <code>show ip route ospf</code> に 192.168.3.0/24 が O で入っている</li>
+  <li>PC1 → PC3 のpingが成功した</li>
+  <li>R1-R3の線を止めると、tracert の道が R2 経由に変わった</li>
+  <li>ip ospf cost で、線が生きていても道を変えられた</li>
+  <li>（チャレンジ）OSPFv3のネイバーが FULL になった</li>
+</ul>
+
+<h2>つまずきポイント</h2>
+<div class="table-wrap"><table>
+<tr><th>症状</th><th>よくある原因と対処</th></tr>
+<tr><td>ネイバーが表示されない</td><td>network コマンドの<b>ワイルドカードの打ち間違い</b>（/30 は 0.0.0.3）、エリア番号の違い、ポートが down。<code>show ip ospf interface brief</code> にそのポートが出ているか確認</td></tr>
+<tr><td>R1とR2の間だけネイバーにならない</td><td>そのポートに <code>passive-interface</code> を付けてしまっていないか（<code>show ip protocols</code> で確認）</td></tr>
+<tr><td>ネイバーはいるのに、相手のLANのルートがない</td><td>相手のルーターで、LAN側の network コマンドを忘れている</td></tr>
+<tr><td>「OSPF: Router-id ... in use by neighbor」のようなログ</td><td>ルーターIDが重複している。router-id を変えて <code>clear ip ospf process</code></td></tr>
+<tr><td>PC1からPC3に届かない（ルートはある）</td><td>PCのデフォルトゲートウェイ、ケーブルのポート番号を確認</td></tr>
+</table></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>OSPFは <code>router ospf</code> → <code>router-id</code> → <code>network … area 0</code> → <code>passive-interface</code></li>
+  <li>確認は <code>show ip ospf neighbor</code>（FULL）と <code>show ip route ospf</code>（O）</li>
+  <li>線が切れても自動で道が変わる。<code>ip ospf cost</code> で道を選ばせることもできる</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="7-6"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+</body>
+</html>

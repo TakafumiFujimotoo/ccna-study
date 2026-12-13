@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7-4 OSPFv3（IPv6用） | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="7-4">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-4</span><span class="badge">⏱ 約15分</span><span class="badge">CLI演習</span></div>
+<h1>7-4 OSPFv3（IPv6用）</h1>
+
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>OSPFv2 と OSPFv3 の共通点と違いがわかる</li>
+    <li>OSPFv3 をインターフェースごとに有効にする設定ができる</li>
+    <li>OSPFv3 のネイバーとルートを確認できる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>ここまでのOSPFは、IPv4用の<b>OSPFv2</b>でした。IPv6のルートを教え合うには<b>OSPFv3</b>を使います。考え方（Hello・ネイバー・DR・コスト・SPF）はまったく同じなので、<b>違うところだけ</b>覚えればOKです。v2.0では、OSPFv3もはっきり出題範囲に入りました。</p></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>OSPFv3</dt><dd>IPv6のためのOSPF。ネイバーやコストの考え方はOSPFv2と同じで、設定の仕方と使うアドレスが少し違う。</dd>
+</dl></div>
+
+<h2>OSPFv2 と OSPFv3 の比較</h2>
+<div class="table-wrap"><table>
+<tr><th></th><th>OSPFv2</th><th>OSPFv3</th></tr>
+<tr><td>運ぶルート</td><td>IPv4</td><td>IPv6</td></tr>
+<tr><td>有効にする方法</td><td><code>network</code> コマンド（またはインターフェースで <code>ip ospf</code>）</td><td><b>インターフェースで</b> <code>ipv6 ospf 1 area 0</code></td></tr>
+<tr><td>ネイバーとの通信に使うアドレス</td><td>インターフェースのIPv4アドレス</td><td><b>リンクローカルアドレス</b>（fe80::）</td></tr>
+<tr><td>Helloの宛先</td><td>224.0.0.5（DR/BDRあては 224.0.0.6）</td><td><b>FF02::5</b>（DR/BDRあては FF02::6）</td></tr>
+<tr><td>ルーターID</td><td colspan="2"><b>どちらも32ビット</b>（1.1.1.1 のようなIPv4の形）。IPv4アドレスが1つもないルーターでは、<b>手で設定しないと起動しない</b></td></tr>
+<tr><td>Hello/Dead・DR/BDR・コスト・エリア</td><td colspan="2">同じ考え方</td></tr>
+</table></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>OSPFv2とOSPFv3は、同じ会社の<b>日本支店と海外支店</b>のようなもの。仕事の進め方（あいさつ・地図の共有・最短の道の計算）は同じですが、使う住所の書き方（IPv4とIPv6）が違います。社員番号（ルーターID）の形式だけは、どちらの支店も同じです。</p></div>
+
+<h2>設定の流れ</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 200" role="img" aria-label="OSPFv3の設定の流れ。1 ipv6 unicast-routing、2 ipv6 router ospf 1 と router-id、3 各インターフェースで ipv6 ospf 1 area 0" class="svg-text">
+  <defs><marker id="arr74" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker></defs>
+  <g font-size="14">
+    <rect x="10" y="8" width="340" height="46" rx="10" fill="#e6ecf6"/>
+    <text x="22" y="28" font-weight="800">① IPv6ルーティングを有効に</text>
+    <text x="22" y="46" font-family="monospace" font-size="13" fill="#0f3d91">ipv6 unicast-routing</text>
+    <path d="M180 54 V68" stroke="#334155" stroke-width="2" marker-end="url(#arr74)"/>
+    <rect x="10" y="72" width="340" height="56" rx="10" fill="#e6ecf6"/>
+    <text x="22" y="92" font-weight="800">② プロセスを作り、ルーターIDを決める</text>
+    <text x="22" y="110" font-family="monospace" font-size="13" fill="#0f3d91">ipv6 router ospf 1</text>
+    <text x="22" y="124" font-family="monospace" font-size="13" fill="#0f3d91"> router-id 1.1.1.1</text>
+    <path d="M180 128 V142" stroke="#334155" stroke-width="2" marker-end="url(#arr74)"/>
+    <rect x="10" y="146" width="340" height="46" rx="10" fill="#dcf3e7"/>
+    <text x="22" y="166" font-weight="800">③ 使うインターフェースごとに有効に</text>
+    <text x="22" y="184" font-family="monospace" font-size="13" fill="#2e8b57">ipv6 ospf 1 area 0</text>
+  </g>
+</svg>
+<figcaption>図：OSPFv3の設定は3ステップ</figcaption>
+</figure>
+
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>ipv6 router ospf 1</td><td>OSPFv3のプロセス1を作り、設定モードに入る</td></tr>
+<tr><td>router-id 1.1.1.1</td><td>ルーターIDを決める（32ビット）</td></tr>
+<tr><td>passive-interface GigabitEthernet0/0</td><td>Helloを送らないポート（OSPFv2と同じ）</td></tr>
+<tr><td>ipv6 ospf 1 area 0</td><td>（インターフェースで）このポートでOSPFv3を動かす</td></tr>
+<tr><td>ipv6 ospf cost 20</td><td>（インターフェースで）コストを手で決める</td></tr>
+<tr><td>show ipv6 ospf neighbor</td><td>OSPFv3のネイバー一覧</td></tr>
+<tr><td>show ipv6 ospf interface brief</td><td>OSPFv3が動いているポートの一覧</td></tr>
+<tr><td>show ipv6 route ospf</td><td>OSPFv3で覚えたルート</td></tr>
+</table></div>
+
+<div class="box caution"><span class="box-label">つまずきポイント</span>
+<ul>
+  <li><code>ipv6 unicast-routing</code> を忘れると、OSPFv3は動かない</li>
+  <li>OSPFv3には <code>network</code> コマンドがない。インターフェースで有効にする</li>
+  <li>IPv6だけのルーターで router-id を忘れると、「ルーターIDが決められない」というエラーになる</li>
+</ul></div>
+
+<h2>CLIで練習しよう</h2>
+<p>R1でOSPFv3を設定します。IPv6アドレスは設定済み、R2もOSPFv3を設定済みです。</p>
+<div class="cli" id="cli-l74"></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>OSPFv3は<b>インターフェースで</b> <code>ipv6 ospf プロセスID area エリア</code></li>
+  <li>ネイバーのアドレスは<b>リンクローカル</b>、Helloは <b>FF02::5</b></li>
+  <li>ルーターIDは <b>32ビット</b>。IPv4アドレスがなければ手で設定が必要</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>OSPFv3＝IPv6用のOSPF。しくみはOSPFv2と同じ</li>
+  <li>設定：ipv6 unicast-routing → ipv6 router ospf → インターフェースで ipv6 ospf … area</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="7-4"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/cli.js"></script>
+<script>
+CLI.mount("cli-l74", {
+  prompt: "R1#",
+  banner: "R1 にログインしています。IPv6アドレスは設定済みです。",
+  tasks: [
+    { text: "グローバル設定モードに入ります。", hint: "<code>configure terminal</code>",
+      cmd: "configure terminal", prompt: "R1(config)#",
+      output: "Enter configuration commands, one per line.  End with CNTL/Z.",
+      explain: [["configure terminal", "グローバル設定モードへ"]] },
+    { text: "IPv6のルーティングを有効にします。", hint: "<code>ipv6 unicast-routing</code>",
+      cmd: "ipv6 unicast-routing", explain: [["ipv6 unicast-routing", "IPv6のパケットを転送できるようにする"]] },
+    { text: "OSPFv3のプロセス1を作ります。", hint: "<code>ipv6 router ospf 1</code>",
+      cmd: "ipv6 router ospf 1", prompt: "R1(config-rtr)#",
+      explain: [["ipv6 router ospf 1", "OSPFv3のプロセス1の設定モードへ"]] },
+    { text: "ルーターIDを 1.1.1.1 に決めます。", hint: "<code>router-id 1.1.1.1</code>",
+      cmd: "router-id 1.1.1.1", explain: [["router-id 1.1.1.1", "32ビットのルーターID"]] },
+    { text: "R2側のポート Gi0/1 の設定モードに入ります。", hint: "<code>interface GigabitEthernet0/1</code>（int g0/1）",
+      cmd: "interface GigabitEthernet0/1", prompt: "R1(config-if)#",
+      explain: [["interface GigabitEthernet0/1", "R2とつながるポート"]] },
+    { text: "このポートでOSPFv3を動かします（エリア0）。", hint: "<code>ipv6 ospf 1 area 0</code>",
+      cmd: "ipv6 ospf 1 area 0",
+      output: "%OSPFv3-5-ADJCHG: Process 1, Nbr 2.2.2.2 on GigabitEthernet0/1 from LOADING to FULL, Loading Done",
+      explain: [["ipv6 ospf 1", "OSPFv3のプロセス1で"], ["area 0", "エリア0として動かす"]],
+      note: "R2とのネイバーが FULL になりました。" },
+    { text: "LAN側のポート Gi0/0 に移ります。", hint: "<code>interface GigabitEthernet0/0</code>",
+      cmd: "interface GigabitEthernet0/0",
+      explain: [["interface GigabitEthernet0/0", "LAN側のポート"]] },
+    { text: "LAN側でもOSPFv3を有効にします（LANのネットワークをR2に教えるため）。", hint: "<code>ipv6 ospf 1 area 0</code>",
+      cmd: "ipv6 ospf 1 area 0", explain: [["ipv6 ospf 1 area 0", "LANのネットワークもOSPFv3に参加させる"]] },
+    { text: "特権EXECモードに戻ります。", hint: "<code>end</code>",
+      cmd: "end", prompt: "R1#", explain: [["end", "特権EXECモードへ"]] },
+    { text: "OSPFv3のネイバーを確認します。", hint: "<code>show ipv6 ospf neighbor</code>",
+      cmd: "show ipv6 ospf neighbor",
+      output:
+"Neighbor ID     Pri   State           Dead Time   Interface ID    Interface\n" +
+"2.2.2.2           1   FULL/DR         00:00:35    4               GigabitEthernet0/1",
+      explain: [["show ipv6 ospf neighbor", "OSPFv3のネイバー一覧"]],
+      note: "見た目はOSPFv2とほぼ同じ。Neighbor ID はIPv6でも 2.2.2.2 の形です。" },
+    { text: "OSPFv3で覚えたルートを確認します。", hint: "<code>show ipv6 route ospf</code>",
+      cmd: "show ipv6 route ospf",
+      output:
+"O   2001:DB8:2::/64 [110/2]\n" +
+"     via FE80::2, GigabitEthernet0/1",
+      explain: [["show ipv6 route ospf", "OSPFv3のルートだけを表示"]],
+      note: "ネクストホップが <b>FE80::2（リンクローカル）</b>になっている点に注目。OSPFv3はリンクローカルで会話するためです。" }
+  ]
+});
+</script>
+</body>
+</html>
