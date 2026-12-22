@@ -100,6 +100,30 @@
   <p>答え：<b>10101100</b></p>
 </div>
 
+<div class="talk"><p>「2で割って、余りを下から読む」と習った人もいますよね。<b>その方法でも、同じ答えになります</b>。慣れているほうで大丈夫ですよ。</p></div>
+
+<details class="plain-d">
+<summary>割る方法で 172 を解いてみる</summary>
+<div class="table-wrap">
+<table>
+  <tr><th>計算</th><th>余り</th></tr>
+  <tr><td>172 ÷ 2 ＝ 86</td><td><b>0</b></td></tr>
+  <tr><td>86 ÷ 2 ＝ 43</td><td><b>0</b></td></tr>
+  <tr><td>43 ÷ 2 ＝ 21</td><td><b>1</b></td></tr>
+  <tr><td>21 ÷ 2 ＝ 10</td><td><b>1</b></td></tr>
+  <tr><td>10 ÷ 2 ＝ 5</td><td><b>0</b></td></tr>
+  <tr><td>5 ÷ 2 ＝ 2</td><td><b>1</b></td></tr>
+  <tr><td>2 ÷ 2 ＝ 1</td><td><b>0</b></td></tr>
+  <tr><td>1 ÷ 2 ＝ 0</td><td><b>1</b></td></tr>
+</table>
+</div>
+<p>余りを<b>下から</b>読むと <b>10101100</b>。引く方法と同じ答えです。</p>
+<ul>
+  <li>桁が足りないときは、前に0を足して<b>8桁</b>にそろえます。例：5 → 101 → <b>00000101</b></li>
+  <li>この教材で引く方法を使うのは、128・64・32…の並びを、このあとのサブネット計算でもそのまま使うからです。</li>
+</ul>
+</details>
+
 <div class="drill" data-mode="dec2bin" data-title="ドリル：10進数 → 2進数"></div>
 
 <h2>よく出る数は覚えてしまおう</h2>
