@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="10-1">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-1</span><span class="badge">約20分</span><span class="badge">アニメーション</span></div>
+<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-1</span><span class="badge">約25分</span><span class="badge">アニメーション</span></div>
 <h1>10-1 ネットワーク管理の方式（機器・クラウド・コントローラー・IaC）</h1>
 
 <div class="goals">
@@ -76,7 +76,7 @@
   <dt>コントローラー（Controller）</dt><dd>ネットワーク全体の情報を集め、各機器に設定や指示を配る「司令塔」のソフトウェア。</dd>
   <dt>IaC（Infrastructure as Code）</dt><dd>ネットワークやサーバーの「あるべき姿」をコードで書いて管理するやり方。手作業の代わりに、コードから設定を作る。</dd>
   <dt>API</dt><dd>Application Programming Interface。プログラム同士がやり取りするための「窓口」と「決まりごと」。</dd>
-  <dt>REST API</dt><dd>Webと同じHTTPのしくみ（GET＝取得、POST＝作成、PUT／PATCH＝変更、DELETE＝削除）でやり取りするAPI。</dd>
+  <dt>REST API</dt><dd>Webと同じHTTPのしくみで、頼みごとの種類（<b>メソッド</b>）を決めて（GET＝取得、POST＝作成、PUT／PATCH＝変更、DELETE＝削除）でやり取りするAPI。</dd>
 </dl></div>
 
 <h2>コントローラーのしくみ</h2>
@@ -122,6 +122,25 @@
   <li><code>"vlans": [10, 20, 30]</code>：<b>[ ]</b> は複数の値の一覧</li>
   <li><code>"uplink": { … }</code>：<b>{ }</b> の中にさらに組を入れられる（入れ子）</li>
 </ul>
+
+<h3>データの書き方は3種類ある</h3>
+<div class="table-wrap"><table>
+<tr><th>書き方</th><th>見た目の特徴</th><th>主な使い道</th></tr>
+<tr><td>JSON</td><td><code>{ "vlan": 10 }</code>　かっこと引用符</td><td>REST API</td></tr>
+<tr><td>YAML</td><td><code>vlan: 10</code>　字下げで入れ子を表す</td><td>Ansible（10-2）</td></tr>
+<tr><td>XML</td><td><code>&lt;vlan&gt;10&lt;/vlan&gt;</code>　タグではさむ</td><td>NETCONFなど</td></tr>
+</table></div>
+
+<h2>名前を知っておくとよい製品・道具</h2>
+<p>問題文に名前だけが出てくることがあります。「5つの管理方式のどれか」がわかれば十分です。</p>
+<div class="table-wrap"><table>
+<tr><th>名前</th><th>どの方式？</th><th>ひとこと</th></tr>
+<tr><td>Cisco Catalyst Center（旧 DNA Center）</td><td>コントローラー</td><td>社内に置いて、スイッチ・ルーター・無線をまとめて管理する</td></tr>
+<tr><td>Cisco Meraki（メラキ）</td><td>クラウド</td><td>インターネット上の管理画面から機器を設定する</td></tr>
+<tr><td>Ansible（アンシブル）</td><td>自動化</td><td>決まった作業を、たくさんの機器でまとめて実行する（10-2）</td></tr>
+<tr><td>Terraform（テラフォーム）</td><td>IaC</td><td>「あるべき姿」をファイルに書くと、今との差だけを変更してくれる</td></tr>
+</table></div>
+<p class="note">※ APIの返事には番号が付きます。200番台＝成功、400番台＝頼み方のまちがい（401＝認証の失敗、404＝見つからない）、500番台＝サーバー側の問題です。</p>
 
 <div class="box exam-point"><span class="box-label">試験のツボ</span>
 <ul>

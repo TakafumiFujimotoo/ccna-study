@@ -52,6 +52,7 @@ ccna-study/
 ├── cloud/index.html        クラウド版の入り口（学習記録の保存を担当）
 ├── tools/build-cloud.sh    クラウド版のファイルを dist/ に作る
 ├── .nojekyll               GitHub Pages でそのまま公開するための空ファイル
+├── tools/check-quiz.js     習う前の言葉が問題に出ていないかを調べる（node で実行）
 ├── tools/make-heading-font.py  見出しの書体を作り直す
 └── README.md               このファイル
 ```
@@ -113,6 +114,7 @@ cloud/index.html（claude.ai のページ）
 
 - PCとスマホの記録は `Core.merge` で1つにまとめる。どちらを先に開いても結果は同じになる
 - GitHub Pages やファイルで開いたときは、これまでどおりブラウザの中だけに保存し、外には送らない
+- 問題や本文を直したら `node tools/check-quiz.js` を実行し、「0問」になることを確かめる
 - クラウド版を作り直すときは `bash tools/build-cloud.sh` を実行し、`dist/` の中身を公開する
 
 ## ライセンス・注意

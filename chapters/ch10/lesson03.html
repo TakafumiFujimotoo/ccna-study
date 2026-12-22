@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="10-3">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-3</span><span class="badge">約15分</span><span class="badge">アニメーション</span></div>
+<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-3</span><span class="badge">約20分</span><span class="badge">アニメーション</span></div>
 <h1>10-3 AIエージェントとネットワーク運用</h1>
 
 <div class="goals">
@@ -88,11 +88,34 @@
   <dt>ガードレール（Guardrail）</dt><dd>AIが危ないことをしないように設ける決まりや制限。例：使えるコマンドを限る、変更前に承認を必須にする。</dd>
 </dl></div>
 
+<h2>AIの報告を採点してみよう</h2>
+<p>公式の出題範囲には、「AIの出力や提案を<b>評価する</b>ことがある」と書かれています。AIの報告を、実際の出力と見比べてみましょう。</p>
+<p><b>相談</b>：VLAN 20 のPCだけ、どこにもつながりません。</p>
+<pre class="q-pre">DSW1#show ip interface brief
+Interface  Status                 Protocol
+Vlan10     up                     up
+Vlan20     administratively down  down</pre>
+<p class="note">※ IP-Address などの列は省略しています。</p>
+<p><b>AIエージェントの報告</b>：「原因はVLAN 20のデフォルトゲートウェイが止まっていることです。DHCPサーバーも故障しています。startup-configを消して再起動すれば直ります。」</p>
+<div class="table-wrap"><table>
+<tr><th>AIの言ったこと</th><th>出力と合っている？</th><th>判断</th></tr>
+<tr><td>デフォルトゲートウェイが止まっている</td><td><b>合っている</b>。Vlan20 が administratively down</td><td>採用する</td></tr>
+<tr><td>DHCPサーバーも故障している</td><td><b>根拠がない</b>。この出力にDHCPの情報はない</td><td>別に確かめる</td></tr>
+<tr><td>startup-configを消して再起動する</td><td><b>危険</b>。全部の設定が消え、VLAN 10まで止まる</td><td>採用しない</td></tr>
+</table></div>
+<p>正しい対処は、<code>interface vlan 20</code> で <code>no shutdown</code> を入れることだけです。AIの提案は、次の3つで採点しましょう。</p>
+<ol>
+  <li><b>根拠</b>：言っていることが、実際の出力に書いてあるか</li>
+  <li><b>影響</b>：実行すると、関係のない通信まで止まらないか</li>
+  <li><b>戻せるか</b>：失敗したとき、元に戻せるか</li>
+</ol>
+
 <div class="box exam-point"><span class="box-label">試験のツボ</span>
 <ul>
   <li>生成AI＝<b>答える</b>／AIエージェント＝<b>目標に向かって自分で計画し、ツールを使って行動する</b></li>
   <li>流れ：<b>目標 → 計画 → ツール実行 → 結果を見て判断 → （人の承認）→ 対処・確認</b>を繰り返す</li>
   <li>安全策：<b>最小権限・人の承認・記録・結果の検証</b></li>
+  <li>AIの提案は、<b>根拠・影響・戻せるか</b>の3つで評価する</li>
 </ul></div>
 
 <div class="box summary"><span class="box-label">まとめ</span>

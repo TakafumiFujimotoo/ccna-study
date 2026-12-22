@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="5-5">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第5章 STPとトラブル調査</span><span class="badge">レッスン 5-5</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第5章 STPとトラブル調査</span><span class="badge">レッスン 5-5</span><span class="badge">約25分</span><span class="badge">CLI演習</span></div>
 <h1>5-5 ログとパケットキャプチャの読み方</h1>
 
 <div class="goals">
@@ -64,7 +64,7 @@
   <tr><td>7</td><td>Debugging（デバッグ）</td><td>調査用のくわしい情報</td></tr>
 </table>
 </div>
-<p>覚え方の例：「<b>緊（0）・警（1）・重（2）・エ（3）・ワ（4）・ノ（5）・イ（6）・デ（7）</b>」。ログを別のサーバーに送るSyslogや、ファシリティについては第8章（8-5）でくわしく学びます。</p>
+<p>覚え方の例：「<b>緊（0）・警（1）・重（2）・エ（3）・ワ（4）・ノ（5）・イ（6）・デ（7）</b>」。ログを別のサーバーに送るSyslogや、ファシリティ（ログの分類）については第8章（8-5）でくわしく学びます。</p>
 
 <h2>パケットキャプチャ ― 流れているものをそのまま見る</h2>
 
@@ -96,6 +96,22 @@
 <figcaption>図：SPANで通信をコピーしてキャプチャする</figcaption>
 </figure>
 
+<h3>IPv4ヘッダー ― 荷物に貼られた伝票</h3>
+<p>キャプチャした行を開くと、まず見えるのがヘッダーです。IPv4ヘッダーには、宛先のほかにも、調査の手がかりになる情報が書かれています（<b>紫の部分</b>がよく見る所）。</p>
+<figure class="figure">
+<svg viewBox="0 0 360 176" role="img" aria-label="IPv4ヘッダーの項目。フラグ、TTL、プロトコル、送信元IPアドレス、宛先IPアドレスに色が付いている" class="svg-text">
+  <rect x="4" y="6" width="66" height="30" rx="4" fill="#f6f3fb" stroke="#cfc8de"/><text x="37" y="26" font-size="12" text-anchor="middle">バージョン</text><rect x="72" y="6" width="66" height="30" rx="4" fill="#f6f3fb" stroke="#cfc8de"/><text x="105" y="26" font-size="12" text-anchor="middle">ヘッダー長</text><rect x="140" y="6" width="90" height="30" rx="4" fill="#f6f3fb" stroke="#cfc8de"/><text x="185" y="26" font-size="12" text-anchor="middle">優先度（QoS）</text><rect x="232" y="6" width="122" height="30" rx="4" fill="#f6f3fb" stroke="#cfc8de"/><text x="293" y="26" font-size="12" text-anchor="middle">全体の長さ</text><rect x="4" y="39" width="176" height="30" rx="4" fill="#f6f3fb" stroke="#cfc8de"/><text x="92" y="59" font-size="12" text-anchor="middle">識別番号</text><rect x="182" y="39" width="76" height="30" rx="4" fill="#e6defa" stroke="#8a70d6"/><text x="220" y="59" font-size="12" font-weight="700" text-anchor="middle">フラグ（DF）</text><rect x="260" y="39" width="94" height="30" rx="4" fill="#f6f3fb" stroke="#cfc8de"/><text x="307" y="59" font-size="12" text-anchor="middle">分割の位置</text><rect x="4" y="72" width="86" height="30" rx="4" fill="#e6defa" stroke="#8a70d6"/><text x="47" y="92" font-size="12" font-weight="700" text-anchor="middle">TTL</text><rect x="92" y="72" width="88" height="30" rx="4" fill="#e6defa" stroke="#8a70d6"/><text x="136" y="92" font-size="12" font-weight="700" text-anchor="middle">プロトコル</text><rect x="182" y="72" width="172" height="30" rx="4" fill="#f6f3fb" stroke="#cfc8de"/><text x="268" y="92" font-size="12" text-anchor="middle">チェックサム</text><rect x="4" y="105" width="350" height="30" rx="4" fill="#e6defa" stroke="#8a70d6"/><text x="179" y="125" font-size="12" font-weight="700" text-anchor="middle">送信元IPアドレス（32ビット）</text><rect x="4" y="138" width="350" height="30" rx="4" fill="#e6defa" stroke="#8a70d6"/><text x="179" y="158" font-size="12" font-weight="700" text-anchor="middle">宛先IPアドレス（32ビット）</text>
+</svg>
+<figcaption>図：IPv4ヘッダー（ふつう20バイト）。英語名は 優先度＝DSCP、識別番号＝Identification など</figcaption>
+</figure>
+<div class="table-wrap"><table>
+<tr><th>項目</th><th>読み取れること</th></tr>
+<tr><td>TTL</td><td>ルーターを1台通るたびに1減る。0になると捨てられる</td></tr>
+<tr><td>プロトコル</td><td>中身の種類。<b>1＝ICMP、6＝TCP、17＝UDP</b>、50＝ESP（VPN、第9章）、89＝OSPF（第7章）</td></tr>
+<tr><td>フラグの DF</td><td>「分割しないで」の印。大きすぎて通れないと、捨てられて「到達不能」が返る（5-4の <b>M</b>）</td></tr>
+<tr><td>送信元・宛先IPアドレス</td><td>だれからだれへの通信か。途中のルーターでは変わらない（NATを除く）</td></tr>
+</table></div>
+
 <h3>キャプチャを読んでみよう</h3>
 <p>PC（192.168.1.10）がWebサイトを開いたときのキャプチャです。<b>各行をタップ</b>すると解説が開きます。</p>
 
@@ -117,12 +133,27 @@
     <div class="dt">3つ目。これで接続が確立し、この後に暗号化されたWebのデータが流れます。</div></details>
 </div>
 
+<h3>うまくいかないときのキャプチャ</h3>
+<p>次の4つは、それぞれ別のPCで取ったものです。何が起きているか考えてから、タップしてください。</p>
+<div class="cap">
+  <div class="cap-head">例 ／ プロトコル ／ 内容</div>
+  <details><summary><span>A</span><span class="pr tcp">TCP</span><span>→80 / 80→</span><span class="inf">[SYN] のすぐあとに [RST, ACK] が返った</span></summary>
+    <div class="dt">サーバーには<b>届いています</b>。でも、そのポート（80番）で待っているアプリがありません。ネットワークより、<b>サーバー側のサービス</b>を疑います。</div></details>
+  <details><summary><span>B</span><span class="pr tcp">TCP</span><span>→443</span><span class="inf">[SYN] を3回送ったが、何も返らない</span></summary>
+    <div class="dt">途中で<b>捨てられている</b>か、返事の道がありません。ACLやファイアウォール、戻りのルートを疑います。Aとの違いは「断りの返事もない」ことです。</div></details>
+  <details><summary><span>C</span><span class="pr dns">DHCP</span><span>68→67</span><span class="inf">Discover を何度も送ったが、Offer が来ない</span></summary>
+    <div class="dt">DHCPサーバーまで届いていません。サーバーの停止、別のネットワークにあるのに<b>中継（リレー）</b>の設定がない、などを疑います（8-1）。</div></details>
+  <details><summary><span>D</span><span class="pr icmp">ICMP</span><span>10.1.12.2 → PC</span><span class="inf">Time Exceeded（TTLが0になった）が続く</span></summary>
+    <div class="dt">パケットが同じルーターの間をぐるぐる回る、<b>ルーティングのループ</b>の疑いがあります。10.1.12.2 のルーティングテーブルを確かめます。</div></details>
+</div>
+
 <div class="box exam-point">
   <span class="box-label">キャプチャで見るポイント</span>
   <ul>
     <li>ARPの返事が来ない → 同じネットワークの相手やGWがいない・VLANが違う</li>
     <li>DNSの返事が来ない → DNSサーバーの問題</li>
-    <li>SYNを送っても SYN,ACK が来ない → 宛先が止まっている・途中で遮断されている</li>
+    <li>SYNを送っても<b>何も来ない</b> → 宛先が止まっている・途中で遮断されている</li>
+    <li>SYNのあとに<b>RST</b>が来る → 宛先には届いているが、そのポートが開いていない</li>
     <li>同じパケットの再送（Retransmission）が多い → 回線の品質が悪い・混雑している</li>
   </ul>
 </div>

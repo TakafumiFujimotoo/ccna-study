@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="8-4">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-4</span><span class="badge">約15分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-4</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>8-4 SFTP/SCPで設定ファイルを扱う</h1>
 
 <div class="goals">
@@ -89,6 +89,26 @@
   <li>サーバーから <code>running-config</code> へのコピーは「置き換え」ではなく<b>合体</b>。完全に入れ替えたいときは別の方法（configure replace など）を使う</li>
   <li>イメージを入れたら、<b>容量</b>（dir flash: の空き）と<b>ハッシュ</b>（verify）を確認してから使う</li>
 </ul></div>
+
+<h2>新しいソフトウェアに入れ替える流れ</h2>
+<p>機器の中には、役割の違う保存場所があります。まず、どこに何が入っているかを整理しましょう。</p>
+<div class="table-wrap"><table>
+<tr><th>場所</th><th>入っているもの</th><th>電源を切ると</th></tr>
+<tr><td>フラッシュメモリー（flash:）</td><td>IOSのイメージ（ソフトウェア本体）</td><td>残る</td></tr>
+<tr><td>NVRAM</td><td>startup-config（保存した設定）</td><td>残る</td></tr>
+<tr><td>RAM</td><td>running-config（いまの設定）、ルーティングテーブルなど</td><td><b>消える</b></td></tr>
+<tr><td>ROM</td><td>起動用の小さなプログラム。イメージが見つからないときの非常用の画面（ROMMON）もここ</td><td>残る</td></tr>
+</table></div>
+<ol>
+  <li><code>show version</code> で、いまのバージョンと機種を確かめる</li>
+  <li><code>dir flash:</code> で、空き容量を確かめる</li>
+  <li><code>copy scp://…/new-image.bin flash:</code> で、イメージを入れる</li>
+  <li><code>verify /md5 flash:new-image.bin</code> で、壊れていないか確かめる</li>
+  <li><code>boot system flash:new-image.bin</code>（グローバル設定モード）で、次に使うイメージを決める</li>
+  <li><code>copy running-config startup-config</code> で設定を保存する</li>
+  <li><code>reload</code> で再起動し、もう一度 <code>show version</code> で確かめる</li>
+</ol>
+<p class="note">※ 新しいIOS XEの機種では、5〜7の代わりに <code>install add file flash:… activate commit</code> の1行で入れ替える方法もあります。</p>
 
 <h2>CLIで練習しよう</h2>
 <p>R1の設定を、SCPでサーバー（192.0.2.10）にバックアップします。SSHの準備は済んでいます。</p>

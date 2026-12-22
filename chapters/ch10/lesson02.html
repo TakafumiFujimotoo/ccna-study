@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="10-2">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-2</span><span class="badge">約20分</span><span class="badge">ターミナル演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-2</span><span class="badge">約25分</span><span class="badge">ターミナル演習</span></div>
 <h1>10-2 Ansibleでコマンドを実行する</h1>
 
 <div class="goals">
@@ -119,6 +119,19 @@ ansible_user=netops</pre>
 </table></div>
 <div class="box caution"><span class="box-label">YAMLは字下げが命</span>
 <p>YAMLでは、<b>同じ深さの項目は、同じ数のスペース</b>で始めます。ずれると「エラー」か「意図と違う意味」になります。タブは使えません。</p></div>
+
+<h3>1回だけ実行したいとき：アドホックコマンド</h3>
+<p>「全台のバージョンを、いま1回だけ見たい」というときは、プレイブックを書かずに、1行で実行できます。</p>
+<pre class="q-pre">$ ansible branch_switches -i inventory.ini \
+    -m cisco.ios.ios_command -a "commands='show version'"</pre>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>部分</th><th>意味</th></tr>
+<tr><td>ansible branch_switches</td><td>branch_switches グループの全台に対して</td></tr>
+<tr><td>-i inventory.ini</td><td>この機器一覧を使う</td></tr>
+<tr><td>-m cisco.ios.ios_command</td><td>このモジュールを使う（m＝module）</td></tr>
+<tr><td>-a "commands='show version'"</td><td>モジュールに渡す内容（a＝arguments）</td></tr>
+</table></div>
+<p>何度も使う作業は<b>プレイブック</b>（<code>ansible-playbook</code>）、1回きりの確認は<b>アドホック</b>（<code>ansible</code>）と使い分けます。設定を変えるプレイブックは、最後に <code>--check</code> を付けると、<b>実際には変更せずに</b>「何が変わるか」だけを確かめられます。</p>
 
 <h2>ターミナルで練習しよう</h2>
 <p>管理サーバー（Linux）で、プレイブックを実行してみます。2本目のプレイブック <code>ntp.yml</code> は、設定を入れる <code>ios_config</code> モジュールを使います。</p>

@@ -121,6 +121,17 @@ O     192.168.3.0/24 [110/2] via 10.0.12.2, 00:05:12, GigabitEthernet0/1</pre>
 <tr><td><b>D</b></td><td>EIGRP（Cisco独自のルーティングプロトコル）</td><td>90</td></tr>
 <tr><td><b>R</b></td><td>RIP（古いルーティングプロトコル）</td><td>120</td></tr>
 <tr><td><b>*</b></td><td>デフォルトルートの候補（他の記号と一緒に付く）</td><td>－</td></tr>
+<tr><td><b>B</b></td><td>BGP（インターネットのプロバイダーどうしなどで使う）</td><td>20（社外から）／200（社内から）</td></tr>
+</table></div>
+
+<h3>OSPFのコードに付く、おまけの文字</h3>
+<p>大きなネットワークの出力では、<code>O</code> のあとに文字が付くことがあります。設定は出題範囲の外ですが、表を<b>読む</b>ときに戸惑わないように、意味だけ知っておきましょう。</p>
+<div class="table-wrap"><table>
+<tr><th>表示</th><th>意味</th></tr>
+<tr><td><b>O</b></td><td>同じエリアの中で覚えたルート</td></tr>
+<tr><td><b>O IA</b></td><td>別のエリアから来たルート（IA＝Inter Area）</td></tr>
+<tr><td><b>O E2</b></td><td>OSPFの外から取り込まれたルート（E＝External）</td></tr>
+<tr><td><b>O*E2</b></td><td>OSPFで配られた<b>デフォルトルート</b>（出口のルーターが <code>default-information originate</code> で配る）</td></tr>
 </table></div>
 
 <h2>IPv6のルーティングテーブル</h2>

@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="2-8">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-8</span><span class="badge">約20分</span><span class="badge">ドリルあり</span></div>
+<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-8</span><span class="badge">約25分</span><span class="badge">ドリルあり</span></div>
 <h1>2-8 IPv6アドレスの種類とEUI-64</h1>
 
 <div class="goals">
@@ -165,6 +165,24 @@
   </dl>
 </div>
 <p class="note">※ 最近のパソコンは、プライバシーを守るために、MACアドレスではなく<b>ランダムな値</b>でインターフェースIDを作ることが多いです。</p>
+
+<h3>SLAACの流れ</h3>
+<div class="box formal"><span class="box-label">端末がアドレスを作るまで</span>
+<ol>
+  <li>まず、自分でリンクローカルアドレス（fe80〜）を作る</li>
+  <li>同じアドレスの機器がいないかを確かめる（<b>DAD</b>）</li>
+  <li>「ルーターはいますか？」と呼びかける（<b>RS</b>）</li>
+  <li>ルーターが、プレフィックスを書いた案内を返す（<b>RA</b>）</li>
+  <li>「プレフィックス＋自分で作ったインターフェースID」でアドレスを完成させ、もう一度DADで確かめる</li>
+</ol>
+<p>デフォルトゲートウェイも、RAを送ってきたルーターのリンクローカルアドレスに自動で決まります。DNSサーバーなどの情報だけをDHCPv6からもらう組み合わせ（ステートレスDHCPv6）もあります。</p>
+</div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>RS（ルーター要請）</dt><dd>Router Solicitation の略。端末が「ルーターはいますか？ 案内をください」と <code>ff02::2</code>（すべてのルーター）に呼びかけるメッセージ。</dd>
+  <dt>DAD（重複アドレス検出）</dt><dd>Duplicate Address Detection の略。アドレスを使い始める前に、「このアドレスを使っている人はいますか？」と確かめるしくみ。返事がなければ使ってよい。</dd>
+</dl></div>
 
 <div class="box summary">
   <span class="box-label">まとめ</span>

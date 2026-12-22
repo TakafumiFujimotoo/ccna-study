@@ -107,6 +107,16 @@
   <dt>IKE</dt><dd>通信を始める前に、両端で「どの暗号を使うか」「鍵は何か」を安全に決めるための手順。</dd>
 </dl></div>
 
+<h3>IPsecが使う番号</h3>
+<div class="table-wrap"><table>
+<tr><th>プロトコル</th><th>番号</th><th>役割</th></tr>
+<tr><td>IKE</td><td>UDP <b>500</b>（間にNATがあるときは UDP <b>4500</b>）</td><td>暗号の種類と鍵を決める</td></tr>
+<tr><td>ESP</td><td>IPプロトコル番号 <b>50</b></td><td>暗号化＋改ざんチェック</td></tr>
+<tr><td>AH</td><td>IPプロトコル番号 <b>51</b></td><td>改ざんチェックだけ</td></tr>
+</table></div>
+<p>ESPとAHは、TCPやUDPの上ではなく、IPの上に直接のります（5-5の「プロトコル」の欄に番号が入ります）。だから<b>ポート番号はありません</b>。途中のACLやファイアウォールでこれらが止められていると、VPNはつながりません。</p>
+<p class="note">※ リモートアクセスVPNには、IPsecのほかに、Webと同じTLS（TCP 443番）を使う方式もあります。v2.0の出題範囲に名前があるのはIPsecです。</p>
+
 <h2>包み方の2つのモード</h2>
 <p>IPsecには、パケットの<b>どこまでを守るか</b>で、2つのモードがあります。</p>
 <figure class="figure">

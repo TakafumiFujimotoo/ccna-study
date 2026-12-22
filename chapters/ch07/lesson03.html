@@ -116,6 +116,16 @@
 <tr><td>show ip ospf interface brief</td><td>OSPFが動くポート、コスト、役割（DR/BDR/DROTH/P2P）の一覧</td></tr>
 </table></div>
 
+<details class="plain-d"><summary>もっと知りたい人へ：地図の部品「LSA」の種類</summary>
+<p>7-1で学んだLSA（つながり情報）には種類があります。1つのエリアの中では、次の2つを知っていれば十分です。</p>
+<div class="table-wrap"><table>
+<tr><th>種類</th><th>だれが作る？</th><th>中身</th></tr>
+<tr><td>タイプ1（ルーターLSA）</td><td>すべてのルーター</td><td>「わたしは、このネットワークとつながっています」</td></tr>
+<tr><td>タイプ2（ネットワークLSA）</td><td><b>DR</b></td><td>「このLANには、これらのルーターがいます」</td></tr>
+</table></div>
+<p>ポイントツーポイントではDRがいないので、タイプ2は作られません。</p>
+</details>
+
 <h2>CLIで練習しよう</h2>
 <p>R1は、172.16.0.0/24 のLANで3台のルーター（R2〜R4）とつながっています。役割を確認し、ルーターIDを手で決めます。</p>
 <div class="cli" id="cli-l73"></div>

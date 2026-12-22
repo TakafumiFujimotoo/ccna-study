@@ -30,7 +30,7 @@ window.COURSE = {
         { id: "1-2", fig: "router", short: "機器の役割", title: "ネットワーク機器の役割", file: "chapters/ch01/lesson02.html", min: 20 },
         { id: "1-3", fig: "layers", short: "OSIとTCP/IP", title: "OSI参照モデルとTCP/IPモデル", file: "chapters/ch01/lesson03.html", min: 20 },
         { id: "1-4", fig: "nest", title: "カプセル化 ― データの包み方", file: "chapters/ch01/lesson04.html", min: 15 },
-        { id: "1-5", fig: "plug", short: "ケーブル", title: "ケーブルとインターフェース", file: "chapters/ch01/lesson05.html", min: 20 },
+        { id: "1-5", fig: "plug", short: "ケーブル", title: "ケーブルとインターフェース", file: "chapters/ch01/lesson05.html", min: 25 },
         { id: "1-6", fig: "star", short: "トポロジー", title: "つなぎ方の形（トポロジー）", file: "chapters/ch01/lesson06.html", min: 15 },
         { id: "1-7", fig: "ways", title: "TCPとUDP ― 届け方の2つの流儀", file: "chapters/ch01/lesson07.html", min: 20 },
         { id: "1-8", fig: "term", short: "はじめてのCLI", title: "はじめてのCLI（コマンド操作）", file: "chapters/ch01/lesson08.html", min: 20 }
@@ -49,8 +49,8 @@ window.COURSE = {
         { id: "2-5", fig: "drill", short: "計算ドリル①", title: "サブネット計算ドリル①", file: "chapters/ch02/lesson05.html", min: 20 },
         { id: "2-6", fig: "drill", short: "計算ドリル②", title: "サブネット計算ドリル②", file: "chapters/ch02/lesson06.html", min: 20 },
         { id: "2-7", fig: "six", title: "IPv6の基礎", file: "chapters/ch02/lesson07.html", min: 20 },
-        { id: "2-8", fig: "link", short: "IPv6の種類", title: "IPv6アドレスの種類とEUI-64", file: "chapters/ch02/lesson08.html", min: 20 },
-        { id: "2-9", fig: "term", short: "IPを設定する", title: "CLI：インターフェースにIPを設定する", file: "chapters/ch02/lesson09.html", min: 20 }
+        { id: "2-8", fig: "link", short: "IPv6の種類", title: "IPv6アドレスの種類とEUI-64", file: "chapters/ch02/lesson08.html", min: 25 },
+        { id: "2-9", fig: "term", short: "IPを設定する", title: "CLI：インターフェースにIPを設定する", file: "chapters/ch02/lesson09.html", min: 25 }
       ]
     },
     {
@@ -61,10 +61,10 @@ window.COURSE = {
       lessons: [
         { id: "3-1", fig: "sw", short: "スイッチのしくみ", title: "スイッチのしくみ（MACアドレス学習）", file: "chapters/ch03/lesson01.html", min: 20 },
         { id: "3-2", fig: "ask", title: "ARP ― 宛先のMACアドレスを調べる", file: "chapters/ch03/lesson02.html", min: 20 },
-        { id: "3-3", fig: "wifi", title: "無線LANの基礎（帯域とチャネル）", file: "chapters/ch03/lesson03.html", min: 20 },
+        { id: "3-3", fig: "wifi", title: "無線LANの基礎（帯域とチャネル）", file: "chapters/ch03/lesson03.html", min: 25 },
         { id: "3-4", fig: "wave", short: "電波と干渉", title: "無線の電波の性質と干渉", file: "chapters/ch03/lesson04.html", min: 20 },
         { id: "3-5", fig: "vm", title: "仮想化（VM・ハイパーバイザー・コンテナ）", file: "chapters/ch03/lesson05.html", min: 15 },
-        { id: "3-6", fig: "pcfix", short: "PCの接続トラブル", title: "PCの接続トラブルを調べる（Windows/Mac/Linux）", file: "chapters/ch03/lesson06.html", min: 20 }
+        { id: "3-6", fig: "pcfix", short: "PCの接続トラブル", title: "PCの接続トラブルを調べる（Windows/Mac/Linux）", file: "chapters/ch03/lesson06.html", min: 25 }
       ]
     },
     {
@@ -75,8 +75,8 @@ window.COURSE = {
       lessons: [
         { id: "4-1", fig: "vlan", title: "VLAN ― 1台のスイッチを分ける", file: "chapters/ch04/lesson01.html", min: 20 },
         { id: "4-2", fig: "trunk", title: "トランク（802.1Q）", file: "chapters/ch04/lesson02.html", min: 20 },
-        { id: "4-3", fig: "three", short: "SVIとVLAN間通信", title: "SVIとVLAN間の通信", file: "chapters/ch04/lesson03.html", min: 20 },
-        { id: "4-4", fig: "bundle", short: "EtherChannel", title: "EtherChannelとLACP", file: "chapters/ch04/lesson04.html", min: 20 },
+        { id: "4-3", fig: "three", short: "SVIとVLAN間通信", title: "SVIとVLAN間の通信", file: "chapters/ch04/lesson03.html", min: 25 },
+        { id: "4-4", fig: "bundle", short: "EtherChannel", title: "EtherChannelとLACP", file: "chapters/ch04/lesson04.html", min: 25 },
         { id: "4-5", fig: "bolt", short: "端末用のポート設定", title: "端末に合わせたポート設定（PoE・IP電話・AP）", file: "chapters/ch04/lesson05.html", min: 20 },
         { id: "4-6", fig: "map", short: "CDPとLLDP", title: "CDPとLLDPで構成図を確かめる", file: "chapters/ch04/lesson06.html", min: 15 }
       ]
@@ -90,8 +90,8 @@ window.COURSE = {
         { id: "5-1", fig: "loop", short: "ループとSTP", title: "ループとSTPの考え方", file: "chapters/ch05/lesson01.html", min: 20 },
         { id: "5-2", fig: "tree", title: "Rapid PVST+（ルートブリッジとポートの役割）", file: "chapters/ch05/lesson02.html", min: 20 },
         { id: "5-3", fig: "shield", short: "PortFastとガード", title: "PortFastと各種ガード機能", file: "chapters/ch05/lesson03.html", min: 20 },
-        { id: "5-4", fig: "lens", short: "原因の探し方", title: "show・ping・tracerouteで原因を探す", file: "chapters/ch05/lesson04.html", min: 20 },
-        { id: "5-5", fig: "log", short: "ログとキャプチャ", title: "ログとパケットキャプチャの読み方", file: "chapters/ch05/lesson05.html", min: 20 }
+        { id: "5-4", fig: "lens", short: "原因の探し方", title: "show・ping・tracerouteで原因を探す", file: "chapters/ch05/lesson04.html", min: 25 },
+        { id: "5-5", fig: "log", short: "ログとキャプチャ", title: "ログとパケットキャプチャの読み方", file: "chapters/ch05/lesson05.html", min: 25 }
       ]
     },
     {
@@ -118,7 +118,7 @@ window.COURSE = {
         { id: "7-2", fig: "pair", short: "ネイバー", title: "ネイバーと隣接関係", file: "chapters/ch07/lesson02.html", min: 20 },
         { id: "7-3", fig: "crown", short: "DR/BDR", title: "DR/BDRとルーターID", file: "chapters/ch07/lesson03.html", min: 20 },
         { id: "7-4", fig: "six", title: "OSPFv3（IPv6用）", file: "chapters/ch07/lesson04.html", min: 15 },
-        { id: "7-5", fig: "twin", title: "HSRPとVRRP", file: "chapters/ch07/lesson05.html", min: 20 },
+        { id: "7-5", fig: "twin", title: "HSRPとVRRP", file: "chapters/ch07/lesson05.html", min: 25 },
         { id: "7-6", fig: "lab", title: "Packet Tracer演習：OSPF", file: "chapters/ch07/lesson06.html", min: 30 }
       ]
     },
@@ -128,11 +128,11 @@ window.COURSE = {
       quizFile: "data/quiz/ch08.js",
       test: "chapters/ch08/test.html",
       lessons: [
-        { id: "8-1", fig: "give", title: "DHCP（サーバー・クライアント・リレー）", file: "chapters/ch08/lesson01.html", min: 20 },
-        { id: "8-2", fig: "book", short: "DNS", title: "DNSとレコードの種類", file: "chapters/ch08/lesson02.html", min: 20 },
+        { id: "8-1", fig: "give", title: "DHCP（サーバー・クライアント・リレー）", file: "chapters/ch08/lesson01.html", min: 25 },
+        { id: "8-2", fig: "book", short: "DNS", title: "DNSとレコードの種類", file: "chapters/ch08/lesson02.html", min: 25 },
         { id: "8-3", fig: "swap", title: "NATとPAT", file: "chapters/ch08/lesson03.html", min: 20 },
-        { id: "8-4", fig: "safe", short: "SFTP/SCP", title: "SFTP/SCPで設定ファイルを扱う", file: "chapters/ch08/lesson04.html", min: 15 },
-        { id: "8-5", fig: "log", short: "Syslog", title: "Syslogとログの重要度", file: "chapters/ch08/lesson05.html", min: 15 },
+        { id: "8-4", fig: "safe", short: "SFTP/SCP", title: "SFTP/SCPで設定ファイルを扱う", file: "chapters/ch08/lesson04.html", min: 20 },
+        { id: "8-5", fig: "log", short: "Syslog", title: "Syslogとログの重要度", file: "chapters/ch08/lesson05.html", min: 20 },
         { id: "8-6", fig: "gauge", title: "SNMP", file: "chapters/ch08/lesson06.html", min: 20 },
         { id: "8-7", fig: "lab", short: "演習：DHCPとNAT", title: "Packet Tracer演習：DHCPとNAT", file: "chapters/ch08/lesson07.html", min: 30 }
       ]
@@ -148,7 +148,7 @@ window.COURSE = {
         { id: "9-3", fig: "acl", short: "標準ACL", title: "ACL①（標準ACL）", file: "chapters/ch09/lesson03.html", min: 20 },
         { id: "9-4", fig: "funnel", short: "拡張ACL", title: "ACL②（拡張ACL・名前付きACL）", file: "chapters/ch09/lesson04.html", min: 20 },
         { id: "9-5", fig: "lock", short: "ポートセキュリティ", title: "スイッチのセキュリティ①（ポートセキュリティ・ストーム制御）", file: "chapters/ch09/lesson05.html", min: 20 },
-        { id: "9-6", fig: "eye", short: "DHCPスヌーピング", title: "スイッチのセキュリティ②（DHCPスヌーピング・DAI・RAガード）", file: "chapters/ch09/lesson06.html", min: 20 },
+        { id: "9-6", fig: "eye", short: "DHCPスヌーピング", title: "スイッチのセキュリティ②（DHCPスヌーピング・DAI・RAガード）", file: "chapters/ch09/lesson06.html", min: 25 },
         { id: "9-7", fig: "lab", title: "Packet Tracer演習：ACL", file: "chapters/ch09/lesson07.html", min: 35 }
       ]
     },
@@ -158,9 +158,9 @@ window.COURSE = {
       quizFile: "data/quiz/ch10.js",
       test: "chapters/ch10/test.html",
       lessons: [
-        { id: "10-1", fig: "slide", short: "管理の方式", title: "ネットワーク管理の方式（機器・クラウド・コントローラー・IaC）", file: "chapters/ch10/lesson01.html", min: 20 },
-        { id: "10-2", fig: "book2", short: "Ansible", title: "Ansibleでコマンドを実行する", file: "chapters/ch10/lesson02.html", min: 20 },
-        { id: "10-3", fig: "bot", short: "AIエージェント", title: "AIエージェントとネットワーク運用", file: "chapters/ch10/lesson03.html", min: 15 },
+        { id: "10-1", fig: "slide", short: "管理の方式", title: "ネットワーク管理の方式（機器・クラウド・コントローラー・IaC）", file: "chapters/ch10/lesson01.html", min: 25 },
+        { id: "10-2", fig: "book2", short: "Ansible", title: "Ansibleでコマンドを実行する", file: "chapters/ch10/lesson02.html", min: 25 },
+        { id: "10-3", fig: "bot", short: "AIエージェント", title: "AIエージェントとネットワーク運用", file: "chapters/ch10/lesson03.html", min: 20 },
         { id: "10-4", fig: "chat", short: "プロンプト", title: "生成AIへの指示（プロンプト）の組み立て方", file: "chapters/ch10/lesson04.html", min: 20 }
       ]
     },

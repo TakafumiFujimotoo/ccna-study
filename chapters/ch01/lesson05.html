@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="1-5">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-5</span><span class="badge">約20分</span><span class="badge">試験範囲 1.1</span></div>
+<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-5</span><span class="badge">約25分</span><span class="badge">試験範囲 1.1</span></div>
 <h1>1-5 ケーブルとインターフェース</h1>
 
 <div class="goals">
@@ -68,6 +68,7 @@
 </table>
 </div>
 <p style="font-size:.9rem;color:#665e7a">規格名の読み方：「1000BASE-T」＝ 速度1000Mbps ／ BASE（ベースバンド方式）／ T（ツイストペア＝より対線）。</p>
+<p class="note">※ Cat6のケーブルでも10Gbpsは出せますが、約55mまでです。100mまで使うならCat6A以上を選びます。</p>
 
 <h3>ストレートとクロス（ピン配置）</h3>
 
@@ -86,6 +87,29 @@
   <span class="box-label">正式な説明</span>
   <p>10/100Mbpsのイーサネットでは、PCやルーターは<b>1・2番ピンで送信、3・6番ピンで受信</b>し、スイッチはその逆を使います。そのため「PC―スイッチ」はストレート、「スイッチ―スイッチ」「PC―PC」「ルーター―PC」はクロスが基本です。1000BASE-Tは4組すべてを送受信に使います。現在はほとんどの機器が<b>Auto-MDIX</b>に対応しているため、実際にはどちらでもつながることが多いですが、試験では基本の組み合わせを覚えておきましょう。</p>
 </div>
+
+<h3>ピンの並び方：T568A と T568B</h3>
+<p>コネクタの中の8本の線には、決まった色の並び順があります。並べ方は<b>T568A</b>と<b>T568B</b>の2種類で、両端の組み合わせでケーブルの種類が決まります。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 360 184" role="img" aria-label="クロスケーブルの配線図。片方の端がT568B、もう片方がT568Aで、1番と3番、2番と6番が入れ替わる" class="svg-text">
+  <text x="4" y="16" font-size="13" font-weight="700">片方の端：T568B</text>
+  <g font-size="12" text-anchor="middle"><text x="57" y="30">1</text><text x="97" y="30">2</text><text x="137" y="30">3</text><text x="177" y="30">4</text><text x="217" y="30">5</text><text x="257" y="30">6</text><text x="297" y="30">7</text><text x="337" y="30">8</text><text x="57" y="160">1</text><text x="97" y="160">2</text><text x="137" y="160">3</text><text x="177" y="160">4</text><text x="217" y="160">5</text><text x="257" y="160">6</text><text x="297" y="160">7</text><text x="337" y="160">8</text><text x="57" y="176">白緑</text><text x="97" y="176">緑</text><text x="137" y="176">白橙</text><text x="177" y="176">青</text><text x="217" y="176">白青</text><text x="257" y="176">橙</text><text x="297" y="176">白茶</text><text x="337" y="176">茶</text></g>
+  <path d="M57 62 L137 116" stroke="#e8791c" stroke-width="3"/><path d="M97 62 L257 116" stroke="#e8791c" stroke-width="3"/><path d="M137 62 L57 116" stroke="#2f9e5b" stroke-width="3"/><path d="M177 62 L177 116" stroke="#cfc8de" stroke-width="2"/><path d="M217 62 L217 116" stroke="#cfc8de" stroke-width="2"/><path d="M257 62 L97 116" stroke="#2f9e5b" stroke-width="3"/><path d="M297 62 L297 116" stroke="#cfc8de" stroke-width="2"/><path d="M337 62 L337 116" stroke="#cfc8de" stroke-width="2"/>
+  <rect x="40" y="36" width="34" height="26" rx="4" fill="#fff" stroke="#e8791c" stroke-width="2"/><rect x="40" y="45" width="34" height="8" fill="#e8791c"/><rect x="80" y="36" width="34" height="26" rx="4" fill="#e8791c" stroke="#e8791c" stroke-width="2"/><rect x="120" y="36" width="34" height="26" rx="4" fill="#fff" stroke="#2f9e5b" stroke-width="2"/><rect x="120" y="45" width="34" height="8" fill="#2f9e5b"/><rect x="160" y="36" width="34" height="26" rx="4" fill="#3b74d6" stroke="#3b74d6" stroke-width="2"/><rect x="200" y="36" width="34" height="26" rx="4" fill="#fff" stroke="#3b74d6" stroke-width="2"/><rect x="200" y="45" width="34" height="8" fill="#3b74d6"/><rect x="240" y="36" width="34" height="26" rx="4" fill="#2f9e5b" stroke="#2f9e5b" stroke-width="2"/><rect x="280" y="36" width="34" height="26" rx="4" fill="#fff" stroke="#8a5a3c" stroke-width="2"/><rect x="280" y="45" width="34" height="8" fill="#8a5a3c"/><rect x="320" y="36" width="34" height="26" rx="4" fill="#8a5a3c" stroke="#8a5a3c" stroke-width="2"/>
+  <rect x="40" y="118" width="34" height="26" rx="4" fill="#fff" stroke="#2f9e5b" stroke-width="2"/><rect x="40" y="127" width="34" height="8" fill="#2f9e5b"/><rect x="80" y="118" width="34" height="26" rx="4" fill="#2f9e5b" stroke="#2f9e5b" stroke-width="2"/><rect x="120" y="118" width="34" height="26" rx="4" fill="#fff" stroke="#e8791c" stroke-width="2"/><rect x="120" y="127" width="34" height="8" fill="#e8791c"/><rect x="160" y="118" width="34" height="26" rx="4" fill="#3b74d6" stroke="#3b74d6" stroke-width="2"/><rect x="200" y="118" width="34" height="26" rx="4" fill="#fff" stroke="#3b74d6" stroke-width="2"/><rect x="200" y="127" width="34" height="8" fill="#3b74d6"/><rect x="240" y="118" width="34" height="26" rx="4" fill="#e8791c" stroke="#e8791c" stroke-width="2"/><rect x="280" y="118" width="34" height="26" rx="4" fill="#fff" stroke="#8a5a3c" stroke-width="2"/><rect x="280" y="127" width="34" height="8" fill="#8a5a3c"/><rect x="320" y="118" width="34" height="26" rx="4" fill="#8a5a3c" stroke="#8a5a3c" stroke-width="2"/>
+  <text x="4" y="136" font-size="13" font-weight="700" fill="#2c2540">A</text><text x="4" y="54" font-size="13" font-weight="700" fill="#2c2540">B</text>
+</svg>
+<figcaption>図：クロスケーブルの中身。もう片方の端はT568A。<b>1番↔3番、2番↔6番</b>が入れ替わる</figcaption>
+</figure>
+
+<div class="table-wrap"><table>
+<tr><th>ケーブル</th><th>両端の並び</th><th>つながり方</th></tr>
+<tr><td>ストレート</td><td>B と B（または A と A）</td><td>1→1、2→2、3→3、6→6</td></tr>
+<tr><td>クロス</td><td>片方が A、もう片方が B</td><td><b>1→3、2→6</b>、3→1、6→2</td></tr>
+</table></div>
+
+<p>色の順番を丸暗記する必要はありません。<b>「クロスは1と3、2と6が入れ替わる」</b>（送信と受信の入れ替え）を押さえましょう。並び順をまちがえて作ったケーブルでは、リンクがつかない、1Gbpsのはずが100Mbpsになる、といった問題が起きます。</p>
 
 <h2>光ファイバー</h2>
 
@@ -120,6 +144,33 @@
 </div>
 
 <p>光ファイバーを機器につなぐときは、<b>SFP</b>などの差し替え式の部品（トランシーバー）を使うのが一般的です。送り出す光が弱すぎたり、ケーブルが汚れていたりすると、受け取る光（<b>信号レベル</b>）が弱くなり、エラーの原因になります。</p>
+
+<h3>光の規格名の読み方</h3>
+<div class="table-wrap"><table>
+<tr><th>規格名</th><th>ファイバー</th><th>距離の目安</th></tr>
+<tr><td>1000BASE-<b>S</b>X</td><td>MMF</td><td>約550m</td></tr>
+<tr><td>1000BASE-<b>L</b>X</td><td>SMF</td><td>約5〜10km</td></tr>
+<tr><td>10GBASE-<b>S</b>R</td><td>MMF</td><td>約300〜400m</td></tr>
+<tr><td>10GBASE-<b>L</b>R</td><td>SMF</td><td>約10km</td></tr>
+</table></div>
+<p class="note">※ 覚え方：<b>S</b>＝Short（短い）、<b>L</b>＝Long（長い）。MMF＝マルチモード、SMF＝シングルモード。先頭の数字は速度で、1000は1Gbps、10Gは10Gbpsです。</p>
+
+<h3>光の強さ（信号レベル）を確かめる</h3>
+<p>トランシーバーが送った光（Tx）と受け取った光（Rx）の強さは、<b>dBm</b>（ディービーエム）という単位で表示されます。マイナスの値が多く、<b>0に近いほど強い</b>と読みます。</p>
+<pre class="q-pre">SW1#show interfaces Te1/0/1 transceiver
+              Tx Power   Rx Power
+Port          (dBm)      (dBm)
+Te1/0/1       -2.3       -24.1</pre>
+<p>この例では、送る光（−2.3）は十分ですが、受け取る光（−24.1）がとても弱くなっています。コネクタの汚れ、ケーブルの曲げすぎ、長すぎる配線などを疑います。</p>
+
+<h3>ケーブルの問題：症状から原因を考える</h3>
+<div class="table-wrap"><table>
+<tr><th>症状</th><th>よくある原因</th><th>まずすること</th></tr>
+<tr><td>リンクがつかない（down）</td><td>断線、差し込み不足、ピンの並びまちがい、相手の電源オフ</td><td>差し直す、別のケーブルに替える</td></tr>
+<tr><td>1Gbpsにならず100Mbpsになる</td><td>8本のうち一部の線が切れている、ケーブルの種類が古い</td><td>Cat5e以上の別のケーブルに替える</td></tr>
+<tr><td>CRCエラーが増える</td><td>ケーブルの劣化、ノイズ、100mを超える配線</td><td>長さと通り道を確かめる</td></tr>
+<tr><td>光のリンクがつかない・エラーが多い</td><td>コネクタの汚れ、送信と受信の逆差し、両端で光の種類（SMF／MMF、SX／LX）が違う</td><td>掃除する、両端の種類をそろえる、Rxの強さを見る</td></tr>
+</table></div>
 
 <h2>全二重と半二重</h2>
 
@@ -175,7 +226,7 @@
   <span class="box-label">よくあるトラブル：デュプレックスの不一致</span>
   <p>片側だけを手動で「100Mbps・全二重」に固定し、もう片側を自動（auto）にすると、自動の側は相手と話し合えず、<b>半二重</b>を選んでしまうことがあります。すると、</p>
   <ul>
-    <li><b>半二重の側</b>：相手が遠慮なく送ってくるので衝突が多発し、<b>late collision（遅れて検出された衝突）</b>が増える</li>
+    <li><b>半二重の側</b>：相手が遠慮なく送ってくるので衝突が多発し、<b>late collision（遅延衝突。遅れて検出された衝突）</b>が増える</li>
     <li><b>全二重の側</b>：途中で途切れたフレームを受け取り、<b>CRCエラー</b>や<b>runts</b>が増える</li>
     <li>結果：通信は「一応つながるが、とても遅い」状態になる</li>
   </ul>

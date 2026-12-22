@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="8-5">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-5</span><span class="badge">約15分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-5</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>8-5 Syslogとログの重要度</h1>
 
 <div class="goals">
@@ -75,11 +75,22 @@
 </table></div>
 <p class="note">覚え方の例：「<b>E</b>very <b>A</b>wesome <b>C</b>isco <b>E</b>ngineer <b>W</b>ill <b>N</b>eed <b>I</b>ce-cream <b>D</b>aily」（頭文字が0〜7の順）。</p>
 
+<h2>ファシリティ ― ログの「分類」</h2>
+<p>ログには、重大度（どれくらい深刻か）のほかに、<b>ファシリティ</b>（どこから出たログか）という分類が付きます。会社の書類でいえば、重大度は「至急・普通」のハンコ、ファシリティは「営業部・経理部」のラベルです。</p>
+<p>この言葉は2つの場所で出てくるので、分けて覚えましょう。</p>
+<div class="table-wrap"><table>
+<tr><th>どこの話？</th><th>意味</th><th>例</th></tr>
+<tr><td>ログの文の中</td><td>そのログを出した<b>機能</b>の名前（5-5）</td><td><code>%<b>LINK</b>-3-UPDOWN</code> の LINK、<code>%<b>OSPF</b>-5-ADJCHG</code> の OSPF</td></tr>
+<tr><td>Syslogサーバーへ送るとき</td><td>サーバー側でログを<b>仕分ける</b>ためのラベル。<code>local0</code>〜<code>local7</code> などがあり、Ciscoの機器の初期値は <b>local7</b></td><td><code>logging facility local6</code> で変更</td></tr>
+</table></div>
+<p>たとえば、ルーターは local7、スイッチは local6 と分けておけば、Syslogサーバーで別々のファイルに保存できます。</p>
+
 <h2>設定コマンド</h2>
 <div class="table-wrap"><table class="cmd-table">
 <tr><th>コマンド</th><th>意味</th></tr>
 <tr><td>logging host 192.0.2.20</td><td>Syslogサーバーのアドレスを設定</td></tr>
 <tr><td>logging trap warnings</td><td>Syslogサーバーに送る重大度（4以下を送る）。数字で <code>logging trap 4</code> とも書ける</td></tr>
+<tr><td>logging facility local6</td><td>Syslogサーバーに送るときの分類を local6 にする（初期値は local7）</td></tr>
 <tr><td>logging buffered 16384 informational</td><td>バッファの大きさと、ためる重大度</td></tr>
 <tr><td>logging console errors</td><td>コンソールに出す重大度</td></tr>
 <tr><td>service timestamps log datetime msec</td><td>ログに日付・時刻（ミリ秒まで）を付ける</td></tr>
@@ -103,6 +114,7 @@
   <li>Syslogは <b>UDP 514</b>、NTPは <b>UDP 123</b></li>
   <li><code>logging trap 4</code> は「0〜4を送る」。数字が<b>小さいほど深刻</b></li>
   <li><code>terminal monitor</code> を打たないと、SSHの画面にログは出ない</li>
+  <li>ファシリティ＝ログの分類。送るときの初期値は <b>local7</b></li>
 </ul></div>
 
 <div class="box summary"><span class="box-label">まとめ</span>

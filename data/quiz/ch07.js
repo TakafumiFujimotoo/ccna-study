@@ -109,6 +109,17 @@ window.QUIZ_BANK = window.QUIZ_BANK || [];
       placeholder: "standby …", answer: ["standby 1 ip 10.10.10.1"],
       hint: "standby グループ番号 ip アドレス",
       explain: "`standby 1 ip 10.10.10.1` です。" },
+    { id: "7-5-q5", set: "7-5", domain: "d3", type: "single", ref: "7-5",
+      q: "`show standby brief` を2台のルーターで見ると、どちらも State が Active でした。最も考えられる原因はどれですか？",
+      choices: ["お互いのHelloが届いていない", "2台の優先度が違う", "プリエンプトが有効になっている", "PCのデフォルトゲートウェイがまちがっている"], answer: 0,
+      why: ["相手がいないと思い込んで、2台ともアクティブになっています。", "優先度が違えば、大きいほうだけがアクティブになります。", "プリエンプトは、役割を取り返す設定です。", "PCの設定は、ルーターの状態に影響しません。"],
+      explain: "2台ともActiveなら、**間のスイッチのVLANやトランク、グループ番号の違い**を調べます。" },
+    { id: "7-5-q6", set: "7-5", domain: "d3", type: "single", ref: "7-5",
+      q: "R1で次の表示が出ました。わかることはどれですか？",
+      pre: "R1#show vrrp brief\nInterface  Grp Pri Time  Own Pre State   Master addr   Group addr\nGi0/1      5   100 3609       Y  Backup  10.1.1.3      10.1.1.254",
+      choices: ["R1は予備で、いま転送しているのは 10.1.1.3 のルーター", "R1がいま転送していて、仮想IPは 10.1.1.3", "R1のポートが止まっている", "グループの仮想IPは 10.1.1.2"], answer: 0,
+      why: ["State が Backup なので、R1は予備です。", "転送中なら State は Master です。", "止まっているなら Init と表示されます。", "仮想IPは Group addr の 10.1.1.254 です。"],
+      explain: "VRRPでは **Master＝転送中、Backup＝予備**。Group addr が仮想IPです。" },
 
     /* ================= 7-6 PT演習 ================= */
     { id: "7-6-q1", set: "7-6", domain: "d3", type: "single", ref: "7-6",

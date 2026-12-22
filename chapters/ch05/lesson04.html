@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="5-4">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第5章 STPとトラブル調査</span><span class="badge">レッスン 5-4</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第5章 STPとトラブル調査</span><span class="badge">レッスン 5-4</span><span class="badge">約25分</span><span class="badge">CLI演習</span></div>
 <h1>5-4 show・ping・tracerouteで原因を探す</h1>
 
 <div class="goals">
@@ -54,6 +54,16 @@
   <tr><td>down</td><td>down (err-disabled)</td><td>ポートセキュリティやBPDUガードなどで強制停止（5-3、第9章）</td></tr>
 </table>
 </div>
+
+<h2>pingの正体 ― ICMP</h2>
+<p>pingやtracerouteは、<a class="term" data-t="icmp">ICMP</a>という連絡用のプロトコルを使っています。ICMPはIPパケットの中に直接入り、TCPやUDPのような<b>ポート番号はありません</b>。</p>
+<div class="table-wrap"><table>
+<tr><th>メッセージ</th><th style="min-width:7em">意味</th><th>出てくる場面</th></tr>
+<tr><td>Echo Request（エコー要求）</td><td>「聞こえますか？」</td><td>pingを送ったとき</td></tr>
+<tr><td>Echo Reply（エコー応答）</td><td>「聞こえます」</td><td>pingが成功したとき（<b>!</b>）</td></tr>
+<tr><td>Destination Unreachable（到達不能）</td><td>「そこへは届けられません」</td><td>ルートがない、ACLで拒否された（<b>U</b>）</td></tr>
+<tr><td>Time Exceeded（時間切れ）</td><td>「TTLが0になったので捨てました」</td><td>tracerouteのしくみ、ループ</td></tr>
+</table></div>
 
 <h2>ping の記号を読む</h2>
 
@@ -100,6 +110,14 @@
   4  *  *  *</pre>
 <p>この例では、<b>10.1.23.3（3台目）までは届いていて、その先で止まっている</b>ことがわかります。次は 10.1.23.3 のルーターにログインして、ルーティングテーブル（第6章）などを調べます。</p>
 <p class="note">※ 途中のルーターが、セキュリティのためにtracerouteへの返事を止めているだけのこともあります（その先は * でも、宛先まで届いている場合がある）。</p>
+<h3>tracerouteのしくみ</h3>
+<p>パケットには、ルーターを1台通るたびに1減る数字<b>TTL</b>が付いています（5-1）。0になると、そのルーターはパケットを捨てて「時間切れ」を送り返します。tracerouteは、これを逆手に取っています。</p>
+<ol>
+  <li>TTLを<b>1</b>にして送る → 1台目のルーターから「時間切れ」が返る → <b>1台目のアドレスがわかる</b></li>
+  <li>TTLを<b>2</b>にして送る → 2台目のアドレスがわかる</li>
+  <li>宛先に届くまで、TTLを1ずつ増やしながら繰り返す</li>
+</ol>
+<p class="note">※ 送るパケットの種類は、Windowsの tracert がICMP、Ciscoの機器・Mac・LinuxのtracerouteがふつうUDPです。そのため、「pingは通るのにtracerouteだけ止まる」こともあります。</p>
 
 <h2>CLI演習：「本社のサーバーに届かない」を調べる</h2>
 <p>支社ルーター R1 のLAN（Gi0/1：192.168.1.1）のPCから、本社のサーバー 10.9.9.9 に届かないという連絡がありました。R1で調べます。</p>

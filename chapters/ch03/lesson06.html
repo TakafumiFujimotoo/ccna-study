@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="3-6">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-6</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-6</span><span class="badge">約25分</span><span class="badge">CLI演習</span></div>
 <h1>3-6 PCの接続トラブルを調べる（Windows/Mac/Linux）</h1>
 
 <div class="goals">
@@ -63,6 +63,7 @@
   <tr><td>名前解決</td><td>nslookup</td><td>nslookup／dig</td><td>nslookup／dig</td></tr>
   <tr><td>ARPテーブル</td><td>arp -a</td><td>arp -a</td><td>ip neigh</td></tr>
   <tr><td>アドレスを取り直す（DHCP）</td><td>ipconfig /release → /renew</td><td>（ネットワーク設定画面で更新）</td><td>dhclient など</td></tr>
+  <tr><td>Wi-Fiの状態（SSID・方式・強さ）</td><td><code>netsh wlan show interfaces</code></td><td>optionキーを押しながらWi-Fiのマークをクリック</td><td><code>nmcli device wifi</code></td></tr>
 </table>
 </div>
 
@@ -92,6 +93,17 @@
   <tr><td>IPアドレスでは通るが、名前では通らない</td><td><b>DNS</b>の設定ミスやDNSサーバーの障害</td></tr>
 </table>
 </div>
+
+<h3>Wi-Fiにつながらないとき</h3>
+<p>無線の端末では、IPアドレスを調べる前に「APとつながれているか」を確かめます。<b>APと端末でセキュリティの設定が合っていない</b>ことが、よくある原因です。</p>
+<div class="table-wrap"><table>
+<tr><th>症状</th><th>考えられる原因</th><th>確かめること</th></tr>
+<tr><td>SSIDが一覧に出ない</td><td>電波が届いていない、APが止まっている、端末が5GHz・6GHz帯に対応していない</td><td>APに近づく、2.4GHz帯のSSIDがあるか見る</td></tr>
+<tr><td>パスワードを入れても拒否される</td><td>パスワード（事前共有キー）のまちがい</td><td>大文字・小文字も含めて入れ直す</td></tr>
+<tr><td>古い端末だけつながらない</td><td>APがWPA3だけの設定で、端末がWPA2までしか対応していない</td><td>WPA2とWPA3の両方を許可する設定にする</td></tr>
+<tr><td>会社のSSIDで、1人だけつながらない</td><td>802.1X（エンタープライズ）のユーザー名・証明書の期限切れ</td><td>認証サーバーの記録（ログ）を見る</td></tr>
+<tr><td>つながるが 169.254.x.x になる</td><td>無線はOK。その先のVLANやDHCPの問題</td><td>同じAPのほかの端末と比べる</td></tr>
+</table></div>
 
 <h2>CLI演習①：Windowsで調べる</h2>
 <p>社員から「Webサイトが見られない」と相談されました。そのPC（Windows）のコマンドプロンプトで調べます。</p>
