@@ -7,12 +7,16 @@
    3. 用語リンク（ポップアップと用語集へのリンク）
    4. レッスン完了ボタンと前後ページへのリンク
    5. タブ切り替えなどの小さな部品
+   6. 朝6時の切り替え … 新しい日に開いたら「昨日のふりかえり」から始める
+   7. 本文で確認 … 解説から、根拠になる本文をその場で開く
    ========================================================= */
 (function () {
   "use strict";
 
   var ROOT = document.body.getAttribute("data-root") || "";
   var KEY = "ccna-study-v1";
+  /* 「本文で確認する」で、小窓の中に開かれているとき（記録は付けない） */
+  var PEEK = /^#peek=/.test(location.hash) && window.parent !== window ? decodeURIComponent(location.hash.slice(6)) : "";
 
   /* ---------- 1. Store（学習記録） ---------- */
   var DEV = (function () {            // 端末の目印（日ごとの記録を端末別に数えるため。個人情報ではない）
@@ -32,6 +36,7 @@
     },
     /* quiet：学習時間だけの更新（クラウドへはまとめて送る） */
     save: function (quiet) {
+      if (PEEK) return;
       try { localStorage.setItem(KEY, JSON.stringify(this.data)); }
       catch (e) { console.warn("保存できませんでした", e); }
       Cloud.send(quiet);
@@ -52,6 +57,8 @@
     /* クイズの回答を記録する（s は続けて正解した回数。復習の間隔を決めるのに使う） */
     recordAnswer: function (q, correct) {
       var d = this.load();
+      /* まだ習っていない問題（全範囲の模試など）は、復習の予定に入れない */
+      if (window.Quiz && Quiz.learned && !d.quiz[q.id] && document.body.getAttribute("data-page") === "mock" && !Quiz.learned(q)) { this.bump({ q: 1, c: correct ? 1 : 0 }); this.save(); return; }
       var r = d.quiz[q.id] || { a: 0, c: 0 };
       var prev = r.last === true ? (r.s || 1) : 0;
       /* 同じ日に何度も解いても、間隔は1段しか伸ばさない */
@@ -71,6 +78,8 @@
     /* 最後に間違えた問題のID一覧（復習モード用） */
     wrongIds: function () { return Core.wrongIds(this.load()); },
     dueIds: function () { return Core.dueIds(this.load()); },
+    /* 今日のふりかえりを終えた（または、とばした）印 */
+    setRecapDone: function () { this.load().recap = Core.ymd(); this.save(); },
     reset: function () { this.data = Core.norm({ resetAt: Date.now() }); this.save(); },
     exportText: function () { return JSON.stringify(this.load()); },
     /* 読み込んだ記録は、いまの記録とまとめる（上書きしない） */
@@ -92,7 +101,7 @@
     post: function (m) { try { window.parent.postMessage(m, this.target); } catch (e) {} },
     send: function (quiet) { if (this.on) this.post({ type: "ccna:save", state: Store.data, quiet: !!quiet }); },
     start: function () {
-      if (window.parent === window) return;
+      if (window.parent === window || PEEK) return;
       var me = this;
       window.addEventListener("message", function (ev) {
         if (ev.source !== window.parent || !ev.data || typeof ev.data.type !== "string") return;
@@ -135,6 +144,14 @@
       Store.bump({ s: STEP }); Store.save(true);
     }, STEP * 1000);
   }
+
+  /* ページの切り替わりの動きが途中で取り消されても、エラーにしない（見た目だけの機能なので） */
+  ["pageswap", "pagereveal"].forEach(function (e) {
+    window.addEventListener(e, function (ev) {
+      var v = ev.viewTransition;
+      if (v) [v.ready, v.finished, v.updateCallbackDone].forEach(function (p) { if (p && p.catch) p.catch(function () {}); });
+    });
+  });
 
   /* ---------- 便利関数 ---------- */
   function esc(s) {
@@ -201,6 +218,7 @@
   /* ---------- 2. 画面の枠を作る ---------- */
   var GUIDES = [["guide/how-to-use.html", "使い方"], ["guide/exam-v2.html", "試験の出題範囲"], ["guide/packet-tracer.html", "Packet Tracerの準備"], ["glossary.html", "用語集"]];
   var NAV = [["home", "ホーム", "home"], ["plan", "計画", "cal"], ["review", "復習", "repeat"], ["mock", "模試", "exam"], ["progress", "成績", "chart"]];
+  function navOf(page) { return page === "recap" ? "review" : page; }
   function buildFrame() {
     var page = document.body.getAttribute("data-page") || "";
     var main = document.querySelector("main.content");
@@ -213,7 +231,7 @@
       '<button class="menu-btn" aria-label="目次を開く" aria-expanded="false">' + ic("menu") + "</button>" +
       '<a class="logo" href="' + ROOT + 'index.html">' + brandLogo(34) + "</a>" +
       '<nav class="top-links" aria-label="メニュー">' + NAV.concat([["glossary", "用語集"]]).map(function (n) {
-        return topLink(n[0] === "home" ? "index.html" : n[0] + ".html", n[1], page === n[0]);
+        return topLink(n[0] === "home" ? "index.html" : n[0] + ".html", n[1], navOf(page) === n[0]);
       }).join("") + "</nav>" +
       '<span class="cloud-badge" hidden></span>' +
       '<button type="button" class="fs-btn">あA</button>';
@@ -238,7 +256,7 @@
     if (!study) {
       var tab = el("nav", { "class": "tabbar", "aria-label": "下のメニュー" });
       tab.innerHTML = NAV.map(function (n) {
-        return '<a href="' + ROOT + (n[0] === "home" ? "index" : n[0]) + '.html"' + (page === n[0] ? ' class="active" aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>";
+        return '<a href="' + ROOT + (n[0] === "home" ? "index" : n[0]) + '.html"' + (navOf(page) === n[0] ? ' class="active" aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>";
       }).join("");
       document.body.appendChild(tab);
     }
@@ -344,7 +362,6 @@
   /* 自動リンク：本文にある用語（用語集の alias）を探して、タップできるようにする */
   var aliasList = null;
   var SKIP = "a, code, pre, script, style, svg, button, input, textarea, label, h1, h2, h3, th, .lesson-head, .cli-term, .cli-task, .term-pop, .lesson-meta, .st-sign, .tabs, .vocab, .toc, .hitokoto dt, .no-auto, .q-pre, .stamp, .talk-name, .anim-head, .pt-dev, .cap-head, .cap .pr, .dr-head, .q-head, .pager, .site-footer, .box-label, .site-header, .sidebar, .gl-item, .tip-card, .q-choices";
-  var BLOCK = "p, li, td, th, dd, figcaption, .anim-caption, .q-text, .q-feedback > div, .cli-explain, .t-hint, .why";
   function buildAliases() {
     var G = window.GLOSSARY || {}, list = [];
     for (var id in G) if (G.hasOwnProperty(id) && !G[id].noauto) {
@@ -361,30 +378,28 @@
     var pattern = new RegExp(aliasList.map(function (x) { return x.w.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&"); }).join("|"), "g");
     var byWord = {};
     aliasList.forEach(function (x) { if (!byWord[x.w]) byWord[x.w] = x.id; });
-    var curLesson = document.body.getAttribute("data-lesson");
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-    var nodes = [], n;
+    /* 下線が多いと読みにくいので、見出し（h2）ごとに、最初の1回だけリンクにする */
+    var nodes = [], n, sec = {};
     while ((n = walker.nextNode())) {
       if (!n.nodeValue || !n.nodeValue.trim()) continue;
       var p = n.parentElement;
-      if (!p || p.closest(SKIP)) continue;
-      nodes.push(n);
+      if (!p) continue;
+      if (p.closest("h2")) sec = {};
+      var made = p.closest("a.term");
+      if (made) sec[made.getAttribute("data-t")] = 1;
+      if (p.closest(SKIP)) continue;
+      nodes.push([n, sec]);
     }
-    nodes.forEach(function (node) {
-      var block = node.parentElement.closest(BLOCK) || node.parentElement;
-      if (!block._linked) {
-        block._linked = {};
-        block.querySelectorAll("a.term").forEach(function (a) { block._linked[a.getAttribute("data-t")] = 1; });
-      }
-      var text = node.nodeValue, last = 0, frag = null, m;
+    nodes.forEach(function (item) {
+      var node = item[0], linked = item[1], text = node.nodeValue, last = 0, frag = null, m;
       pattern.lastIndex = 0;
       while ((m = pattern.exec(text))) {
         var w = m[0], id = byWord[w];
         var before = text.charAt(m.index - 1), after = text.charAt(m.index + w.length);
         if (/^[A-Za-z0-9]/.test(w) && (isAsciiWord(before) || isAsciiWord(after) || after === "-")) continue;
-        var inBold = /^(B|STRONG)$/.test(node.parentElement.tagName);
-        if (block._linked[id] && !inBold) continue;   // 太字の言葉は何度でもリンクする
-        block._linked[id] = 1;
+        if (linked[id]) continue;
+        linked[id] = 1;
         frag = frag || document.createDocumentFragment();
         frag.appendChild(document.createTextNode(text.slice(last, m.index)));
         var a = document.createElement("a");
@@ -445,7 +460,7 @@
     if (seen < 1) {
       var tip = el("div", { "class": "tip-card" });
       tip.innerHTML = "<b>はじめに、使い方のコツ</b><ul>" +
-        '<li><span class="demo-term">点線の下線</span>がある言葉は、<b>タップすると意味</b>が出ます。わからない言葉は気軽にタップしましょう。</li>' +
+        '<li><span class="demo-term">うすい下線</span>がある言葉は、<b>タップすると意味</b>が出ます。わからない言葉は気軽にタップしましょう。</li>' +
         "<li>「再生」ボタンのある図は動きます。「進む」で1歩ずつ、自分のペースで見られます。</li>" +
         "<li>右上の「<b>あA</b>」で文字の大きさを変えられます。</li></ul>" +
         '<button type="button" class="btn small">わかった（次から表示しない）</button>';
@@ -541,9 +556,9 @@
     return info ? info.l.fig : "medal";
   }
   function cardHtml(id, title, time, pop) {
-    var d = time ? new Date(time) : new Date();
+    var d = Core.ymd(time || Date.now()).split("-");
     return '<div class="zcard' + (pop ? " pop" : "") + '">' + Zupen.fig(figOf(id)) + "<b>" + esc(id) + "</b><span>" + esc(findLesson(id) ? tileName(findLesson(id).l) : title) +
-      "</span><time>" + d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日</time></div>";
+      "</span><time>" + d[0] + "年" + Number(d[1]) + "月" + Number(d[2]) + "日</time></div>";
   }
   App.cardHtml = cardHtml; App.figOf = figOf;
 
@@ -562,6 +577,9 @@
         ch.lessons.map(function (l) { return '<i class="' + (l.id === lid ? "now" : Store.isComplete(l.id) ? "on" : "") + '"></i>'; }).join("") + (isTest ? '<i class="now"></i>' : "") + "</div>";
       h1.parentNode.insertBefore(head, meta || h1);
       h1.textContent = h1.textContent.replace(info ? new RegExp("^" + lid + "\\s*") : /^第\d+章\s*/, "");
+      /* 「主な題名（補足）」「主な題名 ― 補足」は、補足を小さく2段目に */
+      var parts = h1.textContent.trim().match(/^(.+?)(?: ― (.+)|（(.+)）)$/);
+      if (parts) h1.innerHTML = esc(parts[1]) + '<span class="h1-sub">' + esc(parts[2] || parts[3]) + "</span>";
       head.firstChild.insertBefore(h1, head.querySelector(".lh-meta"));
       if (meta) meta.remove();
     }
@@ -590,6 +608,16 @@
     });
   }
 
+  /* スマホで、表の左端の見出しが1〜2文字ずつに折れないようにする */
+  function fitTables() {
+    document.querySelectorAll(".table-wrap table:not(.cmd-table):not(.t-num)").forEach(function (t) {
+      var n = 0, long = 0;
+      Array.prototype.forEach.call(t.rows, function (r) { var c = r.cells[0]; n = Math.max(n, r.cells.length); if (c) long = Math.max(long, c.textContent.trim().length); });
+      var em = Math.min(long, n > 3 ? 4.6 : 6.2);
+      if (n > 2 && long > 2) Array.prototype.forEach.call(t.rows, function (r) { if (r.cells[0]) r.cells[0].style.minWidth = "calc(" + em + "em + .9em)"; });
+    });
+  }
+
   /* クイズデータを読み込んでから描画する */
   function setupQuizzes() {
     var boxes = document.querySelectorAll(".quiz[data-set]");
@@ -601,11 +629,100 @@
     }
     var ch = chapterById(chId);
     if (!ch || !ch.quizFile) return;
-    loadScripts([ROOT + ch.quizFile], function () {
+    loadScripts([ROOT + "data/scope.js", ROOT + ch.quizFile], function () {
       boxes.forEach(function (b) { if (window.Quiz) Quiz.mountSet(b, b.getAttribute("data-set")); });
     });
   }
 
+
+  /* ---------- 6. 朝6時の切り替え ----------
+     学習の1日は、日本時間の朝6時に始まる（core.js）。新しい日に初めて開いたときは、
+     前に学習した日の「ふりかえり」を最初に出す。同じ日に2度は移動しない。 */
+  function seenDay(v) { try { if (v) sessionStorage.setItem("ccna-day", v); return sessionStorage.getItem("ccna-day") || ""; } catch (e) { return null; } }
+  function setupDay() {
+    var page = document.body.getAttribute("data-page"), born = Core.ymd(), touched = false, hiddenAt = 0;
+    ["pointerdown", "keydown"].forEach(function (e) { window.addEventListener(e, function () { touched = true; }, { passive: true }); });
+    if (page === "recap") { seenDay(born); return setupDayChange(); }
+    function check() {
+      var r = Core.recap(Store.load()), seen = seenDay();
+      if (!r.open || seen === null || seen >= r.today) return;
+      if (touched || (page === "mock" && document.getElementById("mk-time"))) { offer(); return; }   // 何かしている途中なら、移動せずに知らせる
+      seenDay(r.today);
+      location.replace(ROOT + "recap.html#auto");
+    }
+    function offer() {
+      if (document.querySelector(".day-note")) return;
+      var b = el("div", { "class": "day-note", role: "status" }, "<span><b>新しい日になりました</b>きりのよいところで、昨日のふりかえりから始めましょう。</span>");
+      var go = el("a", { "class": "btn primary small", href: ROOT + "recap.html" }, "ふりかえる"), x = el("button", { "class": "btn small plain", type: "button" }, "あとで");
+      x.addEventListener("click", function () { seenDay(Core.ymd()); b.remove(); });
+      b.appendChild(go); b.appendChild(x); document.body.appendChild(b);
+    }
+    document.addEventListener("store:remote", check);
+    setupDayChange(check);
+    check();
+    /* 開いたまま朝6時をまたいだとき */
+    function setupDayChange(then) {
+      function turn() { if (Core.ymd() === born) return; born = Core.ymd(); if (then) then(); document.dispatchEvent(new Event("store:remote")); }
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) { hiddenAt = Date.now(); return; }
+        if (hiddenAt && Date.now() - hiddenAt > 600000) touched = false;      // しばらく離れていたら、開き直したのと同じに扱う
+        turn();
+      });
+      setInterval(turn, 30000);
+    }
+  }
+
+  /* ---------- 7. 本文で確認 ----------
+     クイズの解説にある「本文で確認する」を押すと、レッスンの該当する文を小窓で開いて印を付ける。 */
+  function flat(t) { return t.toLowerCase().replace(/[\s（）()「」『』、。・：:→＝=\/／|｜`*―…“”"'，,^]/g, ""); }
+  function findPassage(text) {
+    var key = flat(text), cur = document.querySelector("main .content-inner"), hit = null;
+    if (!cur || !key) return null;
+    while (cur) {
+      var next = null;
+      for (var c = cur.firstElementChild; c; c = c.nextElementSibling) {
+        if (/^(SCRIPT|STYLE)$/.test(c.tagName) || c.matches(".quiz, .toc, .vocab, .pager")) continue;
+        if (flat(c.textContent).indexOf(key) >= 0) { next = c; break; }
+      }
+      if (!next) break;
+      hit = cur = next;
+      if (/^(P|LI|TR|DD|DT|FIGCAPTION|H2|H3)$/.test(cur.tagName)) break;
+    }
+    return hit;
+  }
+  App.findPassage = findPassage;
+  function showPassage(text) {
+    var hit = findPassage(text);
+    if (!hit) return;
+    for (var p = hit.parentElement; p; p = p.parentElement) {
+      if (p.tagName === "DETAILS") p.open = true;
+      if (p.classList.contains("tab-panel") && !p.classList.contains("on")) {
+        var w = p.closest("[data-tabs]"), i = Array.prototype.indexOf.call(w.querySelectorAll(".tab-panel"), p);
+        if (w.querySelectorAll(".tabs button")[i]) w.querySelectorAll(".tabs button")[i].click();
+      }
+    }
+    if (hit.closest("svg")) hit = hit.closest("figure, .anim") || hit;      // 図の中の文字なら、図ごと示す
+    hit.classList.add("found");
+    var go = function () { hit.scrollIntoView({ block: "center" }); };
+    go(); window.addEventListener("load", go); setTimeout(go, 400);
+  }
+  function setupPeek() {
+    document.addEventListener("click", function (ev) {
+      var a = ev.target.closest ? ev.target.closest("a.ev-link") : null;
+      if (!a) return;
+      ev.preventDefault();
+      var from = document.activeElement, info = findLesson(a.getAttribute("data-lesson-id")), url = ROOT + info.l.file;
+      var back = el("div", { "class": "sheet-back" }), sh = el("div", { "class": "sheet", role: "dialog", "aria-modal": "true", "aria-label": "本文で確認する" });
+      sh.innerHTML = '<div class="sheet-head"><div><small>レッスン ' + esc(info.l.id) + "</small><b>" + esc(shortTitle(info.l.title)) + '</b></div><button type="button" class="sheet-x" aria-label="閉じる">' + ic("x") + "</button></div>";
+      var f = el("iframe", { title: "レッスン " + info.l.id + " の本文", src: url + "#peek=" + encodeURIComponent(a.getAttribute("data-find")) });
+      sh.appendChild(f);
+      var close = function () { back.remove(); sh.remove(); document.documentElement.classList.remove("sheet-open"); document.removeEventListener("keydown", esck); if (from && from.focus) from.focus({ preventScroll: true }); };
+      var esck = function (e) { if (e.key === "Escape") close(); };
+      back.addEventListener("click", close); sh.querySelector(".sheet-x").addEventListener("click", close); document.addEventListener("keydown", esck);
+      document.body.appendChild(back); document.body.appendChild(sh); document.documentElement.classList.add("sheet-open");
+      sh.querySelector(".sheet-x").focus({ preventScroll: true });
+    });
+  }
 
   /* ---------- Packet Tracer 演習：コピーボタンと確認チェック ---------- */
   function setupPT() {
@@ -658,6 +775,7 @@
     var help = document.getElementById("open-help");
     if (help) help.remove();   // 正しく読み込めたので「開き方の案内」を消す
     Store.load();
+    if (PEEK) { document.documentElement.classList.add("peek"); document.body.classList.add("study"); setupTabs(); showPassage(PEEK); return; }
     decorate();
     buildFrame();
     setupFontButton();
@@ -666,6 +784,7 @@
     autoLink(document.querySelector("main"));
     setupLessonEnd();
     setupTabs();
+    fitTables();
     setupPT();
     setupQuizzes();
     showCloud();
@@ -673,7 +792,9 @@
       var side = document.querySelector(".sidebar");
       if (side && !document.body.classList.contains("nav-open")) { var y = side.scrollTop; side.innerHTML = sidebarHtml(); side.scrollTop = y; }
     });
+    setupPeek();
     document.dispatchEvent(new Event("app:ready"));
+    setupDay();
     Cloud.start();
     trackTime();
   });

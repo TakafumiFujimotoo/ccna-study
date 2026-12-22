@@ -28,7 +28,7 @@
 <section class="today" id="today" aria-label="今日やること"></section>
 
 <h2>レッスン</h2>
-<div id="chapter-list"></div>
+<div class="chaps" id="chapter-list"></div>
 
 </div></main>
 
@@ -47,6 +47,7 @@ function sayHello(p, t) {
   if (!p.done) return "はじめまして、<span style=\"white-space:nowrap\">ずぺん</span>です。まずは1つ、いっしょに読んでみませんか。";
   if (p.done === p.total) return "全部のレッスンを読み終えましたね。ここからは模試で仕上げです。";
   if (t.min >= t.goal) return "今日の分はもう十分です。ゆっくり休んでくださいね。";
+  if (t.recap.open) return (t.recap.yesterday ? "昨日" : "前回") + "の内容を、先に思い出しておきましょう。10分ほどで終わります。";
   if (t.due) return "おかえりなさい。先に復習を" + t.due + "問、すませておくと楽ですよ。";
   if (t.doneToday.length) return "今日も1つ進みましたね。続きは、無理のないところまで。";
   return "今日も来てくれて、うれしいです。";
@@ -58,9 +59,11 @@ function drawHome() {
   /* つぎのレッスン */
   var all = App.allLessons(), next = null;
   for (var i = 0; i < all.length; i++) if (all[i].l.file && !Store.isComplete(all[i].l.id)) { next = all[i]; break; }
+  var rc = t.recap.open;       // 新しい日は、ふりかえりが先
   document.getElementById("hero").innerHTML = '<div class="hero-text"><p class="hero-say say">' + sayHello(p, t) + '</p><div class="hero-rest">' +
-    (next ? "<small>つぎのレッスン</small><h1><span>" + next.l.id + "</span>" + esc(App.shortTitle(next.l.title)) + '</h1><a class="btn primary" href="' + next.l.file + '">' + (p.done ? "続きから始める" : "ここから始める") + "</a>"
-          : '<small>つぎは</small><h1>模擬試験</h1><a class="btn primary" href="mock.html">模試を受ける</a>') +
+    (rc ? "<small>まずはここから</small><h1>" + (t.recap.yesterday ? "昨日" : "前回") + 'のふりかえり</h1><a class="btn primary" href="recap.html">ふりかえる</a>'
+      : next ? "<small>つぎのレッスン</small><h1><span>" + next.l.id + "</span>" + esc(App.shortTitle(next.l.title)) + '</h1><a class="btn primary" href="' + next.l.file + '">' + (p.done ? "続きから始める" : "ここから始める") + "</a>"
+      : '<small>つぎは</small><h1>模擬試験</h1><a class="btn primary" href="mock.html">模試を受ける</a>') +
     "</div></div>" + Zupen.pen(t.min >= t.goal || p.done === p.total ? "happy" : "normal", 220, "案内役のずぺん");
   document.getElementById("home-all").innerHTML = '<span id="home-progress-text"><b>' + p.done + "</b> / " + p.total + ' レッスン</span><div class="meter" aria-hidden="true">' + COURSE.chapters.map(function (ch) {
     var d = ch.lessons.filter(function (l) { return Store.isComplete(l.id); }).length;
@@ -90,17 +93,23 @@ function drawToday(t) {
     return '<li class="' + (done ? "done" : "") + '"><span class="tk" aria-hidden="true">' + (done ? Zupen.icon("check") : "") + '</span><div>' +
       (href ? '<a href="' + href + '">' + esc(title) + "</a>" : esc(title)) + (done ? '<span class="sr-only">（完了）</span>' : "") + (note ? "<small>" + esc(note) + "</small>" : "") + "</div></li>";
   }
-  var li = "";
-  li += row(t.day.dr >= 5, t.date < "2027-01-01" ? "chapters/ch02/lesson01.html" : "chapters/ch02/lesson05.html", t.date < "2027-01-01" ? "2進数・サブネットの計算を5問" : "サブネット計算を5問", "今日は " + t.day.dr + " 問解きました");
-  li += row(t.due === 0, "review.html", t.due ? "今日の復習 " + t.due + " 問" : "今日の復習", t.due ? "まちがえた問題と、忘れかけの問題です" : "今日の分は終わっています");
+  var li = "", d = Store.load();
+  if (t.recap.date) li += row(t.recap.done, "recap.html", (t.recap.yesterday ? "昨日" : "前回") + "のふりかえり", t.recap.done ? "" : "要点と、解いた問題");
+  /* ふりかえりがまだの間は、同じ問題を二重に数えない */
+  var due = Store.dueIds().filter(function (id) { return !t.recap.open || t.recap.quiz.indexOf(id) < 0; }).length;
+  if (due || !t.recap.open) li += row(!due, "review.html", "今日の復習", due ? due + "問" + (due > 20 ? "　20問ずつ出ます" : "") : "");
   t.doneToday.forEach(function (l) { li += row(true, l.file, (/-test$/.test(l.id) ? "" : l.id + " ") + l.title); });
   t.next.forEach(function (l) { li += row(false, l.file, (/-test$/.test(l.id) ? "" : l.id + " ") + l.title, "約" + l.min + "分"); });
+  /* 計算ドリルは、計算を習い終えてから出す（2-1＝2進数、2-5＝サブネット） */
+  var sub = d.completed["2-5"], bin = d.completed["2-1"];
+  if (sub || bin) li += row(t.day.dr >= 5, sub ? "chapters/ch02/lesson05.html#drill" : "chapters/ch02/lesson01.html#drill", sub ? "サブネットの計算を5問" : "2進数の計算を5問", t.day.dr ? "今日は" + t.day.dr + "問" : "");
   if (t.mocksLeft) li += row(false, "mock.html", "模擬試験（今週あと " + t.mocksLeft + " 回）", "50問以上で1回と数えます");
   var rest = t.behind.length + t.left.length;
+  var R = 26, len = 2 * Math.PI * R;
   box.innerHTML = '<div class="today-head"><h2>今日やること</h2><span>' + (t.daysToExam > 0 ? "受験まであと <b>" + t.daysToExam + "</b> 日" : t.daysToExam === 0 ? "<b>今日が受験日です</b>" : "受験日を過ぎました") + "</span></div>" +
-    '<p class="today-week">第' + t.weekNo + "週「" + esc(t.week.theme) + "」　" + (rest ? "今週の終わりまでに残り " + rest + "レッスン" : "今週のレッスンは完了") + (t.behind.length ? '　<span class="late">うち先週までの分 ' + t.behind.length + "レッスン</span>" : "") + "</p>" +
-    '<ul class="today-list">' + li + "</ul>" +
-    '<div class="today-time"><span>学習時間 <b>' + t.min + "</b> / " + t.goal + ' 分</span><div class="progress thin"><div style="width:' + pct + '%"></div></div></div>' +
+    '<div class="group"><ul class="today-list">' + li + "</ul></div>" +
+    '<div class="group today-foot"><svg class="ring" viewBox="0 0 64 64" role="img" aria-label="今日の学習時間は目標の' + pct + 'パーセント"><circle cx="32" cy="32" r="' + R + '"/><circle cx="32" cy="32" r="' + R + '" style="stroke-dasharray:' + (len * pct / 100).toFixed(1) + " " + len.toFixed(1) + '"' + (pct ? "" : " hidden") + "/></svg>" +
+    "<div><b>" + t.min + "<small> / " + t.goal + "分</small></b><span>第" + t.weekNo + "週「" + esc(t.week.theme) + "」　" + (rest ? "今週は残り" + rest + "レッスン" : "今週のレッスンは完了") + (t.behind.length ? '　<em class="late">先週までの分が' + t.behind.length + "レッスン</em>" : "") + "</span></div></div>" +
     '<div class="coach" id="coach" hidden><b>Claudeからの確認 <time></time></b><p></p></div>';
   var c = Cloud.coach;
   if (c && c.message) {

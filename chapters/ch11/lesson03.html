@@ -52,6 +52,13 @@
   <li>拡張ACLは「送信元 → 宛先」の順。逆に書くと一致しない</li>
 </ul></div>
 
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>pingが通るには、帰りの道（相手側のルート）も必要</li>
+  <li>PCが 169.254.x.x になったら、DHCPのプールと <code>ip helper-address</code> を見る</li>
+  <li>ACLを付けて全部止まったら、最後の見えない deny any を疑う</li>
+</ul></div>
+
 <h2 id="quiz">確認クイズ</h2>
 <div class="quiz" data-set="11-3"></div>
 

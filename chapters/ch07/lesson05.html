@@ -108,7 +108,7 @@
 <pre class="q-pre">R1#show vrrp brief
 Interface  Grp Pri Time  Own Pre State   Master addr   Group addr
 Gi0/0      1   110 3570       Y  Master  192.168.1.1   192.168.1.254</pre>
-<p><b>State＝Master</b> なので、いま転送しているのはR1自身。<b>Pri＝優先度110</b>、<b>Pre＝Y</b> はプリエンプト有効、<b>Group addr</b> が仮想IPです。HSRPの Active にあたるのが、VRRPの Master です。</p>
+<p><b>State＝Master</b> なので、いま転送しているのはR1自身。<b>Pri＝優先度110</b>、<b>Pre＝Y</b> はプリエンプト有効、<b>Group addr</b> が仮想IPです。HSRPの Active にあたるのが、VRRPの Master です。予備のルーターでは <b>Backup</b>（HSRPの Standby にあたる）と表示され、Master addr には、いま転送しているルーターのアドレスが出ます。</p>
 
 <h3>HSRPの状態の移り変わり</h3>
 <div class="table-wrap"><table>

@@ -13,7 +13,7 @@
 <body data-root="" data-page="plan">
 <main class="content"><div class="content-inner">
 <h1>学習プラン</h1>
-<p id="pl-lead"></p>
+<p class="lead" id="pl-lead"></p>
 <div id="pl-weeks"></div>
 
 </div></main>
@@ -35,7 +35,7 @@ function drawPlan() {
     var n = w.items.filter(function (id) { return d.completed[id]; }).length, m = w.items.length, cur = i === t.weekNo - 1, past = i < t.weekNo - 1;
     all += m; done += n;
     var st = m && n === m ? '<span class="badge ok">完了</span>' : past && n < m ? '<span class="badge late">残り ' + (m - n) + "</span>" : cur ? '<span class="badge blue">今週</span>' : "";
-    return "<details" + ((i in opened ? opened[i] : cur || (past && n < m)) ? " open" : "") + ' class="week' + (cur ? " now" : "") + '"><summary><span class="wk">' + md(w.from) + "〜" + md(w.to) + "</span><b>" + esc(w.theme) + "</b>" + st + (m ? '<span class="cnt">' + n + " / " + m + "</span>" : "") + "</summary>" +
+    return "<details" + ((i in opened ? opened[i] : cur || (past && n < m)) ? " open" : "") + ' class="week' + (cur ? " now" : "") + '"><summary><span class="wk">' + md(w.from) + "〜" + md(w.to) + st + "</span><b>" + esc(w.theme) + "</b>" + (m ? '<span class="cnt">' + n + " / " + m + "</span>" : "") + "</summary>" +
       '<ul class="today-list">' + w.items.map(function (id) {
         var l = L[id], ok = !!d.completed[id];
         return '<li class="' + (ok ? "done" : "") + '"><span class="tk" aria-hidden="true">' + (ok ? Zupen.icon("check") : "") + '</span><div><a href="' + l.file + '">' + (/-test$/.test(id) ? "" : id + " ") + esc(l.title) + "</a></div></li>";

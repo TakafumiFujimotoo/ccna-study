@@ -7,8 +7,8 @@
 <meta name="claude:search" content="CCNA 200-301 v2.0の合格を目指す、図解とアニメーション中心の日本語の学習アプリ。全11章のレッスン、クイズ、間隔をあけた復習、模擬試験、学習プランがあり、進行度はクラウドに保存されてPCとスマホで共有される。藤色のペンギン「ずぺん」が案内する、余白の多いシンプルなデザイン。">
 <style>
   :root { color-scheme: light; }
-  html, body { margin: 0; height: 100%; background: #fff; color: #2c2540; font: 16px/1.7 "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif; }
-  iframe { display: block; width: 100%; height: 100vh; height: 100dvh; border: 0; background: #fff; }
+  html, body { margin: 0; height: 100%; background: #f4f3f8; color: #2c2540; font: 16px/1.7 "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif; }
+  iframe { display: block; width: 100%; height: 100vh; height: 100dvh; border: 0; background: #f4f3f8; }
 </style>
 </head>
 <body>
@@ -35,7 +35,7 @@
     var m;
     if ((m = h.match(/^(ch\d\d)-(lesson\d\d|test)$/))) return "chapters/" + m[1] + "/" + m[2] + ".html";
     if ((m = h.match(/^guide-(how-to-use|exam-v2|packet-tracer)$/))) return "guide/" + m[1] + ".html";
-    if (/^(plan|mock|review|progress|glossary)$/.test(h)) return h + ".html";
+    if (/^(plan|mock|review|recap|progress|glossary)$/.test(h)) return h + ".html";
     return "index.html";
   }
   var current = null;
@@ -54,7 +54,7 @@
     if (m.type === "ccna:hello") {
       child = true;
       var h = toHash(String(m.page || ""));
-      if (h === "index") h = "";
+      if (h === "index" || h === "recap") h = "";      // ふりかえりは、新しい日の最初にだけ自動で開く
       if (h !== current) { current = h; try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (e) {} }
       sendState();
     } else if (m.type === "ccna:save" && m.state) {
@@ -131,7 +131,12 @@
   }
   document.addEventListener("visibilitychange", function () { if (document.hidden && refs) push(); });
 
-  open(location.hash.slice(1));
+  /* 新しい日（日本時間の朝6時から）に初めて開いたときは、前のページではなく「ふりかえり」から始める */
+  (function () {
+    var r = Core.recap(state), seen = "";
+    try { seen = sessionStorage.getItem("ccna-day") || ""; } catch (e) {}
+    if (r.open && seen < r.today) { current = "recap"; frame.src = "site/recap.html#auto"; } else open(location.hash.slice(1));
+  })();
   if (window.claude && claude.use) connect(); else setStatus("offline");
 })();
 </script>

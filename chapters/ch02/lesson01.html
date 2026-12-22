@@ -51,15 +51,15 @@
 <p>10進数では、右から「1の位、10の位、100の位…」と、桁が1つ左に行くたびに<b>10倍</b>になります。2進数では、桁が1つ左に行くたびに<b>2倍</b>になります。</p>
 
 <div class="table-wrap">
-<table style="text-align:center">
-  <tr><th>左から</th><td>1桁目</td><td>2桁目</td><td>3桁目</td><td>4桁目</td><td>5桁目</td><td>6桁目</td><td>7桁目</td><td>8桁目</td></tr>
+<table class="t-num" style="text-align:center">
+  <tr><th>左から何桁目</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
   <tr><th>重み</th><td><b>128</b></td><td><b>64</b></td><td><b>32</b></td><td><b>16</b></td><td><b>8</b></td><td><b>4</b></td><td><b>2</b></td><td><b>1</b></td></tr>
 </table>
 </div>
 
 <div class="box exam-point">
   <span class="box-label">これだけは暗記</span>
-  <p style="font-size:1.2rem;text-align:center;font-weight:800;letter-spacing:.05em">128 ・ 64 ・ 32 ・ 16 ・ 8 ・ 4 ・ 2 ・ 1</p>
+  <p style="font-size:1.15rem;text-align:center;font-weight:800">128・64・32・16・8・4・2・1</p>
   <p>右の1から「倍、倍、倍…」と覚えるのがコツです。全部足すと<b>255</b>になります（8ビットで表せる最大の数）。</p>
 </div>
 
@@ -73,7 +73,7 @@
 
 <div class="box formal">
   <span class="box-label">例：11000000 を10進数に</span>
-  <div class="table-wrap"><table style="text-align:center">
+  <div class="table-wrap"><table class="t-num" style="text-align:center">
     <tr><th>重み</th><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr>
     <tr><th>ビット</th><td><b>1</b></td><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
   </table></div>
@@ -124,7 +124,7 @@
 </ul>
 </details>
 
-<div class="drill" data-mode="dec2bin" data-title="ドリル：10進数 → 2進数"></div>
+<div class="drill" id="drill" data-mode="dec2bin" data-title="ドリル：10進数 → 2進数"></div>
 
 <h2>よく出る数は覚えてしまおう</h2>
 <p>サブネットマスク（2-4で学習）では、<b>左から1が続く</b>形の数がよく出ます。次の表は、何度も使ううちに自然に覚えられます。</p>
@@ -152,7 +152,7 @@
 </div>
 
 <div class="table-wrap">
-<table style="text-align:center;font-family:var(--mono)">
+<table class="t-num" style="text-align:center;font-family:var(--mono)">
   <tr><th>16進</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>a</td><td>b</td><td>c</td><td>d</td><td>e</td><td>f</td></tr>
   <tr><th>10進</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr>
 </table>

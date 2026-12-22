@@ -12,16 +12,16 @@
 </head>
 <body data-root="" data-page="progress">
 <main class="content"><div class="content-inner">
-<h1>成績・苦手分野</h1>
+<h1>成績</h1>
 <div class="nums" id="pg-overall"></div>
 <h2>学習時間（14日間）</h2>
-<div><div class="days" id="pg-days"></div><p class="note" id="pg-days-note" style="margin-bottom:0"></p></div>
+<div class="card"><div class="days" id="pg-days"></div><p class="note" id="pg-days-note" style="margin-bottom:0"></p></div>
 <h2>模擬試験の記録</h2>
-<div id="pg-mocks"></div>
+<div class="card" id="pg-mocks"></div>
 <h2>分野別の正答率</h2>
-<div id="pg-domains"></div>
+<div class="card" id="pg-domains"></div>
 <h2>集めた図カード</h2>
-<ul class="tiles" id="pg-stamps"></ul>
+<ul class="tiles card" id="pg-stamps"></ul>
 <h2>記録のバックアップ</h2>
 <div class="card">
   <p style="margin-top:0" id="pg-where"></p>
@@ -44,15 +44,15 @@ function drawProgress() {
   /* 学習時間 */
   var t0 = Core.ymd(), rows = [], max = 60;
   for (var i = 13; i >= 0; i--) { var x = Core.addDays(t0, -i), r = Core.day(d, x), g = Core.isHoliday(PLAN, x) ? PLAN.goalMin.holiday : PLAN.goalMin.weekday; rows.push({ x: x, m: r.min, g: g }); max = Math.max(max, r.min); }
-  document.getElementById("pg-days").innerHTML = rows.map(function (r) {
-    return '<div class="' + (r.m >= r.g ? "ok" : "") + '"><em>' + (r.m || "") + '</em><i style="height:' + Math.round(r.m * 110 / max) + 'px"></i><span>' + Number(r.x.slice(5, 7)) + "/" + Number(r.x.slice(8)) + "</span></div>";
+  document.getElementById("pg-days").innerHTML = rows.map(function (r, i) {
+    return '<div class="' + (r.m >= r.g ? "ok" : "") + '"><em>' + (r.m || "") + '</em><i style="height:' + Math.round(r.m * 110 / max) + 'px"></i><span>' + (r.x.slice(8) === "01" ? Number(r.x.slice(5, 7)) + "/" : "") + Number(r.x.slice(8)) + "</span></div>";
   }).join("");
   var sum = rows.slice(7).reduce(function (a, r) { return a + r.m; }, 0);
-  document.getElementById("pg-days-note").textContent = "単位は分。濃い棒は、その日の目標（平日60分・土日祝300分）に届いた日です。直近7日の合計は " + Math.floor(sum / 60) + "時間" + sum % 60 + "分、続けて学習した日数は " + Core.streak(d) + "日です。このサイトを開いて操作している時間だけを数えます。";
+  document.getElementById("pg-days-note").textContent = "単位は分。濃い棒は、その日の目標（平日60分・土日祝300分）に届いた日です。直近7日の合計は " + Math.floor(sum / 60) + "時間" + sum % 60 + "分、続けて学習した日数は " + Core.streak(d) + "日です。日付は、朝6時に切り替わります。このサイトを開いて操作している時間だけを数えます。";
   /* 模擬試験 */
   document.getElementById("pg-mocks").innerHTML = d.mocks.length ? d.mocks.slice(-6).reverse().map(function (m) {
     var q = Math.round(m.c * 100 / m.n);
-    return '<div class="stat-row"><div>' + Core.ymd(m.t).slice(5).replace("-", "/") + "　" + m.n + '問</div><div class="bar"><div class="' + (q < 80 ? "weak" : "") + '" style="width:' + q + '%"></div></div><div class="val">' + q + "%</div></div>";
+    return '<div class="stat-row"><div>' + Core.ymd(m.t).slice(5).replace("-", "/") + "　" + m.n + "問" + (m.part ? "（学んだ範囲）" : "") + '</div><div class="bar"><div class="' + (q < 80 ? "weak" : "") + '" style="width:' + q + '%"></div></div><div class="val">' + q + "%</div></div>";
   }).join("") : 'まだ受けていません。<a href="mock.html">模擬試験を受ける</a>';
   var tot = { a: 0, c: 0 }, by = {};
   Object.keys(d.quiz).forEach(function (k) {
@@ -60,8 +60,8 @@ function drawProgress() {
     by[r.d] = by[r.d] || { a: 0, c: 0, n: 0, w: 0 }; by[r.d].a += r.a; by[r.d].c += r.c; by[r.d].n++; if (r.last === false) by[r.d].w++;
   });
   var num = function (v, u, l) { return "<div><b>" + v + "<small>" + u + "</small></b><span>" + l + "</span></div>"; };
-  document.getElementById("pg-overall").innerHTML = num(p.done, " / " + p.total, "完了したレッスン") + num(tot.a ? Math.round(tot.c * 100 / tot.a) : "―", tot.a ? "%" : "", "クイズの正答率（" + tot.a + "回解答）") +
-    num(Store.wrongIds().length, "問", "まちがえたままの問題") + num(Core.streak(d), "日", "続けて学習した日数");
+  document.getElementById("pg-overall").innerHTML = num(p.done, " / " + p.total, "完了したレッスン") + num(tot.a ? Math.round(tot.c * 100 / tot.a) : "―", tot.a ? "%" : "", "クイズの正答率") +
+    num(Store.wrongIds().length, "問", "まちがえたまま") + num(Core.streak(d), "日", "続けて学習");
   var h = "", weak = [];
   Object.keys(COURSE.domains).forEach(function (k) {
     var b = by[k], name = COURSE.domains[k].name;
@@ -70,7 +70,7 @@ function drawProgress() {
     if (pct < 70) weak.push(name);
     h += '<div class="stat-row"><div>' + esc(name) + '</div><div class="bar"><div class="' + (pct < 70 ? "weak" : "") + '" style="width:' + pct + '%"></div></div><div class="val">' + pct + "%</div></div>";
   });
-  h += '<p class="note">' + (weak.length ? "<b>苦手かも</b>：" + weak.map(esc).join("、") + "（正答率70%未満）。<a href=\"review.html\">復習モード</a>で解き直しましょう。" : "黄色い棒（正答率70%未満）が出た分野は、苦手のサインです。") + "</p>";
+  h += '<p class="note">' + (weak.length ? "<b>苦手かも</b>：" + weak.map(esc).join("、") + "（正答率70%未満）。<a href=\"review.html\">復習</a>で解き直しましょう。" : "黄色い棒（正答率70%未満）が出た分野は、苦手のサインです。") + "</p>";
   document.getElementById("pg-domains").innerHTML = h;
   var s = "";
   COURSE.chapters.forEach(function (ch) {

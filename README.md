@@ -20,10 +20,11 @@ IT未経験から **CCNA 200-301 v2.0**（2027年2月3日から実施）の合�
 ccna-study/
 ├── index.html              トップページ（次のレッスン・今日やること・図カード）
 ├── glossary.html           用語集（検索・五十音順）
-├── review.html             復習モード（間違えた問題だけ／ランダム10問）
+├── recap.html              ふりかえり（前に学習した日の要点と問題。新しい日は、この画面から始まる）
+├── review.html             復習（今日の分／まちがえた問題／ランダム10問）
 ├── progress.html           成績・学習時間・模試の記録・集めた図カード・記録のバックアップ
 ├── plan.html               学習プラン（受験日までの週ごとの計画）
-├── mock.html               模擬試験（v2.0の配点で全章から出題）
+├── mock.html               模擬試験（学んだ範囲／全範囲をv2.0の配点で）
 ├── guide/
 │   ├── how-to-use.html     このサイトの使い方
 │   ├── exam-v2.html        CCNA v2.0 の出題範囲と章の対応
@@ -36,7 +37,9 @@ ccna-study/
 │   ├── course.js           章・レッスンの一覧、分野、図カードの絵（ここに書いたものが目次になる）
 │   ├── plan.js             学習プラン（週ごとのレッスン、受験日、1日の目標時間）
 │   ├── glossary.js         用語集データ（読み方・言い換え・初登場レッスン）
-│   └── quiz/ch01〜ch11.js  各章のクイズ・章末テストの問題
+│   ├── quiz/ch01〜ch11.js  各章のクイズ・章末テストの問題（ev＝答えの根拠になる本文の一文）
+│   ├── scope.js            問題ごとに、先に読んでおくレッスン（自動で作る）
+│   └── recap.js            各レッスンの「まとめ」の写し（自動で作る）
 ├── brand/                  シリーズ共通のデザイン（名前・色・ずぺん・図カードの絵・見出しの書体）
 ├── assets/
 │   ├── css/style.css       見た目（色・レイアウト・部品のデザイン）
@@ -52,10 +55,17 @@ ccna-study/
 ├── cloud/index.html        クラウド版の入り口（学習記録の保存を担当）
 ├── tools/build-cloud.sh    クラウド版のファイルを dist/ に作る
 ├── .nojekyll               GitHub Pages でそのまま公開するための空ファイル
-├── tools/check-quiz.js     習う前の言葉が問題に出ていないかを調べる（node で実行）
+├── tools/check-quiz.js     習う前の言葉が問題に出ていないか、根拠の文が本文にあるかを調べ、data/scope.js を作る
+├── tools/make-recap.js     data/recap.js を作る
 ├── tools/make-heading-font.py  見出しの書体を作り直す
 └── README.md               このファイル
 ```
+
+## 出題と日付の決まり
+
+- 復習・模試（学んだ範囲）・章末テストは、**読み終えたレッスンの問題だけ**を出す。判定は `Quiz.learned()` と `data/scope.js`
+- どの問題にも、答えの根拠になる本文の一文（`ev`）がある。問題や本文を直したら `node tools/check-quiz.js --write` と `node tools/make-recap.js` を実行する
+- 1日の区切りは、端末の設定に関係なく**日本時間の朝6時**（`Core.ymd()`）。新しい日に初めて開いたときは `recap.html` から始まる
 
 ## 章の一覧
 

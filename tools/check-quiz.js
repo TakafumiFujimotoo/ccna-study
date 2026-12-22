@@ -3,12 +3,18 @@
    ---------------------------------------------------------
    使い方: node tools/check-quiz.js          … 問題文・選択肢・ヒントを調べる
            node tools/check-quiz.js --all    … 解説（why / explain）も調べる
+           node tools/check-quiz.js --write  … 調べたうえで data/scope.js を作り直す
    調べ方:
      問題に出てくる英字の言葉・カタカナの言葉・用語集の言葉が、
      その問題のレッスンまで（章末テストはその章の最後まで）の本文に
      一度でも出ているかを見る。出ていなければ一覧に出す。
      目次の順番と、学習プラン（data/plan.js）の順番の両方で調べる。
      コマンド出力（pre）は「読み取る題材」なので調べない。
+     さらに、問題ごとに書いた「根拠の文」（ev）が、本当に本文にあるか、
+     その問題より前に学ぶレッスンかどうかも調べる。
+   data/scope.js とは:
+     その問題を解くのに、どのレッスンを読み終えている必要があるかの一覧。
+     復習・模試・章末テストは、これを見て「読み終えた範囲」だけから出題する。
    ========================================================= */
 var fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
 global.window = global;
@@ -73,5 +79,44 @@ QUIZ_BANK.forEach(function (q) {
   });
   if (hit.length) { bad++; console.log(q.id + "\t" + hit.join("  ")); }
 });
+
+/* 根拠の文（ev）：[レッスンID, 本文の一部, その言葉の名前（用語の説明のとき）]。
+   記号と空白は無視して比べる。2^h のような累乗は、画面では小さい字になる */
+function flat(t) { return t.toLowerCase().replace(/[\s（）()「」『』、。・：:→＝=\/／|｜`*―…“”"'，,^]/g, ""); }
+var flatText = {}, evBad = 0;
+Object.keys(text).forEach(function (id) { flatText[id] = flat(text[id]); });
+QUIZ_BANK.forEach(function (q) {
+  var e = q.ev, why = "";
+  if (!e) why = "根拠（ev）が書かれていない";
+  else if (!flatText[e[0]] || flatText[e[0]].indexOf(flat(e[1])) < 0) why = "根拠の文が " + e[0] + " の本文にない：" + e[1];
+  else if (e[2] && flatText[e[0]].indexOf(flat(e[2])) < 0) why = "言葉「" + e[2] + "」が " + e[0] + " の本文にない";
+  else [chOrder, planOrder].forEach(function (o) { if (o.indexOf(e[0]) > o.indexOf(q.set)) why = "根拠のレッスン " + e[0] + " は、この問題より後に学ぶ"; });
+  if (why) { evBad++; console.log(q.id + "\t" + why); process.exitCode = 1; }
+});
+/* 出題の条件（data/scope.js）：[[どれか1つ読んでいればよい], …] を全部満たしたら出してよい */
+var scope = {};
+QUIZ_BANK.forEach(function (q) {
+  var pos = chOrder.indexOf(q.set), groups = [], ids = Object.keys(text).filter(function (id) { return chOrder.indexOf(id) <= pos; }), home = /-test$/.test(q.set) ? null : q.set;
+  function add(g) { if (g.length && (!home || g.indexOf(home) < 0) && g.length < ids.length) groups.push(g); }
+  function where(w) { return ids.filter(function (id) { return has(text[id], w); }); }
+  add([q.ref || (q.ev && q.ev[0])]); if (q.ev) add([q.ev[0]]);
+  var t = [q.q, (q.choices || q.items || []).join(" "), q.hint || ""].join(" "), ws = words(t);
+  gl.forEach(function (g) { if (!OK[g] && has(t, g) && ws.indexOf(g) < 0) ws.push(g); });
+  ws.forEach(function (w) {
+    var a = where(w);
+    if (a.length) return add(a);
+    for (var i = 2; i <= w.length - 2; i++) { var x = where(w.slice(0, i)), y = where(w.slice(i)); if (x.length && y.length) { add(x); add(y); return; } }
+  });
+  /* ほかの条件を満たせば必ず満たされるものは省く */
+  groups = groups.filter(function (g, i) { return !groups.some(function (h, j) { return i !== j && h.every(function (x) { return g.indexOf(x) >= 0; }) && (h.length < g.length || j < i); }); });
+  if (groups.length) scope[q.id] = groups;
+});
+var scopeJs = "/* 自動で作ったファイル（node tools/check-quiz.js --write）。手で直さない。\n   問題ごとに、読み終えている必要があるレッスン。内側の [ ] は、どれか1つでよい。 */\nwindow.QUIZ_SCOPE = " + JSON.stringify(scope).replace(/,"(?=\d+-[^"]*":)/g, ',\n"') + ";\n";
+var scopeFile = path.join(root, "data/scope.js");
+if (process.argv.indexOf("--write") > 0) { fs.writeFileSync(scopeFile, scopeJs); console.log("data/scope.js を作りました"); }
+else if (!fs.existsSync(scopeFile) || fs.readFileSync(scopeFile, "utf8") !== scopeJs) { console.log("data/scope.js が古くなっています。--write を付けて作り直してください"); evBad++; }
+
+console.log("根拠を確かめられない問題：" + evBad + "問");
+
 console.log("\n" + QUIZ_BANK.length + "問中 " + bad + "問に、まだ教わっていない言葉があります。");
-process.exitCode = bad ? 1 : 0;
+process.exitCode = bad || evBad ? 1 : 0;
