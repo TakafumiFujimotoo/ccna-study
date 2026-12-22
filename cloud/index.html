@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCNA やさしい図解ラボ</title>
+<meta name="claude:search" content="CCNA 200-301 v2.0の合格を目指す、図解とアニメーション中心の日本語の学習アプリ。全11章のレッスン、クイズ、間隔をあけた復習、模擬試験、学習プランがあり、進行度はクラウドに保存されてPCとスマホで共有される。藍色と生成り色の路線図のデザイン。">
+<style>
+  :root { color-scheme: light; }
+  html, body { margin: 0; height: 100%; background: #f7f5ef; color: #23262d; font: 16px/1.7 "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif; }
+  iframe { display: block; width: 100%; height: 100vh; height: 100dvh; border: 0; background: #f7f5ef; }
+</style>
+</head>
+<body>
+<iframe id="site" title="CCNA やさしい図解ラボ" src="about:blank" allow="clipboard-write"></iframe>
+<script src="site/data/course.js"></script>
+<script src="site/data/plan.js"></script>
+<script src="site/assets/js/core.js"></script>
+<script>
+/* クラウド版の入り口：中のサイトから学習記録を受け取り、保存して、別の端末の記録と合わせる */
+(function () {
+  "use strict";
+  var KEY = "ccna-study-v1", frame = document.getElementById("site");
+  var state = Core.norm(null), status = "connecting", coach = null, child = false;
+  var refs = null, saved = "", busy = false, timer = null, dueAt = 0, remoteSeen = false;
+  var ORIGIN = location.origin && location.origin !== "null" ? location.origin : "*";
+  try { state = Core.norm(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
+
+  /* ---- 開くページ：#ch05-lesson03 のような目印で、前に見ていたページに戻る ---- */
+  function toHash(path) {
+    var m = path.match(/\/site\/(.*)$/), p = m ? m[1] : "";
+    return p.replace(/^chapters\//, "").replace(/\.html$/, "").replace(/\//g, "-");
+  }
+  function toPath(h) {
+    var m;
+    if ((m = h.match(/^(ch\d\d)-(lesson\d\d|test)$/))) return "chapters/" + m[1] + "/" + m[2] + ".html";
+    if ((m = h.match(/^guide-(how-to-use|exam-v2|packet-tracer)$/))) return "guide/" + m[1] + ".html";
+    if (/^(plan|mock|review|progress|glossary)$/.test(h)) return h + ".html";
+    return "index.html";
+  }
+  var current = null;
+  function open(h) { current = h; frame.src = "site/" + toPath(h); }
+  window.addEventListener("hashchange", function () { var h = location.hash.slice(1); if (h !== current) open(h); });
+
+  /* ---- 中のサイトとのやり取り ---- */
+  function tell(m) { try { frame.contentWindow.postMessage(m, ORIGIN); } catch (e) {} }
+  function setStatus(s) { if (s !== status) { status = s; if (child) tell({ type: "ccna:status", status: s }); } }
+  function sendState() { if (child) tell({ type: "ccna:state", state: state, status: status, coach: coach }); }
+  function keepLocal() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  window.addEventListener("message", function (ev) {
+    if (ev.source !== frame.contentWindow || !ev.data) return;
+    var m = ev.data;
+    if (m.type === "ccna:hello") {
+      child = true;
+      var h = toHash(String(m.page || ""));
+      if (h === "index") h = "";
+      if (h !== current) { current = h; try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (e) {} }
+      sendState();
+    } else if (m.type === "ccna:save" && m.state) {
+      state = Core.merge(state, m.state); keepLocal();
+      schedule(m.quiet ? 60000 : 2500);
+    }
+  });
+
+  /* ---- 保存：変更があったときだけ、1件ずつ ---- */
+  function schedule(ms) {
+    var at = Date.now() + ms;
+    if (timer && dueAt <= at) return;
+    clearTimeout(timer); dueAt = at;
+    timer = setTimeout(function () { timer = null; push(); }, ms);
+  }
+  function parse(snap) {
+    var d = snap.exists ? snap.data() : null;
+    if (!d || typeof d.json !== "string") return null;
+    try { return JSON.parse(d.json); } catch (e) { return null; }
+  }
+  function take(remote) {
+    if (!remote) return;
+    var before = Core.stable(state);
+    state = Core.merge(state, remote);
+    if (Core.stable(state) !== before) { keepLocal(); sendState(); }
+  }
+  async function push() {
+    if (!refs) return;
+    if (busy) return schedule(1500);
+    busy = true;
+    try {
+      if (!remoteSeen) {                       // 保存先の中身を確かめる前には、何も書かない
+        var snap = await refs.progress.get();
+        if (snap.metadata && snap.metadata.fromCache) { busy = false; setStatus("offline"); return schedule(8000); }
+        take(parse(snap)); saved = snap.exists ? Core.stable(Core.norm(parse(snap))) : ""; remoteSeen = true;
+      }
+      var now = Core.stable(state);
+      if (now !== saved) {
+        setStatus("saving");
+        var copy = JSON.stringify(state);
+        await refs.progress.set({ v: 2, updatedAt: new Date().toISOString(), json: copy });
+        saved = Core.stable(Core.norm(JSON.parse(copy)));
+        await refs.summary.set(Core.summary(JSON.parse(copy), COURSE, PLAN));
+      }
+      setStatus("saved");
+    } catch (e) {
+      console.warn("クラウド保存", e && e.code, e && e.message);
+      setStatus("offline"); busy = false; return schedule(20000);
+    }
+    busy = false;
+  }
+
+  async function connect() {
+    var db = null, uid = null;
+    try {
+      var user = await claude.use("user"); db = await claude.use("db");
+      uid = user ? await user.id() : null;
+    } catch (e) {}
+    if (!db || !uid) { setStatus("offline"); return; }
+    var base = "data/users/" + uid + "/";
+    refs = { progress: db.doc(base + "progress"), summary: db.doc(base + "summary"), coach: db.doc(base + "coach") };
+    /* 別の端末で保存されたら、すぐに受け取る */
+    refs.progress.onSnapshot(function (snap) {
+      if (snap.metadata && snap.metadata.hasPendingWrites) return;
+      var r = parse(snap); take(r);
+      if (!(snap.metadata && snap.metadata.fromCache)) { remoteSeen = true; saved = r ? Core.stable(Core.norm(r)) : ""; schedule(300); }
+    }, function () { setStatus("offline"); });
+    refs.coach.onSnapshot(function (snap) {
+      var c = snap.exists ? snap.data() : null;
+      coach = c && c.message ? { date: String(c.date || ""), message: String(c.message).slice(0, 600) } : null;
+      sendState();
+    }, function () {});
+    schedule(0);
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden && refs) push(); });
+
+  open(location.hash.slice(1));
+  if (window.claude && claude.use) connect(); else setStatus("offline");
+})();
+</script>
+</body>
+</html>

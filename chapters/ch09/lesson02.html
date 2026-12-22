@@ -18,6 +18,7 @@
     <li>VPNが何を守るしくみなのかを説明できる</li>
     <li>サイト間VPNとリモートアクセスVPNの違いがわかる</li>
     <li>IPsecが提供する4つの守り（機密性・完全性・認証・リプレイ防止）を言える</li>
+    <li>トンネルモードとトランスポートモードの違いを説明できる</li>
   </ul>
 </div>
 
@@ -102,6 +103,27 @@
   <dt>IKE</dt><dd>通信を始める前に、両端で「どの暗号を使うか」「鍵は何か」を安全に決めるための手順。</dd>
 </dl></div>
 
+<h2>包み方の2つのモード</h2>
+<p>IPsecには、パケットの<b>どこまでを守るか</b>で、2つのモードがあります。</p>
+<figure class="figure">
+<svg viewBox="0 0 360 196" role="img" aria-label="トンネルモードは元のIPヘッダーごと暗号化して新しいIPヘッダーを付ける。トランスポートモードは元のIPヘッダーを残してデータだけを暗号化する" class="svg-text">
+  <g font-size="12" font-weight="800" fill="#0f3d91"><text x="4" y="16">トンネルモード（元のパケットを丸ごと守る）</text><text x="4" y="112">トランスポートモード（中身だけを守る）</text></g>
+  <g stroke="#334155" stroke-width="1.5">
+    <rect x="4" y="28" width="86" height="40" fill="#e6ecf6"/><rect x="90" y="28" width="52" height="40" fill="#fff4dc"/><rect x="142" y="28" width="92" height="40" fill="#ffe2c7"/><rect x="234" y="28" width="122" height="40" fill="#ffe2c7"/>
+    <rect x="4" y="124" width="92" height="40" fill="#e6ecf6"/><rect x="96" y="124" width="52" height="40" fill="#fff4dc"/><rect x="148" y="124" width="208" height="40" fill="#ffe2c7"/>
+  </g>
+  <g font-size="12" text-anchor="middle"><text x="47" y="53">新しいIP</text><text x="116" y="53">ESP</text><text x="188" y="53">元のIP</text><text x="295" y="53">データ</text><text x="50" y="149">元のIP</text><text x="122" y="149">ESP</text><text x="252" y="149">データ</text></g>
+  <g font-size="12" text-anchor="middle" fill="#c2410c" font-weight="700"><text x="249" y="84">🔒 暗号化される部分</text><text x="252" y="180">🔒 暗号化される部分</text></g>
+</svg>
+<figcaption>図：トンネルモードでは、だれとだれの通信かも外から見えない</figcaption>
+</figure>
+<div class="table-wrap"><table>
+<tr><th></th><th>トンネルモード</th><th>トランスポートモード</th></tr>
+<tr><td>暗号化する範囲</td><td>元のIPヘッダー＋データ</td><td>データだけ</td></tr>
+<tr><td>IPヘッダー</td><td><b>新しいIPヘッダー</b>を外側に付ける</td><td>元のIPヘッダーをそのまま使う</td></tr>
+<tr><td>主な使い道</td><td><b>サイト間VPN</b>（ルーター同士）</td><td>機器どうしの直接の通信、GRE over IPsec</td></tr>
+</table></div>
+
 <div class="box caution"><span class="box-label">ちょっと補足</span>
 <p>IPsecだけでは、OSPFなどのマルチキャストの通信を運べません。そこで、まず <b>GRE</b> というシンプルなトンネルで包み、それを IPsec で暗号化する「<b>GRE over IPsec</b>」という組み合わせもよく使われます。GRE自体は暗号化しない点に注意しましょう。</p></div>
 
@@ -111,6 +133,7 @@
   <li>リモートアクセスVPN：<b>端末のVPNソフト</b>から、必要なときに接続</li>
   <li>IPsecの守り：<b>機密性・完全性・認証・リプレイ防止</b></li>
   <li>ESP＝暗号化あり、AH＝暗号化なし、GRE＝暗号化なし</li>
+  <li><b>トンネルモード</b>＝元のIPヘッダーごと暗号化し、新しいIPヘッダーを付ける。<b>トランスポートモード</b>＝データだけを暗号化する</li>
 </ul></div>
 
 <div class="box summary"><span class="box-label">まとめ</span>
@@ -130,6 +153,7 @@
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
 <script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>
 <script src="../../assets/js/quiz.js"></script>
 <script src="../../assets/js/anim.js"></script>

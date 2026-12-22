@@ -9,10 +9,11 @@
 <body data-root="" data-page="review">
 <main class="content"><div class="content-inner">
 <h1>🔁 復習モード</h1>
-<div class="talk"><p>まちがえた問題は、ここで何度でも解き直せます。<b>正解すると一覧から消えます</b>。全部消えたら、その範囲はバッチリです！</p></div>
+<div class="talk"><p>「<b>今日の復習</b>」は、忘れたころにもう一度出す復習です。まちがえた問題は翌日に、正解した問題は<b>1日→3日→7日→14日→30日後</b>と、間隔を少しずつ広げて出します。毎日ここから始めましょう。</p></div>
 <div class="card">
   <div class="btn-row">
-    <button type="button" class="btn primary" id="rv-wrong">まちがえた問題を解く</button>
+    <button type="button" class="btn primary" id="rv-due">今日の復習</button>
+    <button type="button" class="btn" id="rv-wrong">まちがえた問題を解く</button>
     <button type="button" class="btn" id="rv-random">ランダムに10問</button>
   </div>
   <p style="font-size:.88rem;color:#5f6470;margin-bottom:0">範囲：<select id="rv-scope" style="font-size:1rem;padding:4px"></select></p>
@@ -22,6 +23,7 @@
 <script src="data/course.js"></script>
 <script src="data/glossary.js"></script>
 <script src="assets/js/icons.js"></script>
+<script src="assets/js/core.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/quiz.js"></script>
 <script>
@@ -39,13 +41,25 @@ document.addEventListener("app:ready", function () {
         intro: list.length ? "まちがえたままの問題が " + list.length + " 問あります。" : "" });
       if (!list.length) area.innerHTML = '<div class="card">🎉 まちがえたままの問題はありません！「ランダムに10問」で腕だめしもできます。</div>';
     }
+    var MAX = 20;                    // 一度に出すのは20問まで
+    function due() {
+      var ids = Store.dueIds(), by = {};
+      pool().forEach(function (q) { by[q.id] = q; });
+      var list = ids.map(function (i) { return by[i]; }).filter(Boolean), n = list.length;
+      Quiz.mountList(area, list.slice(0, MAX), { mode: "review", showSource: true,
+        intro: n ? "今日復習する問題が " + n + " 問あります。" + (n > MAX ? "まず " + MAX + " 問を解きましょう。" : "") : "" });
+      if (!n) area.innerHTML = '<div class="card">🎉 今日の復習は終わりです。新しいレッスンに進みましょう。</div>';
+    }
+    document.getElementById("rv-due").onclick = due;
     document.getElementById("rv-wrong").onclick = wrong;
     document.getElementById("rv-random").onclick = function () {
       var list = Quiz.shuffle(pool()).slice(0, 10);
       Quiz.mountList(area, list, { mode: "review", showSource: true, intro: "全範囲から10問をランダムに出題します。" });
     };
-    sel.onchange = wrong;
-    wrong();
+    sel.onchange = due;
+    due();
+    /* 別の端末の記録が届いたとき、まだ解き始めていなければ作り直す */
+    document.addEventListener("store:remote", function () { if (!area.querySelector(".answered, input:checked")) due(); });
   });
 });
 </script>

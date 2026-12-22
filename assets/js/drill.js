@@ -30,6 +30,7 @@
     var r = d.drill[mode] || { a: 0, c: 0 };
     r.a++; if (ok) r.c++;
     d.drill[mode] = r;
+    Store.bump({ dr: 1 });
     Store.save();
   }
 

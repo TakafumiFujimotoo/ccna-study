@@ -10,24 +10,44 @@
 <main class="content"><div class="content-inner">
 <h1>📊 成績・苦手分野</h1>
 <div class="card" id="pg-overall"></div>
+<h2>学習時間（14日間）</h2>
+<div class="card"><div class="days" id="pg-days"></div><p class="note" id="pg-days-note" style="margin-bottom:0"></p></div>
+<h2>模擬試験の記録</h2>
+<div class="card" id="pg-mocks"></div>
 <h2>分野別の正答率</h2>
 <div class="card" id="pg-domains"></div>
 <h2>駅スタンプ帳</h2>
 <div class="card"><div class="stamp-book" id="pg-stamps"></div></div>
 <h2>記録のバックアップ</h2>
 <div class="card">
-  <p style="margin-top:0">学習記録は<b>このブラウザの中</b>に保存されています（PCとスマホでは別々です）。別の端末に移したいときは、「書き出す」で表示された文字をコピーし、移したい端末のこのページで「読み込む」に貼り付けてください。</p>
+  <p style="margin-top:0" id="pg-where"></p>
   <div class="btn-row"><button type="button" class="btn" id="pg-export">書き出す</button><button type="button" class="btn" id="pg-import">読み込む</button><button type="button" class="btn" id="pg-reset" style="margin-left:auto;color:#c2410c">記録をすべて消す</button></div>
-  <textarea id="pg-text" style="width:100%;height:90px;margin-top:10px;font-family:monospace;font-size:12px;display:none"></textarea>
+  <textarea id="pg-text" style="width:100%;height:90px;margin-top:10px;font-family:monospace;font-size:12px;display:none" aria-label="学習記録の文字"></textarea>
+  <p id="pg-msg" class="note" role="status" style="margin-bottom:0"></p>
 </div>
 </div></main>
 <script src="data/course.js"></script>
+<script src="data/plan.js"></script>
 <script src="data/glossary.js"></script>
 <script src="assets/js/icons.js"></script>
+<script src="assets/js/core.js"></script>
 <script src="assets/js/app.js"></script>
 <script>
-document.addEventListener("app:ready", function () {
+function drawProgress() {
   var esc = App.esc, d = Store.load(), p = App.overallProgress();
+  /* 学習時間 */
+  var t0 = Core.ymd(), rows = [], max = 60;
+  for (var i = 13; i >= 0; i--) { var x = Core.addDays(t0, -i), r = Core.day(d, x), g = Core.isHoliday(PLAN, x) ? PLAN.goalMin.holiday : PLAN.goalMin.weekday; rows.push({ x: x, m: r.min, g: g }); max = Math.max(max, r.min); }
+  document.getElementById("pg-days").innerHTML = rows.map(function (r) {
+    return '<div class="' + (r.m >= r.g ? "ok" : "") + '"><em>' + (r.m || "") + '</em><i style="height:' + Math.round(r.m * 110 / max) + 'px"></i><span>' + Number(r.x.slice(5, 7)) + "/" + Number(r.x.slice(8)) + "</span></div>";
+  }).join("");
+  var sum = rows.slice(7).reduce(function (a, r) { return a + r.m; }, 0);
+  document.getElementById("pg-days-note").textContent = "単位は分。緑は、その日の目標（平日60分・土日祝300分）に届いた日です。直近7日の合計は " + Math.floor(sum / 60) + "時間" + sum % 60 + "分、続けて学習した日数は " + Core.streak(d) + "日です。このサイトを開いて操作している時間だけを数えます。";
+  /* 模擬試験 */
+  document.getElementById("pg-mocks").innerHTML = d.mocks.length ? d.mocks.slice(-6).reverse().map(function (m) {
+    var q = Math.round(m.c * 100 / m.n);
+    return '<div class="stat-row"><div>' + Core.ymd(m.t).slice(5).replace("-", "/") + "　" + m.n + '問</div><div class="bar"><div class="' + (q < 80 ? "weak" : "") + '" style="width:' + q + '%"></div></div><div class="val">' + q + "%</div></div>";
+  }).join("") : 'まだ受けていません。<a href="mock.html">模擬試験を受ける</a>';
   var tot = { a: 0, c: 0 }, by = {};
   Object.keys(d.quiz).forEach(function (k) {
     var r = d.quiz[k]; tot.a += r.a; tot.c += r.c;
@@ -56,14 +76,24 @@ document.addEventListener("app:ready", function () {
     });
   });
   document.getElementById("pg-stamps").innerHTML = s;
-  var ta = document.getElementById("pg-text");
+  document.getElementById("pg-where").innerHTML = Cloud.on
+    ? "学習記録は<b>クラウド</b>に保存され、PCとスマホで共有されます。以前のサイト（GitHub Pages）で付けた記録は、そちらの成績ページで「書き出す」を押してコピーし、ここで「読み込む」に貼り付けると、いまの記録に足されます。"
+    : "学習記録は<b>このブラウザの中</b>に保存されています（PCとスマホでは別々です）。別の端末に移したいときは、「書き出す」で表示された文字をコピーし、移したい端末のこのページで「読み込む」に貼り付けてください。";
+}
+document.addEventListener("store:remote", drawProgress);
+document.addEventListener("app:ready", function () {
+  drawProgress();
+  var ta = document.getElementById("pg-text"), msg = document.getElementById("pg-msg"), armed = 0;
   document.getElementById("pg-export").onclick = function () { ta.style.display = "block"; ta.value = Store.exportText(); ta.select(); };
   document.getElementById("pg-import").onclick = function () {
-    if (ta.style.display !== "block") { ta.style.display = "block"; ta.value = ""; ta.placeholder = "ここに貼り付けて、もう一度「読み込む」を押してください"; return; }
-    try { Store.importText(ta.value); alert("読み込みました。"); location.reload(); } catch (e) { alert("読み込めませんでした：" + e.message); }
+    if (ta.style.display !== "block" || !ta.value.trim()) { ta.style.display = "block"; ta.value = ""; ta.placeholder = "ここに貼り付けて、もう一度「読み込む」を押してください"; ta.focus(); return; }
+    try { Store.importText(ta.value); drawProgress(); ta.style.display = "none"; msg.textContent = "読み込みました。いまの記録に足しています。"; } catch (e) { msg.textContent = "読み込めませんでした。コピーした文字が途中で切れていないか確認してください。"; }
   };
+  /* 押し間違いを防ぐため、2回押したときだけ消す */
   document.getElementById("pg-reset").onclick = function () {
-    if (confirm("学習記録（完了・クイズの結果）をすべて消します。よろしいですか？")) { Store.reset(); location.reload(); }
+    var b = this;
+    if (Date.now() - armed > 6000) { armed = Date.now(); b.textContent = "本当に消す（もう一度押す）"; msg.textContent = "完了・クイズ・模擬試験の記録がすべて消えます。元には戻せません。"; setTimeout(function () { b.textContent = "記録をすべて消す"; }, 6000); return; }
+    armed = 0; Store.reset(); b.textContent = "記録をすべて消す"; msg.textContent = "記録を消しました。"; drawProgress();
   };
 });
 </script>

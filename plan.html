@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学習プラン | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-root="" data-page="plan">
+<main class="content"><div class="content-inner">
+<h1>🗓️ 学習プラン</h1>
+<p id="pl-lead"></p>
+<div id="pl-weeks"></div>
+
+</div></main>
+<script src="data/course.js"></script>
+<script src="data/plan.js"></script>
+<script src="data/glossary.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+function drawPlan() {
+  var esc = App.esc, d = Store.load(), L = Core.lessonMap(COURSE), t = Core.today(d, COURSE, PLAN), md = function (x) { return Number(x.slice(5, 7)) + "/" + Number(x.slice(8)); };
+  var all = 0, done = 0;
+  var opened = {};
+  document.querySelectorAll("#pl-weeks details").forEach(function (x, i) { opened[i] = x.open; });
+  document.getElementById("pl-weeks").innerHTML = PLAN.weeks.map(function (w, i) {
+    var n = w.items.filter(function (id) { return d.completed[id]; }).length, m = w.items.length, cur = i === t.weekNo - 1, past = i < t.weekNo - 1;
+    all += m; done += n;
+    var st = m && n === m ? '<span class="badge ok">完了</span>' : past && n < m ? '<span class="badge late">残り ' + (m - n) + "</span>" : cur ? '<span class="badge blue">今週</span>' : "";
+    return "<details" + ((i in opened ? opened[i] : cur || (past && n < m)) ? " open" : "") + ' class="card week' + (cur ? " now" : "") + '"><summary><span class="wk">' + md(w.from) + "〜" + md(w.to) + "</span><b>" + esc(w.theme) + "</b>" + st + (m ? '<span class="cnt">' + n + " / " + m + "</span>" : "") + "</summary>" +
+      '<ul class="today-list">' + w.items.map(function (id) {
+        var l = L[id], ok = !!d.completed[id];
+        return '<li class="' + (ok ? "done" : "") + '"><span class="tk" aria-hidden="true">' + (ok ? "✓" : "") + '</span><div><a href="' + l.file + '">' + (/-test$/.test(id) ? "" : id + " ") + esc(l.title) + "</a></div></li>";
+      }).join("") + (w.mocks ? '<li><span class="tk"></span><div><a href="mock.html">模擬試験を ' + w.mocks + " 回</a><small>50問以上で1回と数えます</small></div></li>" : "") + "</ul>" +
+      (w.extra.length ? "<p><b>ほかにやること</b>：" + w.extra.map(esc).join("／") + "</p>" : "") + "<p><b>合格ライン</b>：" + esc(w.pass) + "</p></details>";
+  }).join("");
+  document.getElementById("pl-lead").innerHTML = md(PLAN.exam) + " の受験まであと <b>" + Math.max(0, t.daysToExam) + "</b> 日。" + all + " 駅（章末テストを含む）のうち <b>" + done + "</b> 駅が終わっています。学習時間の目標は、平日" + PLAN.goalMin.weekday + "分・土日祝" + PLAN.goalMin.holiday / 60 + "時間です。";
+}
+document.addEventListener("app:ready", drawPlan);
+document.addEventListener("store:remote", drawPlan);
+</script>
+</body>
+</html>

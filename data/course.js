@@ -163,6 +163,17 @@ window.COURSE = {
         { id: "10-3", title: "AIエージェントとネットワーク運用", file: "chapters/ch10/lesson03.html", min: 15 },
         { id: "10-4", title: "生成AIへの指示（プロンプト）の組み立て方", file: "chapters/ch10/lesson04.html", min: 20 }
       ]
+    },
+    {
+      no: 11, id: "ch11", color: "#a23b3b", title: "障害対応と総仕上げ",
+      desc: "障害対応の進め方、出力を読んで原因を見つけるドリル、壊れた構成を直す演習。終わったら模擬試験へ。",
+      quizFile: "data/quiz/ch11.js",
+      lessons: [
+        { id: "11-1", title: "障害対応の進め方", file: "chapters/ch11/lesson01.html", min: 20 },
+        { id: "11-2", title: "障害ドリル① PCとスイッチ", file: "chapters/ch11/lesson02.html", min: 25 },
+        { id: "11-3", title: "障害ドリル② ルーターとサービス", file: "chapters/ch11/lesson03.html", min: 25 },
+        { id: "11-4", title: "Packet Tracer演習：壊れた構成を直す", file: "chapters/ch11/lesson04.html", min: 45 }
+      ]
     }
   ]
 };

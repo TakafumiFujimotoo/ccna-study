@@ -27,31 +27,40 @@
   <a class="btn" href="guide/how-to-use.html">🔰 はじめての方へ</a></div>
 </section>
 
-<div class="talk"><p>案内役のパケ丸です。わからない言葉は<b>点線の下線</b>をタップすると意味が出ます。まずは1日1駅（15〜20分）を目標に、のんびり進めましょう！</p></div>
+<section class="card today" id="today" aria-label="今日やること"></section>
+
+<div class="talk"><p>案内役のパケ丸です。わからない言葉は<b>点線の下線</b>をタップすると意味が出ます。平日は復習と1駅、休日はまとめて数駅が目安です。</p></div>
 
 <div class="grid-2">
   <a class="card" href="review.html" style="text-decoration:none;color:inherit">
     <b>🔁 復習モード</b><br><span id="home-wrong" style="font-size:.9rem;color:#5f6470">間違えた問題だけを解き直せます</span></a>
   <a class="card" href="progress.html" style="text-decoration:none;color:inherit">
     <b>📊 成績・苦手分野</b><br><span style="font-size:.9rem;color:#5f6470">分野ごとの正答率と、集めた駅スタンプ</span></a>
+  <a class="card" href="mock.html" style="text-decoration:none;color:inherit">
+    <b>🎓 模擬試験</b><br><span style="font-size:.9rem;color:#5f6470">本番と同じ配点で全範囲から出題</span></a>
+  <a class="card" href="plan.html" style="text-decoration:none;color:inherit">
+    <b>🗓️ 学習プラン</b><br><span style="font-size:.9rem;color:#5f6470">受験日までの週ごとの計画</span></a>
   <a class="card" href="glossary.html" style="text-decoration:none;color:inherit">
     <b>📖 用語集</b><br><span style="font-size:.9rem;color:#5f6470">出てきた言葉をまとめて確認</span></a>
   <a class="card" href="guide/exam-v2.html" style="text-decoration:none;color:inherit">
     <b>📋 CCNA v2.0 の出題範囲</b><br><span style="font-size:.9rem;color:#5f6470">どの章が試験のどこに対応するか</span></a>
 </div>
 
-<h2>路線図（全10章）</h2>
+<h2>路線図（全11章）</h2>
 <div class="chapter-list" id="chapter-list"></div>
 
 </div></main>
 
 <script src="data/course.js"></script>
+<script src="data/plan.js"></script>
 <script src="data/glossary.js"></script>
 <script src="assets/js/icons.js"></script>
+<script src="assets/js/core.js"></script>
 <script src="assets/js/app.js"></script>
 <script>
-document.addEventListener("app:ready", function () {
+function drawHome() {
   var esc = App.esc, p = App.overallProgress();
+  drawToday();
   document.getElementById("home-bar").style.width = p.pct + "%";
   document.getElementById("home-progress-text").textContent =
     "全体の進み具合：" + p.done + " / " + p.total + " 駅（" + p.pct + "%）";
@@ -89,7 +98,37 @@ document.addEventListener("app:ready", function () {
       "</div>";
   });
   document.getElementById("chapter-list").innerHTML = h;
-});
+}
+
+/* 今日やること（学習プランと記録から毎回作る） */
+function drawToday() {
+  var esc = App.esc, t = Core.today(Store.load(), COURSE, PLAN), box = document.getElementById("today");
+  var pct = Math.min(100, Math.round(t.min * 100 / t.goal));
+  function row(done, href, title, note) {
+    return '<li class="' + (done ? "done" : "") + '"><span class="tk" aria-hidden="true">' + (done ? "✓" : "") + '</span><div>' +
+      (href ? '<a href="' + href + '">' + esc(title) + "</a>" : esc(title)) + (done ? '<span class="sr-only">（完了）</span>' : "") + (note ? "<small>" + esc(note) + "</small>" : "") + "</div></li>";
+  }
+  var li = "";
+  li += row(t.day.dr >= 5, t.date < "2027-01-01" ? "chapters/ch02/lesson01.html" : "chapters/ch02/lesson05.html", t.date < "2027-01-01" ? "2進数・サブネットの計算を5問" : "サブネット計算を5問", "今日は " + t.day.dr + " 問解きました");
+  li += row(t.due === 0, "review.html", t.due ? "今日の復習 " + t.due + " 問" : "今日の復習", t.due ? "まちがえた問題と、忘れかけの問題です" : "今日の分は終わっています");
+  t.doneToday.forEach(function (l) { li += row(true, l.file, (/-test$/.test(l.id) ? "" : l.id + " ") + l.title); });
+  t.next.forEach(function (l) { li += row(false, l.file, (/-test$/.test(l.id) ? "" : l.id + " ") + l.title, "約" + l.min + "分"); });
+  if (t.mocksLeft) li += row(false, "mock.html", "模擬試験（今週あと " + t.mocksLeft + " 回）", "50問以上で1回と数えます");
+  var rest = t.behind.length + t.left.length;
+  box.innerHTML = '<div class="today-head"><h2>今日やること</h2><span>' + (t.daysToExam > 0 ? "受験まであと <b>" + t.daysToExam + "</b> 日" : t.daysToExam === 0 ? "<b>今日が受験日です</b>" : "受験日を過ぎました") + "</span></div>" +
+    '<p class="today-week">第' + t.weekNo + "週「" + esc(t.week.theme) + "」　" + (rest ? "今週の終わりまでに残り " + rest + " 駅" : "今週のレッスンは完了") + (t.behind.length ? '　<span class="late">うち先週までの分 ' + t.behind.length + " 駅</span>" : "") + "</p>" +
+    '<ul class="today-list">' + li + "</ul>" +
+    '<div class="today-time"><span>学習時間 <b>' + t.min + "</b> / " + t.goal + ' 分</span><div class="progress thin"><div style="width:' + pct + '%"></div></div></div>' +
+    '<div class="coach" id="coach" hidden><b>Claudeからの確認 <time></time></b><p></p></div>';
+  var c = Cloud.coach;
+  if (c && c.message) {
+    var el = document.getElementById("coach"); el.hidden = false;
+    el.querySelector("time").textContent = String(c.date || "").slice(5).replace("-", "/");
+    el.querySelector("p").textContent = String(c.message);
+  }
+}
+document.addEventListener("app:ready", drawHome);
+document.addEventListener("store:remote", drawHome);
 </script>
 </body>
 </html>

@@ -969,6 +969,12 @@ window.GLOSSARY = {
   esp: { term: "ESP", en: "Encapsulating Security Payload", reading: "いーえすぴー", ref: "9-2",
     short: "IPsecで、暗号化と改ざんチェックの両方を行う方式。",
     desc: "改ざんチェックだけで暗号化しない方式はAH。" },
+  tunnelmode: { term: "トンネルモード", en: "Tunnel Mode", reading: "とんねるもーど", ref: "9-2",
+    short: "IPsecで、元のIPヘッダーごと暗号化し、新しいIPヘッダーを付ける方式。",
+    desc: "サイト間VPNで使う。外からは、だれとだれの通信かがわからない。" },
+  transportmode: { term: "トランスポートモード", en: "Transport Mode", reading: "とらんすぽーともーど", ref: "9-2",
+    short: "IPsecで、元のIPヘッダーを残し、データだけを暗号化する方式。",
+    desc: "機器どうしの直接の通信や、GRE over IPsec で使う。" },
   gre: { term: "GRE", en: "Generic Routing Encapsulation", reading: "じーあーるいー", ref: "9-2",
     short: "パケットを包んで運ぶシンプルなトンネル。暗号化はしない。",
     desc: "マルチキャストも運べるので、IPsecと組み合わせて「GRE over IPsec」として使うことが多い。" },
@@ -1101,7 +1107,15 @@ window.GLOSSARY = {
     desc: "パスワード・鍵・コミュニティ名・個人情報は生成AIに渡さない。必要なら伏せ字にしてから渡す。" },
   ai: { term: "AI（人工知能）", en: "Artificial Intelligence", reading: "えーあい", ref: "10-3",
     short: "人のように学んだり、判断したり、文章を作ったりするコンピューターの技術。",
-    desc: "ネットワーク運用では、ログの分析、いつもと違う動きの発見、作業の下書きなどに使われる。" }
+    desc: "ネットワーク運用では、ログの分析、いつもと違う動きの発見、作業の下書きなどに使われる。" },
+
+  /* ---------- 11-1 障害対応の進め方 ---------- */
+  isolation: { term: "切り分け", en: "Fault Isolation", reading: "きりわけ", ref: "11-1",
+    short: "正常な部分を1つずつ確かめて、問題のある場所をせまくしていくこと。",
+    desc: "「1台だけか、全員か」で範囲をしぼり、下の層から順に調べるのが基本。" },
+  rollback: { term: "切り戻し", en: "Rollback", reading: "きりもどし", ref: "11-1",
+    short: "変更でうまくいかなかったとき、変更する前の状態に戻すこと。",
+    desc: "作業の前に、戻す手順を用意しておく。" }
 };
 
 /* ---------------------------------------------------------
