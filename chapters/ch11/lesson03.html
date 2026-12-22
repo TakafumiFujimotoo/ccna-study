@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11-3 障害ドリル② ルーターとサービス | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="11-3">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第11章 障害対応と総仕上げ</span><span class="badge">レッスン 11-3</span><span class="badge">⏱ 約25分</span><span class="badge">出力の読み取り</span></div>
+<h1>11-3 障害ドリル② ルーターとサービス</h1>
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>ルーティングの障害を、表とネイバーから見つけられる</li>
+    <li>DHCP・NAT・DNS・ACLの間違いを、設定から見つけられる</li>
+    <li>行きだけでなく、帰りの道も確かめられる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>後半はルーターとサービスです。設定が長くても、<b>症状に関係する行だけ</b>を拾って読めば大丈夫です。</p></div>
+
+<h2>よくある原因と、確かめ方</h2>
+<div class="table-wrap"><table>
+<tr><th>症状</th><th>よくある原因</th><th>確かめるコマンド</th></tr>
+<tr><td>別ネットワークへ通信できない</td><td>行きか帰りのルートがない、ネクストホップの間違い</td><td><code>show ip route</code>（両端で）</td></tr>
+<tr><td>OSPFのネイバーが出ない</td><td>エリア番号、Hello/Dead、マスク、passive-interface の間違い</td><td><code>show ip ospf interface</code>、<code>show ip protocols</code></td></tr>
+<tr><td>OSPFが EXSTART で止まる</td><td>両端のMTUが違う</td><td><code>show interfaces</code></td></tr>
+<tr><td>予備のルートがいつも使われる</td><td>フローティングスタティックのADが小さすぎる</td><td><code>show ip route</code></td></tr>
+<tr><td>PCが 169.254.x.x になる</td><td>プールの間違い・アドレス切れ、helper-address 忘れ</td><td><code>show ip dhcp pool</code>、<code>show ip dhcp binding</code></td></tr>
+<tr><td>DHCPで取れるが外に出られない</td><td>プールの default-router の間違い</td><td>PCの <code>ipconfig</code></td></tr>
+<tr><td>NATで変換されない</td><td>inside/outside の逆、ACLの範囲違い、overload 忘れ</td><td><code>show ip nat translations</code>、<code>show ip nat statistics</code></td></tr>
+<tr><td>ACLを付けたら全部止まった</td><td>最後の見えない deny any</td><td><code>show access-lists</code>（一致した数を見る）</td></tr>
+<tr><td>名前でだけ開けない</td><td>DNSサーバーの指定、レコードの間違い</td><td><code>nslookup</code></td></tr>
+</table></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>帰りの道</dt><dd>pingは、返事が戻ってきて初めて成功になる。相手側のルーターにも、こちらのネットワークへのルートが必要。</dd>
+</dl></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>OSPFで一致が必要：<b>エリア・Hello/Dead・サブネット</b>。プロセスIDは違ってよい。<b>ルーターIDは重なるとだめ</b></li>
+  <li>DHCPリレーは、<b>PCのいる側</b>のインターフェースに付ける</li>
+  <li>拡張ACLは「送信元 → 宛先」の順。逆に書くと一致しない</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="11-3"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+</body>
+</html>

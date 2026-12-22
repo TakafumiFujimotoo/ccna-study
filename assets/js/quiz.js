@@ -38,6 +38,7 @@
     card.className = "q-card";
     var dom = (window.COURSE && COURSE.domains[q.domain]) ? COURSE.domains[q.domain].short : "";
     var typeLabel = { single: "1つ選択", multi: "複数選択", order: "並べ替え", input: "入力" }[q.type] || "";
+    if (opts.exam) dom = "";          // 模擬試験では、分野・ヒント・解説を見せない
     var h = '<div class="q-head"><span class="q-num">Q' + num + "</span>" +
       '<span class="badge">' + typeLabel + "</span>" + (dom ? '<span class="badge blue">' + esc(dom) + "</span>" : "") +
       (opts.showSource && q.set ? '<span class="badge">出題：' + esc(q.set) + "</span>" : "") + "</div>";
@@ -61,10 +62,10 @@
     } else if (q.type === "input") {
       h += '<input class="q-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(q.placeholder || "ここに入力") + '">';
     }
-    h += '<div class="q-actions"><button type="button" class="btn primary q-check">答え合わせ</button>' +
-      (q.hint ? '<button type="button" class="btn small q-hintbtn">💡 ヒント</button>' : "") +
+    h += '<div class="q-actions"><button type="button" class="btn primary q-check">' + (opts.exam ? "回答して次へ" : "答え合わせ") + "</button>" +
+      (q.hint && !opts.exam ? '<button type="button" class="btn small q-hintbtn">💡 ヒント</button>' : "") +
       (q.type === "order" ? '<button type="button" class="btn small q-reset">やり直す</button>' : "") + "</div>";
-    if (q.hint) h += '<div class="q-hint">💡 ' + fmt(q.hint) + "</div>";
+    if (q.hint && !opts.exam) h += '<div class="q-hint">💡 ' + fmt(q.hint) + "</div>";
     h += '<div class="q-feedback"></div>';
     card.innerHTML = h;
 
@@ -98,7 +99,7 @@
 
     var hb = card.querySelector(".q-hintbtn");
     if (hb) hb.addEventListener("click", function () { card.querySelector(".q-hint").classList.toggle("show"); });
-    if (window.App && App.autoLink) App.autoLink(card.querySelector(".q-text"));
+    if (window.App && App.autoLink && !opts.exam) App.autoLink(card.querySelector(".q-text"));
 
     var inputEl = card.querySelector(".q-input");
     if (inputEl) inputEl.addEventListener("keydown", function (e) { if (e.key === "Enter") card.querySelector(".q-check").click(); });
@@ -130,7 +131,13 @@
       if (empty) {
         var fb0 = card.querySelector(".q-feedback");
         fb0.className = "q-feedback show ng";
-        fb0.innerHTML = q.type === "order" ? "すべての項目を並べてから押してください。" : "答えを選ぶ（入力する）と答え合わせができます。";
+        fb0.innerHTML = q.type === "order" ? "すべての項目を並べてから押してください。" : "答えを選ぶ（入力する）と" + (opts.exam ? "次に進めます。" : "答え合わせができます。");
+        return;
+      }
+      if (opts.exam) {
+        card.classList.add("answered");
+        if (window.Store) Store.recordAnswer(q, correct);
+        onAnswered(correct, q, correctText);
         return;
       }
       card.classList.add("answered");
@@ -241,5 +248,5 @@
     });
   }
 
-  window.Quiz = { mountSet: mountSet, mountList: mountList, bank: bank, shuffle: shuffle };
+  window.Quiz = { renderQuestion: renderQuestion, fmt: fmt, refLink: refLink, mountSet: mountSet, mountList: mountList, bank: bank, shuffle: shuffle };
 })();

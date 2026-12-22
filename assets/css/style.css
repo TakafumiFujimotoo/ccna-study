@@ -702,3 +702,47 @@ a.term.chip:hover { background: #f1eaff; }
 .pbuild-out .tag { display: inline-block; font-size: .75rem; font-weight: 800; color: #fff; border-radius: 6px; padding: 0 6px; margin-right: 4px; }
 .pbuild-meter { margin-top: 10px; font-weight: 700; font-size: .92rem; }
 @media (max-width: 420px) { .pbuild-parts { grid-template-columns: 1fr; } }
+
+/* ---------- 今日やること・学習プラン・模擬試験・クラウド保存 ---------- */
+.today { border: 2px solid var(--c-primary); }
+.today-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+.today-head h2 { margin: 0; border: 0; padding: 0; }
+.today-head b { font-size: 1.3rem; color: var(--c-accent); font-variant-numeric: tabular-nums; }
+.today-week { margin: .3em 0 .6em; font-size: .92rem; color: var(--c-sub); }
+.late { color: var(--c-ng); font-weight: 700; }
+.badge.late { background: var(--c-ng-soft); }
+.today-list { list-style: none; margin: 0; padding: 0; }
+.today-list li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--c-line); }
+.today-list .tk { flex: 0 0 24px; height: 24px; margin-top: 1px; border-radius: 50%; border: 2px solid #b9b2a2; display: grid; place-items: center; font-size: .8rem; font-weight: 800; color: #fff; }
+.today-list .done .tk { background: var(--c-ok); border-color: var(--c-ok); }
+.today-list .done a { color: var(--c-sub); }
+.today-list small { display: block; color: var(--c-sub); }
+.today-time { display: grid; grid-template-columns: auto minmax(80px, 1fr); gap: 12px; align-items: center; padding-top: 10px; border-top: 1px solid var(--c-line); font-size: .92rem; }
+.coach { margin-top: 12px; background: var(--c-primary-soft); border-radius: 10px; padding: 10px 14px; font-size: .94rem; }
+.coach p { margin: .2em 0 0; white-space: pre-wrap; }
+.coach time { font-weight: 500; color: var(--c-sub); }
+.cloud-badge { margin-left: 10px; font-size: .76rem; font-weight: 700; color: #dfe6f3; white-space: nowrap; }
+.cloud-badge.offline { color: #ffd27a; }
+.cloud-badge[hidden] { display: none; }
+@media (max-width: 1000px) { .cloud-badge { margin-left: auto; font-size: .95rem; } .cloud-badge + .fs-btn { margin-left: 8px; } .cloud-badge[hidden] + .fs-btn { margin-left: auto; } }
+/* スマホでは雲のマークだけにする（つながっていないときは色と「!」で知らせる） */
+@media (max-width: 600px) { .cloud-badge span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .cloud-badge.offline::after { content: "!"; } }
+.week { padding: 12px 18px; margin: 10px 0; }
+.week.now { border: 2px solid var(--c-primary); }
+.week summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.week .wk { flex: 0 0 7.4em; color: var(--c-sub); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.week .cnt { margin-left: auto; color: var(--c-sub); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.week .today-list { margin-top: 10px; }
+.days { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; }
+.days > div { display: flex; flex-direction: column; justify-content: flex-end; height: 150px; text-align: center; font-size: .68rem; color: var(--c-sub); }
+.days em { font-style: normal; font-variant-numeric: tabular-nums; }
+.days i { flex: 0 1 auto; background: var(--c-primary); border-radius: 4px 4px 0 0; min-height: 2px; }
+.days .ok i { background: var(--c-ok); }
+.days span { flex: none; border-top: 1px solid var(--c-line); padding-top: 2px; white-space: nowrap; }
+@media (max-width: 600px) { .days span { font-size: .55rem; } .days { gap: 2px; } }
+.mk-sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 1em 0; }
+.mk-sizes .card { margin: 0; border: 2px solid var(--c-line); font: inherit; color: inherit; text-align: left; cursor: pointer; display: grid; gap: 2px; }
+.mk-sizes .card:hover, .mk-sizes .card:focus-visible { border-color: var(--c-primary); }
+.mk-sizes b { font-size: 1.15rem; } .mk-sizes small { color: var(--c-sub); }
+.mk-bar { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; position: sticky; top: calc(var(--header-h) + 4px); z-index: 20; background: var(--c-bg); padding: 8px 0; font-variant-numeric: tabular-nums; font-weight: 700; }
+#mk-time.low { color: var(--c-ng); }

@@ -1,7 +1,8 @@
 /* =========================================================
    app.js  サイト全体の共通処理
    ---------------------------------------------------------
-   1. Store   … 学習記録をブラウザ（localStorage）に保存・読み出し
+   1. Store   … 学習記録をブラウザ（localStorage）に保存・読み出し（計算は core.js）
+   1b. Cloud  … クラウド版で開いたとき、記録を外側のページと受け渡し
    2. 画面の枠（ヘッダー・目次メニュー）を自動で作る
    3. 用語リンク（ポップアップと用語集へのリンク）
    4. レッスン完了ボタンと前後ページへのリンク
@@ -14,34 +15,48 @@
   var KEY = "ccna-study-v1";
 
   /* ---------- 1. Store（学習記録） ---------- */
+  var DEV = (function () {            // 端末の目印（日ごとの記録を端末別に数えるため。個人情報ではない）
+    var v = null;
+    try { v = localStorage.getItem("ccna-dev"); } catch (e) {}
+    if (!v) { v = "d" + Math.random().toString(36).slice(2, 8); try { localStorage.setItem("ccna-dev", v); } catch (e) {} }
+    return v;
+  })();
   var Store = {
     data: null,
     load: function () {
       if (this.data) return this.data;
       var d = null;
       try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; }
-      if (!d || typeof d !== "object") d = {};
-      d.completed = d.completed || {};
-      d.quiz = d.quiz || {};
-      d.last = d.last || null;
-      this.data = d;
-      return d;
+      this.data = Core.norm(d);
+      return this.data;
     },
-    save: function () {
+    /* quiet：学習時間だけの更新（クラウドへはまとめて送る） */
+    save: function (quiet) {
       try { localStorage.setItem(KEY, JSON.stringify(this.data)); }
       catch (e) { console.warn("保存できませんでした", e); }
+      Cloud.send(quiet);
+    },
+    /* 今日の記録に足す：s=秒 q=解答 c=正解 l=完了レッスン dr=計算ドリル */
+    bump: function (o) {
+      var d = this.load(), t = Core.ymd(), x = d.days[t] = d.days[t] || {}, r = x[DEV] = x[DEV] || {};
+      for (var k in o) r[k] = (r[k] || 0) + o[k];
     },
     isComplete: function (id) { return !!this.load().completed[id]; },
     setComplete: function (id, on) {
-      var d = this.load();
-      if (on) d.completed[id] = Date.now(); else delete d.completed[id];
+      var d = this.load(), was = !!d.completed[id];
+      if (on) { d.completed[id] = Date.now(); delete d.undone[id]; if (!was) this.bump({ l: 1 }); }
+      else { d.undone[id] = Date.now(); delete d.completed[id]; }
       this.save();
     },
-    setLast: function (id) { this.load().last = id; this.save(); },
-    /* クイズの回答を記録する */
+    setLast: function (id) { var d = this.load(); d.last = id; d.lastT = Date.now(); this.save(true); },
+    /* クイズの回答を記録する（s は続けて正解した回数。復習の間隔を決めるのに使う） */
     recordAnswer: function (q, correct) {
       var d = this.load();
       var r = d.quiz[q.id] || { a: 0, c: 0 };
+      var prev = r.last === true ? (r.s || 1) : 0;
+      /* 同じ日に何度も解いても、間隔は1段しか伸ばさない */
+      var sameDay = r.t && Core.ymd(r.t) === Core.ymd();
+      r.s = correct ? (sameDay && prev ? prev : prev + 1) : 0;
       r.a += 1;
       if (correct) r.c += 1;
       r.last = !!correct;
@@ -49,23 +64,77 @@
       r.d = q.domain || "f";
       r.ch = q.chapter || "";
       d.quiz[q.id] = r;
+      this.bump({ q: 1, c: correct ? 1 : 0 });
       this.save();
     },
+    addMock: function (m) { this.load().mocks.push(m); this.save(); },
     /* 最後に間違えた問題のID一覧（復習モード用） */
-    wrongIds: function () {
-      var q = this.load().quiz, out = [];
-      for (var k in q) if (q.hasOwnProperty(k) && q[k].last === false) out.push(k);
-      return out;
-    },
-    reset: function () { this.data = { completed: {}, quiz: {}, last: null }; this.save(); },
+    wrongIds: function () { return Core.wrongIds(this.load()); },
+    dueIds: function () { return Core.dueIds(this.load()); },
+    reset: function () { this.data = Core.norm({ resetAt: Date.now() }); this.save(); },
     exportText: function () { return JSON.stringify(this.load()); },
+    /* 読み込んだ記録は、いまの記録とまとめる（上書きしない） */
     importText: function (txt) {
       var d = JSON.parse(txt);
       if (!d || typeof d !== "object" || !d.completed || !d.quiz) throw new Error("形式が違います");
-      this.data = d; this.save();
+      this.data = Core.merge(this.load(), d); this.save();
     }
   };
   window.Store = Store;
+
+  /* ---------- 1b. クラウド保存 ----------
+     クラウド版（cloud/index.html）の中で開かれたときだけ働く。
+     保存そのものは外側のページが行い、ここは記録の受け渡しだけをする。
+     ふつうに開いたとき（GitHub Pages・ファイル）は、何も送らない。 */
+  var Cloud = {
+    on: false, status: "local", coach: null,
+    target: location.origin && location.origin !== "null" ? location.origin : "*",
+    post: function (m) { try { window.parent.postMessage(m, this.target); } catch (e) {} },
+    send: function (quiet) { if (this.on) this.post({ type: "ccna:save", state: Store.data, quiet: !!quiet }); },
+    start: function () {
+      if (window.parent === window) return;
+      var me = this;
+      window.addEventListener("message", function (ev) {
+        if (ev.source !== window.parent || !ev.data || typeof ev.data.type !== "string") return;
+        var m = ev.data;
+        if (m.type === "ccna:state") {
+          var first = !me.on, before = Core.stable(Store.load());
+          me.on = true;
+          var merged = Core.merge(Store.load(), m.state), after = Core.stable(merged);
+          if (after !== before) {
+            Store.data = merged;
+            try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch (e) {}
+          }
+          if (first && after !== Core.stable(Core.norm(m.state))) me.send();
+          if (m.coach !== undefined) me.coach = m.coach;
+          if (m.status) me.status = m.status;
+          showCloud();
+          if (after !== before || m.coach !== undefined) document.dispatchEvent(new Event("store:remote"));
+        } else if (m.type === "ccna:status") { me.status = m.status; showCloud(); }
+      });
+      this.post({ type: "ccna:hello", page: location.pathname });
+    }
+  };
+  window.Cloud = Cloud;
+  var CLOUD_LABEL = { local: "この端末に保存", connecting: "接続中", saving: "保存中", saved: "保存済み", offline: "未接続" };
+  function showCloud() {
+    var b = document.querySelector(".cloud-badge");
+    if (!b) return;
+    b.hidden = !Cloud.on;
+    b.innerHTML = '☁<span> ' + (CLOUD_LABEL[Cloud.status] || "") + "</span>";
+    b.className = "cloud-badge " + Cloud.status;
+    b.title = Cloud.status === "offline" ? "この端末には保存しています。つながったら自動で送ります。" : "学習記録はクラウドに保存され、PCとスマホで共有されます。";
+  }
+
+  /* 学習時間：画面を開いていて、3分以内に操作があったときだけ数える */
+  function trackTime() {
+    var last = Date.now(), STEP = 20;
+    ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (e) { window.addEventListener(e, function () { last = Date.now(); }, { passive: true }); });
+    setInterval(function () {
+      if (document.hidden || Date.now() - last > 180000) return;
+      Store.bump({ s: STEP }); Store.save(true);
+    }, STEP * 1000);
+  }
 
   /* ---------- 便利関数 ---------- */
   function esc(s) {
@@ -133,10 +202,13 @@
       '<span class="logo-text">CCNA やさしい図解ラボ<small>ネットワーク路線図で学ぶ</small></span></a>' +
       '<nav class="top-links">' +
         topLink("index.html", "ホーム", page === "home") +
-        topLink("glossary.html", "用語集", page === "glossary") +
+        topLink("plan.html", "計画", page === "plan") +
         topLink("review.html", "復習", page === "review") +
+        topLink("mock.html", "模試", page === "mock") +
         topLink("progress.html", "成績", page === "progress") +
+        topLink("glossary.html", "用語集", page === "glossary") +
       "</nav>" +
+      '<span class="cloud-badge" hidden></span>' +
       '<button type="button" class="fs-btn">あA</button>';
 
     var layout = el("div", { "class": "layout" });
@@ -174,9 +246,11 @@
     var p = overallProgress();
     var h = '<div class="side-links mobile-only">' +
       '<a href="' + ROOT + 'index.html">🏠 ホーム</a>' +
-      '<a href="' + ROOT + 'glossary.html">📖 用語集</a>' +
+      '<a href="' + ROOT + 'plan.html">🗓️ 学習プラン</a>' +
       '<a href="' + ROOT + 'review.html">🔁 復習モード</a>' +
-      '<a href="' + ROOT + 'progress.html">📊 成績・苦手分野</a></div>';
+      '<a href="' + ROOT + 'mock.html">🎓 模擬試験</a>' +
+      '<a href="' + ROOT + 'progress.html">📊 成績・苦手分野</a>' +
+      '<a href="' + ROOT + 'glossary.html">📖 用語集</a></div>';
     h += '<div class="side-title">全体の進み具合 ' + p.done + " / " + p.total + "（" + p.pct + "%）</div>" +
       '<div class="progress thin" style="margin:0 8px 10px"><div style="width:' + p.pct + '%"></div></div>';
     h += '<div class="side-title">目次</div>';
@@ -441,6 +515,7 @@
         });
       };
       render();
+      document.addEventListener("store:remote", render);
     }
 
     var pager = document.getElementById("pager");
@@ -453,6 +528,8 @@
         h += '<a class="next" href="' + ROOT + next.l.file + '"><small>次のレッスン →</small>' + next.l.id + " " + esc(next.l.title) + "</a>";
       } else if (info.ch.test) {
         h += '<a class="next" href="' + ROOT + info.ch.test + '"><small>次へ →</small>📝 第' + info.ch.no + "章 章末テスト</a>";
+      } else {
+        h += '<a class="next" href="' + ROOT + 'mock.html"><small>次へ →</small>🎓 模擬試験で総仕上げ</a>';
       }
       pager.className = "pager";
       pager.innerHTML = h;
@@ -588,6 +665,13 @@
     setupTabs();
     setupPT();
     setupQuizzes();
+    showCloud();
+    document.addEventListener("store:remote", function () {
+      var side = document.querySelector(".sidebar");
+      if (side && !document.body.classList.contains("nav-open")) { var y = side.scrollTop; side.innerHTML = sidebarHtml(); side.scrollTop = y; }
+    });
     document.dispatchEvent(new Event("app:ready"));
+    Cloud.start();
+    trackTime();
   });
 })();

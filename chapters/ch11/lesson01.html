@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11-1 障害対応の進め方 | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="11-1">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第11章 障害対応と総仕上げ</span><span class="badge">レッスン 11-1</span><span class="badge">⏱ 約20分</span><span class="badge">図解</span></div>
+<h1>11-1 障害対応の進め方</h1>
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>障害対応の6つの手順を、順番に言える</li>
+    <li>「だれが・どこまで」で、問題の範囲をしぼれる</li>
+    <li>症状を見て、最初に打つコマンドを選べる</li>
+  </ul>
+</div>
+
+<div class="talk"><p>v2.0の29項目のうち<b>8項目</b>は、「障害を見つけて直す」内容です。知識はもう第1〜10章でそろっています。この章では、それを<b>使う順番</b>を練習しましょう。</p></div>
+
+<div class="box analogy"><span class="box-label">たとえ話</span>
+<p>部屋の明かりがつかないとき、いきなり電球を買いに行く前に、<b>ほかの部屋はつくか</b>を見ますよね。ほかもつかなければブレーカー、ここだけなら電球かスイッチ。ネットワークの障害も同じで、<b>まず範囲を確かめると、調べる場所が半分以下になります</b>。</p></div>
+
+<h2>障害対応の6つの手順</h2>
+<figure class="figure">
+<svg viewBox="0 0 360 330" role="img" aria-label="障害対応の手順。症状を聞く、範囲をしぼる、下の層から調べる、原因を1つ決めて直す、直ったか確かめる、記録する。直っていなければ範囲をしぼるに戻る" class="svg-text">
+  <g fill="#fffdf8" stroke="#1f3a6e" stroke-width="2">
+    <rect x="70" y="8" width="220" height="38" rx="10"/><rect x="70" y="62" width="220" height="38" rx="10"/><rect x="70" y="116" width="220" height="38" rx="10"/>
+    <rect x="70" y="170" width="220" height="38" rx="10"/><rect x="70" y="224" width="220" height="38" rx="10"/><rect x="70" y="278" width="220" height="38" rx="10"/>
+  </g>
+  <g font-size="13.5" font-weight="700" text-anchor="middle" fill="#23262d">
+    <text x="180" y="32">① 症状を聞く</text><text x="180" y="86">② 範囲をしぼる</text><text x="180" y="140">③ 下の層から調べる</text>
+    <text x="180" y="194">④ 原因を1つ決めて直す</text><text x="180" y="248">⑤ 直ったか確かめる</text><text x="180" y="302">⑥ 記録する</text>
+  </g>
+  <g stroke="#64748b" stroke-width="2.5" fill="none"><path d="M180 46V60M180 100V114M180 154V168M180 208V222M180 262V276"/></g>
+  <path d="M290 243H330V81H294" stroke="#e0533d" stroke-width="2.5" fill="none" stroke-dasharray="6 4"/><path d="M302 75l-10 6 10 6z" fill="#e0533d"/>
+  <text x="326" y="58" font-size="12" text-anchor="middle" fill="#c2410c" font-weight="700">直らない</text>
+</svg>
+<figcaption>図：直らなければ、変更を元に戻してから②に戻る</figcaption>
+</figure>
+<div class="table-wrap"><table>
+<tr><th>手順</th><th>すること</th><th>大事な点</th></tr>
+<tr><td>① 症状を聞く</td><td>いつから、だれが、何をするとどうなるか</td><td>直前に<b>変えたもの</b>がないかも聞く</td></tr>
+<tr><td>② 範囲をしぼる</td><td>1台だけか、VLAN全体か、全員か</td><td>使えている人と比べる</td></tr>
+<tr><td>③ 下の層から調べる</td><td>L1（ケーブル・ポート）→ L2（VLAN）→ L3（IP・ルート）→ サービス（DNSなど）</td><td><code>show</code> と <code>ping</code> で事実を集める</td></tr>
+<tr><td>④ 原因を1つ決めて直す</td><td>いちばんあやしいものを<b>1つだけ</b>変える</td><td>同時に2つ変えると、どちらが効いたかわからない</td></tr>
+<tr><td>⑤ 直ったか確かめる</td><td>最初の症状と同じ操作をしてもらう</td><td>ほかに影響が出ていないかも見る</td></tr>
+<tr><td>⑥ 記録する</td><td>原因、直し方、次に防ぐ方法を書く</td><td>同じ障害のときに役立つ</td></tr>
+</table></div>
+
+<h2>範囲から、調べる場所を決める</h2>
+<div class="table-wrap"><table>
+<tr><th>だれが困っているか</th><th>あやしい場所</th><th>最初に見るもの</th></tr>
+<tr><td>PC1台だけ</td><td>そのPCの設定、ケーブル、つながるポート</td><td>PCの <code>ipconfig</code>、<code>show interfaces status</code></td></tr>
+<tr><td>同じVLANの全員</td><td>VLAN、SVI、DHCPのプール</td><td><code>show vlan brief</code>、<code>show ip interface brief</code></td></tr>
+<tr><td>1つのフロア（スイッチ1台分）</td><td>スイッチ間の線、トランク、EtherChannel</td><td><code>show interfaces trunk</code>、<code>show etherchannel summary</code></td></tr>
+<tr><td>別の拠点とだけ通信できない</td><td>ルート、OSPFのネイバー、ACL</td><td><code>show ip route</code>、<code>show ip ospf neighbor</code></td></tr>
+<tr><td>全員がインターネットだけ使えない</td><td>デフォルトルート、NAT、回線</td><td><code>show ip route</code>、<code>show ip nat translations</code></td></tr>
+<tr><td>IPアドレスなら開けるが、名前では開けない</td><td>DNS</td><td><code>nslookup</code></td></tr>
+</table></div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>切り分け</dt><dd>「ここまでは正常」を1つずつ確かめて、問題のある場所をせまくしていくこと。</dd>
+  <dt>切り戻し</dt><dd>変更して直らなかったとき、変更する前の状態に戻すこと。</dd>
+</dl></div>
+
+<h2>pingで場所を見つける</h2>
+<p>PCから遠くへ通信できないときは、<b>近い順に</b> ping します。最初に失敗したところの手前までは正常です。</p>
+<div class="table-wrap"><table>
+<tr><th>ping先</th><th>成功したらわかること</th><th>失敗したら疑うもの</th></tr>
+<tr><td>127.0.0.1</td><td>PCの中のTCP/IPは動いている</td><td>PC自身の不具合</td></tr>
+<tr><td>デフォルトゲートウェイ</td><td>ケーブル・VLAN・PCのIPは正常</td><td>ポート、VLAN、IPとマスク、SVI</td></tr>
+<tr><td>相手のネットワークのルーター</td><td>行きと帰りの道がある</td><td>ルート、OSPF、ACL</td></tr>
+<tr><td>相手のサーバー</td><td>IPの通信はできている</td><td>サーバーの設定、ファイアウォール</td></tr>
+<tr><td>サーバーの名前</td><td>名前解決もできている</td><td>DNS</td></tr>
+</table></div>
+
+<div class="box caution"><span class="box-label">pingが失敗しても、故障とは限らない</span>
+<p>ファイアウォールやACLがICMPだけを止めていることがあります。Webなら、ブラウザで開けるかも合わせて確かめます。</p></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li><b>1台だけ</b>ならPCとポート、<b>VLAN全体</b>ならVLAN・SVI・DHCP、<b>別ネットワークだけ</b>ならルートとACL</li>
+  <li>出力の問題は、<b>正常なときとの違い</b>を1つ見つける</li>
+  <li><code>169.254.x.x</code> はDHCP、<code>administratively down</code> は no shutdown 忘れ、<code>err-disabled</code> は保護機能</li>
+</ul></div>
+
+<div class="box summary"><span class="box-label">まとめ</span>
+<ul>
+  <li>調べる前に、だれが・どこまで困っているかを確かめる</li>
+  <li>下の層から順に、事実を集める</li>
+  <li>変えるのは1つずつ。直らなければ元に戻す</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="11-1"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+</body>
+</html>

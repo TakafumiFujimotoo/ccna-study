@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11-2 障害ドリル① PCとスイッチ | CCNA やさしい図解ラボ</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-page="lesson" data-lesson="11-2">
+<main class="content"><div class="content-inner">
+
+<div class="lesson-meta"><span class="badge blue">第11章 障害対応と総仕上げ</span><span class="badge">レッスン 11-2</span><span class="badge">⏱ 約25分</span><span class="badge">出力の読み取り</span></div>
+<h1>11-2 障害ドリル① PCとスイッチ</h1>
+<div class="goals">
+  <h2>このレッスンのゴール</h2>
+  <ul>
+    <li>PCの設定の出力から、間違いを見つけられる</li>
+    <li>VLAN・トランク・EtherChannelの不一致を見つけられる</li>
+    <li>ポートの状態から、原因を言える</li>
+  </ul>
+</div>
+
+<div class="talk"><p>ここからは実戦です。出力を見て、原因を1つに決めましょう。答えを選ぶ前に、「<b>正常ならどう表示されるか</b>」を思い出すのがコツです。</p></div>
+
+<h2>よくある原因と、出力での見え方</h2>
+<div class="table-wrap"><table>
+<tr><th>原因</th><th>どこに、どう出るか</th><th>直し方</th></tr>
+<tr><td>no shutdown 忘れ</td><td><code>administratively down</code></td><td><code>no shutdown</code></td></tr>
+<tr><td>ケーブル抜け・相手の電源オフ</td><td><code>down/down</code>、<code>notconnect</code></td><td>物理的な接続を確かめる</td></tr>
+<tr><td>デュプレックスの不一致</td><td>up のまま <code>late collision</code> やCRCが増える</td><td>両側を auto にそろえる</td></tr>
+<tr><td>ポートのVLAN間違い</td><td><code>show vlan brief</code> で別のVLANにいる</td><td><code>switchport access vlan N</code></td></tr>
+<tr><td>VLANを作り忘れ</td><td><code>show vlan brief</code> に番号がない</td><td><code>vlan N</code> で作る</td></tr>
+<tr><td>トランクで許可していない</td><td><code>show interfaces trunk</code> の allowed に番号がない</td><td><code>switchport trunk allowed vlan add N</code></td></tr>
+<tr><td>ネイティブVLANの不一致</td><td>両端の Native vlan の数字が違う</td><td>同じ番号にそろえる</td></tr>
+<tr><td>EtherChannelの設定違い</td><td>フラグが <code>(P)</code> でなく <code>(s)</code> や <code>(I)</code></td><td>速度・モード・VLANをそろえる</td></tr>
+<tr><td>保護機能が止めた</td><td><code>err-disabled</code></td><td>原因を外して <code>shutdown</code> → <code>no shutdown</code></td></tr>
+<tr><td>ゲートウェイの間違い</td><td><code>ipconfig</code> で別のサブネットの値</td><td>正しいアドレスに直す</td></tr>
+</table></div>
+
+<div class="box caution"><span class="box-label">トランクの設定で多い事故</span>
+<p><code>add</code> を付けずに <code>switchport trunk allowed vlan 30</code> と打つと、<b>VLAN 30だけ</b>になり、それまで通っていたVLANが全部止まります。追加するときは必ず <code>add</code> を付けます。</p></div>
+
+<div class="box exam-point"><span class="box-label">試験のツボ</span>
+<ul>
+  <li>同じスイッチのPC同士は通信でき、別のスイッチのPCとだけ通信できない → <b>トランク</b>を見る</li>
+  <li>EtherChannelのフラグ：<b>P</b>＝束に入っている、<b>s</b>＝設定違いで停止、<b>I</b>＝束にならず単独</li>
+</ul></div>
+
+<h2 id="quiz">確認クイズ</h2>
+<div class="quiz" data-set="11-2"></div>
+
+<div id="lesson-complete"></div>
+<nav id="pager"></nav>
+
+</div></main>
+
+<script src="../../data/course.js"></script>
+<script src="../../data/glossary.js"></script>
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/app.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+</body>
+</html>
