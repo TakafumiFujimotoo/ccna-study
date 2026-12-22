@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>7-1 OSPFの考え方 | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="7-1">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-1</span><span class="badge">⏱ 約20分</span></div>
+<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-1</span><span class="badge">約20分</span></div>
 <h1>7-1 OSPFの考え方</h1>
 
 <div class="goals">
@@ -36,31 +40,31 @@
 
 <h2>OSPFが道を決めるまで</h2>
 <div class="anim" id="anim-ospf">
-  <div class="anim-head">アニメーション：地図を共有して最短の道を計算</div>
+  <div class="anim-head">地図を共有して最短の道を計算</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 250" role="img" aria-label="4台のルーターがLSAを配り合って同じ地図を持ち、R1がR4のLANへの最短経路をR2経由と計算するアニメーション" class="svg-text">
-    <g stroke="#94a3b8" stroke-width="4">
+    <g stroke="#a79fb8" stroke-width="4">
       <line x1="66" y1="112" x2="152" y2="56"/><line x1="208" y1="56" x2="294" y2="112"/>
       <line x1="66" y1="136" x2="152" y2="190"/><line x1="208" y1="190" x2="294" y2="136"/>
     </g>
-    <path id="os-path" d="M66 112 L152 56 M208 56 L294 112" stroke="#2e8b57" stroke-width="8" stroke-linecap="round" opacity=".85"/>
+    <path id="os-path" d="M66 112 L152 56 M208 56 L294 112" stroke="#1b7a5c" stroke-width="8" stroke-linecap="round" opacity=".85"/>
     <use href="#ic-router" x="10" y="104" width="56" height="40"/>
     <use href="#ic-router" x="152" y="30" width="56" height="40"/>
     <use href="#ic-router" x="152" y="172" width="56" height="40"/>
     <use href="#ic-router" x="294" y="104" width="56" height="40"/>
     <g font-size="13" font-weight="700" text-anchor="middle"><text x="38" y="160">R1</text><text x="180" y="22">R2</text><text x="180" y="230">R3</text><text x="322" y="160">R4</text></g>
-    <g font-size="13" font-weight="800" fill="#c2410c" text-anchor="middle">
+    <g font-size="13" font-weight="800" fill="#bf4a22" text-anchor="middle">
       <text x="96" y="76">1</text><text x="264" y="76">1</text><text x="96" y="178">1</text><text x="264" y="178">10</text>
     </g>
-    <path d="M322 160 V178 H350" stroke="#334155" stroke-width="2" fill="none"/>
-    <text x="300" y="194" font-size="12" fill="#0f3d91" font-weight="700">LAN</text>
+    <path d="M322 160 V178 H350" stroke="#2c2540" stroke-width="2" fill="none"/>
+    <text x="300" y="194" font-size="12" fill="#6440b8" font-weight="700">LAN</text>
     <g id="os-lsa" font-size="16" text-anchor="middle">
       <text x="110" y="100">✉️</text><text x="250" y="100">✉️</text><text x="110" y="160">✉️</text><text x="250" y="160">✉️</text>
     </g>
     <g id="os-map" font-size="16" text-anchor="middle">
-      <text x="72" y="104">🗺️</text><text x="214" y="30">🗺️</text><text x="214" y="214">🗺️</text><text x="352" y="104">🗺️</text>
+      <text x="66" y="98">地図</text><text x="214" y="30">地図</text><text x="214" y="214">地図</text><text x="336" y="98">地図</text>
     </g>
-    <g id="os-calc"><rect x="96" y="112" width="168" height="26" rx="6" fill="#fff" stroke="#2e8b57" stroke-width="2"/>
+    <g id="os-calc"><rect x="96" y="112" width="168" height="26" rx="6" fill="#fff" stroke="#1b7a5c" stroke-width="2"/>
       <text x="180" y="130" font-size="13" text-anchor="middle" font-weight="700">R2経由 2 ／ R3経由 11</text></g>
   </svg>
   </div>
@@ -131,6 +135,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

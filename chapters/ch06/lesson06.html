@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>6-6 Packet Tracer演習：静的ルーティング | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="6-6">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第6章 ルーティングの基本</span><span class="badge">レッスン 6-6</span><span class="badge">⏱ 約30分</span><span class="badge">Packet Tracer演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第6章 ルーティングの基本</span><span class="badge">レッスン 6-6</span><span class="badge">約30分</span><span class="badge">Packet Tracer演習</span></div>
 <h1>6-6 Packet Tracer演習：静的ルーティング</h1>
 
 <div class="goals">
@@ -23,12 +27,12 @@
 
 <div class="talk"><p>いよいよ、はじめての Packet Tracer 演習です！ 第6章で学んだスタティックルートを、画面の上の「本物そっくりのルーター」に設定して、PCどうしをつなげます。目安は30分。あせらず、1ステップずつ進めましょう。</p></div>
 <div class="box caution"><span class="box-label">この演習の前に</span>
-<p>パソコンに Packet Tracer が必要です。まだの人は「<a href="../../guide/packet-tracer.html">🧪 Packet Tracerの準備</a>」を見てください。スマホで読んでいる人は、手順を確認しておき、パソコンで操作するときにこのページを開き直すと便利です（各コマンド欄の「📋 コピー」で、まとめてコピーできます）。</p></div>
+<p>パソコンに Packet Tracer が必要です。まだの人は「<a href="../../guide/packet-tracer.html">Packet Tracerの準備</a>」を見てください。スマホで読んでいる人は、手順を確認しておき、パソコンで操作するときにこのページを開き直すと便利です（各コマンド欄の「コピー」で、まとめてコピーできます）。</p></div>
 
 <h2>完成構成図</h2>
 <figure class="figure">
 <svg viewBox="0 0 360 230" role="img" aria-label="PC1、SW1、R1、R2、SW2、PC2の順につながった完成構成図。各ポート番号とIPアドレス付き" class="svg-text">
-  <path d="M40 118 V96 M72 78 H96 M152 78 H208 M264 78 H288 M320 96 V118" stroke="#334155" stroke-width="3"/>
+  <path d="M40 118 V96 M72 78 H96 M152 78 H208 M264 78 H288 M320 96 V118" stroke="#2c2540" stroke-width="3"/>
   <use href="#ic-switch" x="16" y="56" width="56" height="40"/>
   <use href="#ic-router" x="96" y="58" width="56" height="40"/>
   <use href="#ic-router" x="208" y="58" width="56" height="40"/>
@@ -39,15 +43,15 @@
     <text x="44" y="50">SW1</text><text x="124" y="50">R1</text><text x="236" y="50">R2</text><text x="316" y="50">SW2</text>
     <text x="42" y="170">PC1</text><text x="320" y="170">PC2</text>
   </g>
-  <g font-size="11" fill="#c2410c" text-anchor="middle">
+  <g font-size="11" fill="#bf4a22" text-anchor="middle">
     <text x="84" y="72">G0/0</text><text x="166" y="72">G0/1</text><text x="194" y="72">G0/1</text><text x="276" y="72">G0/0</text>
   </g>
-  <g font-size="12" fill="#0f3d91" text-anchor="middle">
+  <g font-size="12" fill="#6440b8" text-anchor="middle">
     <text x="180" y="98">10.0.12.0/30</text><text x="180" y="114">2001:db8:12::/64</text>
   </g>
-  <rect x="4" y="180" width="170" height="44" rx="8" fill="#e6ecf6"/>
-  <rect x="186" y="180" width="170" height="44" rx="8" fill="#e6ecf6"/>
-  <g font-size="12" text-anchor="middle" fill="#0f3d91" font-weight="700">
+  <rect x="4" y="180" width="170" height="44" rx="8" fill="#e9e1fb"/>
+  <rect x="186" y="180" width="170" height="44" rx="8" fill="#e9e1fb"/>
+  <g font-size="12" text-anchor="middle" fill="#6440b8" font-weight="700">
     <text x="89" y="198">LAN1 192.168.1.0/24</text><text x="89" y="216">2001:db8:1::/64</text>
     <text x="271" y="198">LAN2 192.168.2.0/24</text><text x="271" y="216">2001:db8:2::/64</text>
   </g>
@@ -252,6 +256,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

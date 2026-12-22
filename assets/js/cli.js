@@ -17,6 +17,7 @@
    ========================================================= */
 (function () {
   "use strict";
+  var ic = function (n) { return Zupen.icon(n); };
   var esc = function (s) { return window.App ? App.esc(s) : String(s); };
 
   /* "g 0/1" → "g0/1" のように、インターフェース名と番号の間の空白をつめる */
@@ -63,13 +64,13 @@
       '<div class="cli-term" role="log" aria-live="polite"></div>' +
       '<div class="cli-inputrow"><span class="cli-prompt"></span>' +
       '<input class="cli-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="コマンド入力"></div>' +
-      '<div class="cli-keys"><button type="button" data-k="tab" title="入力途中の単語を補完">⇥ 補完（Tab）</button>' +
+      '<div class="cli-keys"><button type="button" data-k="tab" title="入力途中の単語を補完">補完（Tab）</button>' +
       '<button type="button" data-k="help" title="ヒントを表示">？</button>' +
-      '<button type="button" data-k="run" class="run" title="入力したコマンドを実行">実行 ⏎</button></div>' +
-      '<div class="cli-explain"><span style="color:#5b6473">コマンドを入力して Enter（スマホは「改行」「実行」）を押します。解説がここに出ます。</span></div>' +
-      '<div class="cli-bar"><button type="button" class="btn" data-c="hint">💡 ヒント</button>' +
-      '<button type="button" class="btn" data-c="answer">👀 答えを見る</button>' +
-      '<button type="button" class="btn" data-c="reset">↺ 最初から</button><span class="prog"></span></div>';
+      '<button type="button" data-k="run" class="run" title="入力したコマンドを実行">実行</button></div>' +
+      '<div class="cli-explain"><span class="note">コマンドを入力して Enter（スマホは「改行」「実行」）を押します。解説がここに出ます。</span></div>' +
+      '<div class="cli-bar"><button type="button" class="btn" data-c="hint">' + ic("hint") + 'ヒント</button>' +
+      '<button type="button" class="btn" data-c="answer">' + ic("eye") + '答えを見る</button>' +
+      '<button type="button" class="btn" data-c="reset">' + ic("first") + '最初から</button><span class="prog"></span></div>';
     var taskBox = wrap.querySelector(".cli-task"), term = wrap.querySelector(".cli-term");
     var input = wrap.querySelector(".cli-input"), pr = wrap.querySelector(".cli-prompt");
     var exBox = wrap.querySelector(".cli-explain"), prog = wrap.querySelector(".prog");
@@ -85,8 +86,8 @@
       pr.textContent = prompt;
       prog.textContent = "進み具合 " + Math.min(idx, tasks.length) + " / " + tasks.length;
       if (idx >= tasks.length) {
-        taskBox.innerHTML = '<div class="t-step">完了</div><div class="t-text">🎉 ラボ完了！ すべてのコマンドを正しく入力できました。</div>' +
-          '<div class="t-hint">「↺ 最初から」で何度でも練習できます。</div>';
+        taskBox.innerHTML = '<div class="t-step">完了</div><div class="t-text">ラボ完了！ すべてのコマンドを正しく入力できました。</div>' +
+          '<div class="t-hint">「最初から」で何度でも練習できます。</div>';
         input.disabled = true;
         if (window.Store) { var d = Store.load(); d.labs = d.labs || {}; d.labs[id] = Date.now(); Store.save(); }
         return;
@@ -98,7 +99,7 @@
       input.disabled = false;
     }
     function explain(t) {
-      var h = '<div class="ex-title">✅ ' + esc(t.cmd) + " ― 何をしたか</div>";
+      var h = '<div class="ex-title">' + esc(t.cmd) + " ― 何をしたか</div>";
       if (t.explain && t.explain.length) {
         h += "<table>";
         t.explain.forEach(function (r) { h += "<tr><td>" + esc(r[0]) + "</td><td>" + r[1] + "</td></tr>"; });
@@ -110,7 +111,7 @@
     }
     function hint() {
       var t = tasks[idx]; if (!t) return;
-      exBox.innerHTML = '<div class="ex-title">💡 ヒント</div>' + (t.hint || "コマンドを思い出してみましょう。");
+      exBox.innerHTML = '<div class="ex-title">ヒント</div>' + (t.hint || "コマンドを思い出してみましょう。");
     }
     function run(raw) {
       var line = raw.trim();
@@ -135,8 +136,8 @@
       } else {
         miss++;
         print("% Invalid input detected（入力が正しくないようです）", "err");
-        exBox.innerHTML = '<div class="ex-title" style="color:#c2410c">もう一度！</div>' +
-          (miss >= 2 ? "ヒント：" + (t.hint || "") : "スペルや、単語の間の空白を確かめてみましょう。「💡 ヒント」も使えます。");
+        exBox.innerHTML = '<div class="ex-title" >もう一度</div>' +
+          (miss >= 2 ? "ヒント：" + (t.hint || "") : "スペルや、単語の間の空白を確かめてみましょう。「ヒント」も使えます。");
       }
     }
 
@@ -160,7 +161,7 @@
       if (c === "hint") hint();
       if (c === "answer" && tasks[idx]) {
         input.value = tasks[idx].cmd;
-        exBox.innerHTML = '<div class="ex-title">👀 答え</div><code>' + esc(tasks[idx].cmd) + "</code> を入力欄に入れました。Enter で実行してみましょう。";
+        exBox.innerHTML = '<div class="ex-title">答え</div><code>' + esc(tasks[idx].cmd) + "</code> を入力欄に入れました。Enter で実行してみましょう。";
         input.focus();
       }
       if (c === "reset") start();
@@ -179,7 +180,7 @@
     function start() {
       idx = 0; prompt = cfg.prompt; term.innerHTML = "";
       if (cfg.banner) print(cfg.banner, "sys");
-      exBox.innerHTML = '<span style="color:#5b6473">コマンドを入力して Enter（スマホは「改行」「実行」）を押します。解説がここに出ます。</span>';
+      exBox.innerHTML = '<span class="note">コマンドを入力して Enter（スマホは「改行」「実行」）を押します。解説がここに出ます。</span>';
       showTask();
     }
     start();

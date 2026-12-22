@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2-7 IPv6の基礎 | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="2-7">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-7</span><span class="badge">⏱ 約20分</span><span class="badge">ドリルあり</span></div>
+<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-7</span><span class="badge">約20分</span><span class="badge">ドリルあり</span></div>
 <h1>2-7 IPv6の基礎</h1>
 
 <div class="goals">
@@ -51,25 +55,25 @@
 <figure class="figure">
 <svg viewBox="0 0 360 200" role="img" aria-label="IPv6アドレスを8つのグループに分け、前半64ビットがプレフィックス、後半64ビットがインターフェースIDであることを示す図" class="svg-text">
   <g font-family="monospace" font-size="14" text-anchor="middle" font-weight="700">
-    <rect x="4" y="14" width="40" height="30" rx="4" fill="#fde7e2"/><text x="24" y="34">2001</text>
-    <rect x="48" y="14" width="40" height="30" rx="4" fill="#fde7e2"/><text x="68" y="34">0db8</text>
-    <rect x="92" y="14" width="40" height="30" rx="4" fill="#fde7e2"/><text x="112" y="34">0001</text>
-    <rect x="136" y="14" width="40" height="30" rx="4" fill="#fde7e2"/><text x="156" y="34">0001</text>
-    <rect x="184" y="14" width="40" height="30" rx="4" fill="#dbeafe"/><text x="204" y="34">0000</text>
-    <rect x="228" y="14" width="40" height="30" rx="4" fill="#dbeafe"/><text x="248" y="34">0000</text>
-    <rect x="272" y="14" width="40" height="30" rx="4" fill="#dbeafe"/><text x="292" y="34">0000</text>
-    <rect x="316" y="14" width="40" height="30" rx="4" fill="#dbeafe"/><text x="336" y="34">0010</text>
+    <rect x="4" y="14" width="40" height="30" rx="4" fill="#fde6dd"/><text x="24" y="34">2001</text>
+    <rect x="48" y="14" width="40" height="30" rx="4" fill="#fde6dd"/><text x="68" y="34">0db8</text>
+    <rect x="92" y="14" width="40" height="30" rx="4" fill="#fde6dd"/><text x="112" y="34">0001</text>
+    <rect x="136" y="14" width="40" height="30" rx="4" fill="#fde6dd"/><text x="156" y="34">0001</text>
+    <rect x="184" y="14" width="40" height="30" rx="4" fill="#e9e1fb"/><text x="204" y="34">0000</text>
+    <rect x="228" y="14" width="40" height="30" rx="4" fill="#e9e1fb"/><text x="248" y="34">0000</text>
+    <rect x="272" y="14" width="40" height="30" rx="4" fill="#e9e1fb"/><text x="292" y="34">0000</text>
+    <rect x="316" y="14" width="40" height="30" rx="4" fill="#e9e1fb"/><text x="336" y="34">0010</text>
   </g>
-  <text x="180" y="66" font-size="13" text-anchor="middle" fill="#5b6475">1グループ＝16進数4桁＝16ビット　×8グループ＝128ビット</text>
-  <path d="M6 82 H174" stroke="#c2410c" stroke-width="2.5"/><path d="M6 76 V88 M174 76 V88" stroke="#c2410c" stroke-width="2.5"/>
-  <path d="M186 82 H354" stroke="#1d4ed8" stroke-width="2.5"/><path d="M186 76 V88 M354 76 V88" stroke="#1d4ed8" stroke-width="2.5"/>
+  <text x="180" y="66" font-size="13" text-anchor="middle" fill="#665e7a">1グループ＝16進数4桁＝16ビット　×8グループ＝128ビット</text>
+  <path d="M6 82 H174" stroke="#bf4a22" stroke-width="2.5"/><path d="M6 76 V88 M174 76 V88" stroke="#bf4a22" stroke-width="2.5"/>
+  <path d="M186 82 H354" stroke="#6440b8" stroke-width="2.5"/><path d="M186 76 V88 M354 76 V88" stroke="#6440b8" stroke-width="2.5"/>
   <g font-size="14" text-anchor="middle" font-weight="700">
-    <text x="90" y="108" fill="#c2410c">プレフィックス（64ビット）</text>
-    <text x="90" y="128" font-size="13" font-weight="500" fill="#5b6475">＝どのネットワークか</text>
-    <text x="270" y="108" fill="#1d4ed8">インターフェースID</text>
-    <text x="270" y="128" font-size="13" font-weight="500" fill="#5b6475">＝どの機器か（64ビット）</text>
+    <text x="90" y="108" fill="#bf4a22">プレフィックス64ビット</text>
+    <text x="90" y="128" font-size="13" font-weight="500" fill="#665e7a">＝どのネットワークか</text>
+    <text x="270" y="108" fill="#6440b8">インターフェースID</text>
+    <text x="270" y="128" font-size="13" font-weight="500" fill="#665e7a">＝どの機器か（64ビット）</text>
   </g>
-  <rect x="30" y="148" width="300" height="40" rx="10" fill="#1f3a6e"/>
+  <rect x="30" y="148" width="300" height="40" rx="10" fill="#2c2540"/>
   <text x="180" y="174" font-size="16" text-anchor="middle" fill="#fff" font-weight="800" font-family="monospace">省略すると 2001:db8:1:1::10</text>
 </svg>
 <figcaption>図：IPv6アドレスの形（/64 の場合）</figcaption>
@@ -143,6 +147,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

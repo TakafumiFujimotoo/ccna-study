@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>7-6 Packet Tracer演習：OSPF | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="7-6">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-6</span><span class="badge">⏱ 約30分</span><span class="badge">Packet Tracer演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-6</span><span class="badge">約30分</span><span class="badge">Packet Tracer演習</span></div>
 <h1>7-6 Packet Tracer演習：OSPF</h1>
 
 <div class="goals">
@@ -23,29 +27,29 @@
 
 <div class="talk"><p>第6章の演習ではスタティックルートを手で書きました。今回は<b>OSPF</b>に任せます。3台のルーターを三角形につなぎ、わざと線を切って、OSPFが<b>自動で道を切り替える</b>ところを自分の目で確かめましょう。</p></div>
 <div class="box caution"><span class="box-label">この演習の前に</span>
-<p>パソコンに Packet Tracer が必要です。まだの人は「<a href="../../guide/packet-tracer.html">🧪 Packet Tracerの準備</a>」を見てください。スマホで読んでいる人は、手順を確認しておき、パソコンで操作するときにこのページを開き直すと便利です（各コマンド欄の「📋 コピー」で、まとめてコピーできます）。</p></div>
+<p>パソコンに Packet Tracer が必要です。まだの人は「<a href="../../guide/packet-tracer.html">Packet Tracerの準備</a>」を見てください。スマホで読んでいる人は、手順を確認しておき、パソコンで操作するときにこのページを開き直すと便利です（各コマンド欄の「コピー」で、まとめてコピーできます）。</p></div>
 
 <h2>完成構成図</h2>
 <figure class="figure">
 <svg viewBox="0 0 360 250" role="img" aria-label="R1、R2、R3を三角形につなぎ、R1にPC1、R3にPC3をつないだ完成構成図" class="svg-text">
-  <path d="M100 76 L152 40 M208 40 L260 76 M112 96 H248" stroke="#334155" stroke-width="3"/>
-  <path d="M72 120 V160 M288 120 V160" stroke="#334155" stroke-width="3"/>
+  <path d="M100 76 L152 40 M208 40 L260 76 M112 96 H248" stroke="#2c2540" stroke-width="3"/>
+  <path d="M72 120 V160 M288 120 V160" stroke="#2c2540" stroke-width="3"/>
   <use href="#ic-router" x="44" y="78" width="56" height="40"/>
   <use href="#ic-router" x="152" y="18" width="56" height="40"/>
   <use href="#ic-router" x="260" y="78" width="56" height="40"/>
   <use href="#ic-pc" x="50" y="160" width="44" height="34"/><use href="#ic-pc" x="266" y="160" width="44" height="34"/>
   <g font-size="13" font-weight="700" text-anchor="middle"><text x="40" y="74">R1</text><text x="180" y="12">R2</text><text x="322" y="74">R3</text><text x="72" y="210">PC1</text><text x="288" y="210">PC3</text></g>
-  <g font-size="11" fill="#c2410c" text-anchor="middle">
+  <g font-size="11" fill="#bf4a22" text-anchor="middle">
     <text x="116" y="86">G0/1</text><text x="140" y="36">G0/1</text>
     <text x="220" y="36">G0/2</text><text x="244" y="86">G0/1</text>
     <text x="124" y="112">G0/2</text><text x="236" y="112">G0/2</text>
     <text x="94" y="146">G0/0</text><text x="266" y="146">G0/0</text>
   </g>
-  <g font-size="12" fill="#0f3d91" text-anchor="middle">
+  <g font-size="12" fill="#6440b8" text-anchor="middle">
     <text x="72" y="30">10.0.12.0/30</text><text x="288" y="30">10.0.23.0/30</text><text x="180" y="90">10.0.13.0/30</text>
     <text x="72" y="228">192.168.1.0/24</text><text x="288" y="228">192.168.3.0/24</text>
   </g>
-  <text x="180" y="246" font-size="12" text-anchor="middle" fill="#5b6475">すべてエリア0</text>
+  <text x="180" y="246" font-size="12" text-anchor="middle" fill="#665e7a">すべてエリア0</text>
 </svg>
 <figcaption>図：この演習で作るネットワーク（R2とR3の間はR2がG0/2、R3がG0/1）</figcaption>
 </figure>
@@ -250,6 +254,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

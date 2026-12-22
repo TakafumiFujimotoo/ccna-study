@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>8-6 SNMP | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="8-6">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-6</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-6</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>8-6 SNMP</h1>
 
 <div class="goals">
@@ -35,19 +39,19 @@
 </dl></div>
 
 <div class="anim" id="anim-snmp">
-  <div class="anim-head">アニメーション：聞き取り（Get）とナースコール（Trap）</div>
+  <div class="anim-head">聞き取り（Get）とナースコール（Trap）</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 200" role="img" aria-label="SNMPマネージャーがエージェントにGetで情報を問い合わせ、エージェントが応答する。ポートが落ちるとエージェントからTrapが送られるアニメーション" class="svg-text">
-    <path d="M78 90 H270" stroke="#334155" stroke-width="3"/>
+    <path d="M78 90 H270" stroke="#2c2540" stroke-width="3"/>
     <use href="#ic-server" x="20" y="64" width="56" height="52"/>
     <use href="#ic-router" x="270" y="68" width="64" height="44"/>
     <g font-size="13" font-weight="700" text-anchor="middle"><text x="48" y="134">マネージャー</text><text x="302" y="134">エージェント</text></g>
-    <g font-size="11" text-anchor="middle" fill="#5b6475"><text x="48" y="150">UDP 162で待つ</text><text x="302" y="150">UDP 161で待つ</text></g>
-    <g id="sn-m"><rect x="80" y="44" width="120" height="34" rx="6" fill="#fff1cc" stroke="#d4a017" class="a-fill"/>
+    <g font-size="11" text-anchor="middle" fill="#665e7a"><text x="48" y="150">UDP 162で待つ</text><text x="302" y="150">UDP 161で待つ</text></g>
+    <g id="sn-m"><rect x="80" y="44" width="120" height="34" rx="6" fill="#fff0c4" stroke="#e3a200" class="a-fill"/>
       <text class="a-text" x="140" y="58" font-size="12" text-anchor="middle" font-weight="800">Get</text>
       <text id="sn-s" x="140" y="72" font-size="11" text-anchor="middle">CPU使用率は？</text></g>
-    <text id="sn-msg" x="180" y="186" font-size="13" text-anchor="middle" font-weight="700" fill="#0f3d91"></text>
-    <text id="sn-x" x="302" y="60" font-size="13" text-anchor="middle" font-weight="800" fill="#e0533d">Gi0/2 down!</text>
+    <text id="sn-msg" x="180" y="186" font-size="13" text-anchor="middle" font-weight="700" fill="#6440b8"></text>
+    <text id="sn-x" x="302" y="60" font-size="13" text-anchor="middle" font-weight="800" fill="#bf4a22">Gi0/2 down!</text>
   </svg>
   </div>
 </div>
@@ -120,6 +124,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>
@@ -131,17 +137,17 @@
   function msg(t, f, x) { return { show: true, text: t, fill: f, x: x }; }
   Anim.mount("anim-snmp", {
     wait: 2600,
-    init: { "sn-m": { show: false, x: 0, text: "Get", fill: "#fff1cc" }, "sn-s": { text: "" }, "sn-msg": { text: "" }, "sn-x": { show: false } },
+    init: { "sn-m": { show: false, x: 0, text: "Get", fill: "#fff0c4" }, "sn-s": { text: "" }, "sn-msg": { text: "" }, "sn-x": { show: false } },
     steps: [
       { cap: "左がSNMPの<b>マネージャー</b>（管理サーバー）、右がSNMPの<b>エージェント</b>が動いているルーターです。" },
       { cap: "マネージャーが定期的に <b>Get</b> で「CPU使用率は？」と聞きます（エージェントの UDP 161 へ）。",
-        set: { "sn-m": msg("Get", "#fff1cc", 0), "sn-s": { text: "CPU使用率は？" }, "sn-msg": { text: "マネージャー → エージェント" } } },
+        set: { "sn-m": msg("Get", "#fff0c4", 0), "sn-s": { text: "CPU使用率は？" }, "sn-msg": { text: "マネージャー → エージェント" } } },
       { cap: "エージェントは MIB の中から値を取り出して「12%です」と答えます（Response）。",
-        set: { "sn-m": msg("Response", "#dbeafe", 70), "sn-s": { text: "12% です" }, "sn-msg": { text: "エージェント → マネージャー" } } },
+        set: { "sn-m": msg("Response", "#e9e1fb", 70), "sn-s": { text: "12% です" }, "sn-msg": { text: "エージェント → マネージャー" } } },
       { cap: "あっ、ルーターのポート Gi0/2 が down しました！",
         set: { "sn-m": { show: false }, "sn-msg": { text: "" }, "sn-x": { show: true, hl: true } } },
       { cap: "エージェントは、聞かれるのを待たずに <b>Trap</b> で「Gi0/2 が down しました」と知らせます（マネージャーの UDP 162 へ）。マネージャーの画面で警告が表示されます。",
-        set: { "sn-m": msg("Trap", "#fde7e2", 70), "sn-s": { text: "Gi0/2 down!" }, "sn-msg": { text: "エージェント → マネージャー（自分から）" } } }
+        set: { "sn-m": msg("Trap", "#fde6dd", 70), "sn-s": { text: "Gi0/2 down!" }, "sn-msg": { text: "エージェント → マネージャー（自分から）" } } }
     ]
   });
 })();

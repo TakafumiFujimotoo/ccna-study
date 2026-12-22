@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>9-7 Packet Tracer演習：ACL | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="9-7">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-7</span><span class="badge">⏱ 約35分</span><span class="badge">Packet Tracer演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-7</span><span class="badge">約35分</span><span class="badge">Packet Tracer演習</span></div>
 <h1>9-7 Packet Tracer演習：ACL</h1>
 
 <div class="goals">
@@ -24,28 +28,28 @@
 
 <div class="talk"><p>9-3・9-4で学んだACLを、実際に動かしてみます。社員のネットワーク、サーバーのネットワーク、管理者のネットワークの3つを1台のルーターでつなぎ、「誰が・どこへ・何をしてよいか」を決めていきます。<b>設定 → 確認 → うまくいかない理由を考える</b>、を繰り返すのがコツです。</p></div>
 <div class="box caution"><span class="box-label">この演習の前に</span>
-<p>パソコンに Packet Tracer が必要です。まだの人は「<a href="../../guide/packet-tracer.html">🧪 Packet Tracerの準備</a>」を見てください。スマホで読んでいる人は、手順を確認しておき、パソコンで操作するときにこのページを開き直すと便利です（各コマンド欄の「📋 コピー」で、まとめてコピーできます）。</p></div>
+<p>パソコンに Packet Tracer が必要です。まだの人は「<a href="../../guide/packet-tracer.html">Packet Tracerの準備</a>」を見てください。スマホで読んでいる人は、手順を確認しておき、パソコンで操作するときにこのページを開き直すと便利です（各コマンド欄の「コピー」で、まとめてコピーできます）。</p></div>
 
 <h2>完成構成図</h2>
 <figure class="figure">
 <svg viewBox="0 0 360 250" role="img" aria-label="社員LANのPC1とPC2がSW1経由でR1のG0/0に、サーバーがR1のG0/1に、管理PCがR1のG0/2につながる完成構成図" class="svg-text">
-  <rect x="4" y="4" width="150" height="196" rx="10" fill="#e6ecf6"/>
-  <text x="79" y="22" font-size="12" text-anchor="middle" font-weight="800" fill="#0f3d91">社員LAN</text>
-  <text x="79" y="38" font-size="11" text-anchor="middle" fill="#0f3d91">192.168.10.0/24</text>
-  <rect x="250" y="4" width="106" height="120" rx="10" fill="#e9f6ee"/>
-  <text x="303" y="22" font-size="12" text-anchor="middle" font-weight="800" fill="#2e8b57">サーバーLAN</text>
-  <text x="303" y="38" font-size="11" text-anchor="middle" fill="#2e8b57">192.168.20.0/24</text>
-  <rect x="170" y="166" width="186" height="80" rx="10" fill="#fdf2e9"/>
-  <text x="300" y="186" font-size="12" text-anchor="middle" font-weight="800" fill="#c2410c">管理LAN</text>
-  <text x="300" y="202" font-size="11" text-anchor="middle" fill="#c2410c">192.168.30.0/24</text>
-  <path d="M40 150 L70 112 M118 150 L90 112 M106 96 H170 M226 96 H280 M198 116 V196" stroke="#334155" stroke-width="3"/>
+  <rect x="4" y="4" width="150" height="196" rx="10" fill="#e9e1fb"/>
+  <text x="79" y="22" font-size="12" text-anchor="middle" font-weight="800" fill="#6440b8">社員LAN</text>
+  <text x="79" y="38" font-size="11" text-anchor="middle" fill="#6440b8">192.168.10.0/24</text>
+  <rect x="250" y="4" width="106" height="120" rx="10" fill="#dcf1e9"/>
+  <text x="303" y="22" font-size="12" text-anchor="middle" font-weight="800" fill="#1b7a5c">サーバーLAN</text>
+  <text x="303" y="38" font-size="11" text-anchor="middle" fill="#1b7a5c">192.168.20.0/24</text>
+  <rect x="170" y="166" width="186" height="80" rx="10" fill="#fff0c4"/>
+  <text x="300" y="186" font-size="12" text-anchor="middle" font-weight="800" fill="#bf4a22">管理LAN</text>
+  <text x="300" y="202" font-size="11" text-anchor="middle" fill="#bf4a22">192.168.30.0/24</text>
+  <path d="M40 150 L70 112 M118 150 L90 112 M106 96 H170 M226 96 H280 M198 116 V196" stroke="#2c2540" stroke-width="3"/>
   <use href="#ic-switch" x="54" y="76" width="52" height="38"/>
   <use href="#ic-router" x="170" y="76" width="56" height="40"/>
   <use href="#ic-server" x="280" y="56" width="46" height="46"/>
   <use href="#ic-pc" x="18" y="148" width="44" height="32"/><use href="#ic-pc" x="96" y="148" width="44" height="32"/>
   <use href="#ic-pc" x="176" y="196" width="44" height="32"/>
   <g font-size="12" font-weight="700" text-anchor="middle"><text x="80" y="128">SW1</text><text x="198" y="70">R1</text><text x="303" y="118">Server</text><text x="40" y="194">PC1 .11</text><text x="118" y="194">PC2 .12</text><text x="198" y="242">管理PC .10</text></g>
-  <g font-size="11" fill="#c2410c"><text x="166" y="90" text-anchor="end">G0/0</text><text x="230" y="90">G0/1</text><text x="204" y="140">G0/2</text></g>
+  <g font-size="11" fill="#bf4a22"><text x="166" y="90" text-anchor="end">G0/0</text><text x="230" y="90">G0/1</text><text x="204" y="140">G0/2</text></g>
 </svg>
 <figcaption>図：この演習で作るネットワーク</figcaption>
 </figure>
@@ -159,11 +163,11 @@
   <li><h3>確認③：許可したものだけ通る</h3>
     <div class="table-wrap"><table>
     <tr><th>どこから</th><th>やること</th><th>結果</th></tr>
-    <tr><td>PC1</td><td><code>Web Browser</code> で <code>http://192.168.20.10</code></td><td>✅ ページが出る（10行目）</td></tr>
-    <tr><td>PC1</td><td><code>ping 192.168.20.10</code></td><td>✅ 成功（20行目）</td></tr>
-    <tr><td>PC1</td><td><code>ftp 192.168.20.10</code></td><td>❌ つながらない（30行目）</td></tr>
-    <tr><td>PC1</td><td><code>ping 192.168.30.10</code></td><td>❌ 失敗（40行目）</td></tr>
-    <tr><td>管理PC</td><td><code>ftp 192.168.20.10</code></td><td>✅ つながる（G0/0を通らないのでACLの対象外）</td></tr>
+    <tr><td>PC1</td><td><code>Web Browser</code> で <code>http://192.168.20.10</code></td><td>✓ ページが出る（10行目）</td></tr>
+    <tr><td>PC1</td><td><code>ping 192.168.20.10</code></td><td>✓ 成功（20行目）</td></tr>
+    <tr><td>PC1</td><td><code>ftp 192.168.20.10</code></td><td>✕ つながらない（30行目）</td></tr>
+    <tr><td>PC1</td><td><code>ping 192.168.30.10</code></td><td>✕ 失敗（40行目）</td></tr>
+    <tr><td>管理PC</td><td><code>ftp 192.168.20.10</code></td><td>✓ つながる（G0/0を通らないのでACLの対象外）</td></tr>
     </table></div>
 <div class="pt-code"><div class="pt-dev">R1 の CLI</div>
   <div class="pt-line"><code><span class="pr">R1#</span>show access-lists</code><span>各行の matches（当てはまった数）を見て、どの行で判断されたかを確かめる</span></div>
@@ -262,6 +266,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

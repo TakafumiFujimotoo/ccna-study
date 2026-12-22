@@ -15,6 +15,7 @@
    ========================================================= */
 (function () {
   "use strict";
+  var ic = function (n) { return Zupen.icon(n); };
 
   function mount(id, cfg) {
     var wrap = typeof id === "string" ? document.getElementById(id) : id;
@@ -30,10 +31,10 @@
     var ctr = document.createElement("div");
     ctr.className = "anim-controls";
     ctr.innerHTML =
-      '<button type="button" class="btn small" data-a="first" title="最初から">↺ 最初</button>' +
-      '<button type="button" class="btn small" data-a="prev" title="1歩戻る">◀ 戻る</button>' +
-      '<button type="button" class="btn small primary" data-a="play">▶ 再生</button>' +
-      '<button type="button" class="btn small" data-a="next" title="1歩進む">進む ▶</button>' +
+      '<button type="button" class="btn small" data-a="first" title="最初から">' + ic("first") + '最初</button>' +
+      '<button type="button" class="btn small" data-a="prev" title="1歩戻る">' + ic("prev") + '戻る</button>' +
+      '<button type="button" class="btn small primary" data-a="play">' + ic("play") + '再生</button>' +
+      '<button type="button" class="btn small" data-a="next" title="1歩進む">進む' + ic("next") + '</button>' +
       '<span class="dots">' + steps.map(function () { return "<i></i>"; }).join("") + "</span>";
     wrap.appendChild(cap);
     wrap.appendChild(ctr);
@@ -84,12 +85,12 @@
     }
     function stop() {
       if (timer) { clearTimeout(timer); timer = null; }
-      playBtn.innerHTML = cur >= steps.length - 1 ? "↺ もう一度再生" : "▶ 再生";
+      playBtn.innerHTML = cur >= steps.length - 1 ? ic("first") + "もう一度" : ic("play") + "再生";
     }
     function go(i, instant) { cur = Math.max(0, Math.min(steps.length - 1, i)); apply(cur, instant); }
     function play() {
       if (cur >= steps.length - 1) { go(0, true); }
-      playBtn.innerHTML = "⏸ 一時停止";
+      playBtn.innerHTML = ic("pause") + "止める";
       var tick = function () {
         if (cur >= steps.length - 1) { stop(); return; }
         go(cur + 1);

@@ -4,24 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>成績・苦手分野 | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="brand/icon-180.png">
+<link rel="stylesheet" href="brand/brand.css">
+<link rel="stylesheet" href="brand/series.css">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-root="" data-page="progress">
 <main class="content"><div class="content-inner">
-<h1>📊 成績・苦手分野</h1>
-<div class="card" id="pg-overall"></div>
+<h1>成績・苦手分野</h1>
+<div class="nums" id="pg-overall"></div>
 <h2>学習時間（14日間）</h2>
-<div class="card"><div class="days" id="pg-days"></div><p class="note" id="pg-days-note" style="margin-bottom:0"></p></div>
+<div><div class="days" id="pg-days"></div><p class="note" id="pg-days-note" style="margin-bottom:0"></p></div>
 <h2>模擬試験の記録</h2>
-<div class="card" id="pg-mocks"></div>
+<div id="pg-mocks"></div>
 <h2>分野別の正答率</h2>
-<div class="card" id="pg-domains"></div>
-<h2>駅スタンプ帳</h2>
-<div class="card"><div class="stamp-book" id="pg-stamps"></div></div>
+<div id="pg-domains"></div>
+<h2>集めた図カード</h2>
+<ul class="tiles" id="pg-stamps"></ul>
 <h2>記録のバックアップ</h2>
 <div class="card">
   <p style="margin-top:0" id="pg-where"></p>
-  <div class="btn-row"><button type="button" class="btn" id="pg-export">書き出す</button><button type="button" class="btn" id="pg-import">読み込む</button><button type="button" class="btn" id="pg-reset" style="margin-left:auto;color:#c2410c">記録をすべて消す</button></div>
+  <div class="btn-row"><button type="button" class="btn" id="pg-export">書き出す</button><button type="button" class="btn" id="pg-import">読み込む</button><button type="button" class="btn" id="pg-reset" style="margin-left:auto;color:var(--alert)">記録をすべて消す</button></div>
   <textarea id="pg-text" style="width:100%;height:90px;margin-top:10px;font-family:monospace;font-size:12px;display:none" aria-label="学習記録の文字"></textarea>
   <p id="pg-msg" class="note" role="status" style="margin-bottom:0"></p>
 </div>
@@ -29,6 +33,8 @@
 <script src="data/course.js"></script>
 <script src="data/plan.js"></script>
 <script src="data/glossary.js"></script>
+<script src="brand/series.js"></script>
+<script src="brand/zupen.js"></script>
 <script src="assets/js/icons.js"></script>
 <script src="assets/js/core.js"></script>
 <script src="assets/js/app.js"></script>
@@ -42,7 +48,7 @@ function drawProgress() {
     return '<div class="' + (r.m >= r.g ? "ok" : "") + '"><em>' + (r.m || "") + '</em><i style="height:' + Math.round(r.m * 110 / max) + 'px"></i><span>' + Number(r.x.slice(5, 7)) + "/" + Number(r.x.slice(8)) + "</span></div>";
   }).join("");
   var sum = rows.slice(7).reduce(function (a, r) { return a + r.m; }, 0);
-  document.getElementById("pg-days-note").textContent = "単位は分。緑は、その日の目標（平日60分・土日祝300分）に届いた日です。直近7日の合計は " + Math.floor(sum / 60) + "時間" + sum % 60 + "分、続けて学習した日数は " + Core.streak(d) + "日です。このサイトを開いて操作している時間だけを数えます。";
+  document.getElementById("pg-days-note").textContent = "単位は分。濃い棒は、その日の目標（平日60分・土日祝300分）に届いた日です。直近7日の合計は " + Math.floor(sum / 60) + "時間" + sum % 60 + "分、続けて学習した日数は " + Core.streak(d) + "日です。このサイトを開いて操作している時間だけを数えます。";
   /* 模擬試験 */
   document.getElementById("pg-mocks").innerHTML = d.mocks.length ? d.mocks.slice(-6).reverse().map(function (m) {
     var q = Math.round(m.c * 100 / m.n);
@@ -53,26 +59,24 @@ function drawProgress() {
     var r = d.quiz[k]; tot.a += r.a; tot.c += r.c;
     by[r.d] = by[r.d] || { a: 0, c: 0, n: 0, w: 0 }; by[r.d].a += r.a; by[r.d].c += r.c; by[r.d].n++; if (r.last === false) by[r.d].w++;
   });
-  document.getElementById("pg-overall").innerHTML =
-    "<b>完了した駅（レッスン）</b>：" + p.done + " / " + p.total + "（" + p.pct + "%）" +
-    '<div class="progress" style="margin:8px 0 12px"><div style="width:' + p.pct + '%"></div></div>' +
-    "<b>クイズの解答数</b>：" + tot.a + " 回　<b>正答率</b>：" + (tot.a ? Math.round(tot.c * 100 / tot.a) + "%" : "―") +
-    "　<b>まちがえたままの問題</b>：" + Store.wrongIds().length + " 問";
+  var num = function (v, u, l) { return "<div><b>" + v + "<small>" + u + "</small></b><span>" + l + "</span></div>"; };
+  document.getElementById("pg-overall").innerHTML = num(p.done, " / " + p.total, "完了したレッスン") + num(tot.a ? Math.round(tot.c * 100 / tot.a) : "―", tot.a ? "%" : "", "クイズの正答率（" + tot.a + "回解答）") +
+    num(Store.wrongIds().length, "問", "まちがえたままの問題") + num(Core.streak(d), "日", "続けて学習した日数");
   var h = "", weak = [];
   Object.keys(COURSE.domains).forEach(function (k) {
     var b = by[k], name = COURSE.domains[k].name;
-    if (!b) { h += '<div class="stat-row"><div>' + esc(name) + '</div><div class="bar"><div style="width:0"></div></div><div class="val" style="color:#aaa">未挑戦</div></div>'; return; }
+    if (!b) { h += '<div class="stat-row"><div>' + esc(name) + '</div><div class="bar"><div style="width:0"></div></div><div class="val" style="color:var(--sub)">未挑戦</div></div>'; return; }
     var pct = Math.round(b.c * 100 / b.a);
     if (pct < 70) weak.push(name);
     h += '<div class="stat-row"><div>' + esc(name) + '</div><div class="bar"><div class="' + (pct < 70 ? "weak" : "") + '" style="width:' + pct + '%"></div></div><div class="val">' + pct + "%</div></div>";
   });
-  h += '<p style="font-size:.9rem;margin-bottom:0">' + (weak.length ? "🔴 <b>苦手かも</b>：" + weak.map(esc).join("、") + "（正答率70%未満）。<a href=\"review.html\">復習モード</a>で解き直しましょう。" : "赤い棒（正答率70%未満）が出た分野は、苦手分野のサインです。") + "</p>";
+  h += '<p class="note">' + (weak.length ? "<b>苦手かも</b>：" + weak.map(esc).join("、") + "（正答率70%未満）。<a href=\"review.html\">復習モード</a>で解き直しましょう。" : "黄色い棒（正答率70%未満）が出た分野は、苦手のサインです。") + "</p>";
   document.getElementById("pg-domains").innerHTML = h;
   var s = "";
   COURSE.chapters.forEach(function (ch) {
     ch.lessons.forEach(function (l) {
-      s += Store.isComplete(l.id) ? '<div style="--line-color:' + ch.color + '">' + App.stampHtml(l.id, l.title, d.completed[l.id]) + "</div>"
-        : '<div class="stamp empty" title="' + esc(l.title) + '"><div><div class="s-no">' + l.id + "</div></div></div>";
+      var on = Store.isComplete(l.id);
+      s += '<li class="' + (on ? "done" : "") + '"><a href="' + l.file + '"><span class="tile-pic">' + Zupen.fig(l.fig, on ? "" : "off") + "</span><b>" + l.id + "</b><small>" + esc(App.tileName(l)) + "</small></a></li>";
     });
   });
   document.getElementById("pg-stamps").innerHTML = s;

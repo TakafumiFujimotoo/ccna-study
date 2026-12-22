@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2-2 IPv4アドレスのしくみ | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="2-2">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-2</span><span class="badge">⏱ 約20分</span></div>
+<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-2</span><span class="badge">約20分</span></div>
 <h1>2-2 IPv4アドレスのしくみ</h1>
 
 <div class="goals">
@@ -30,21 +34,21 @@
 
 <figure class="figure">
 <svg viewBox="0 0 360 200" role="img" aria-label="IPv4アドレス 192.168.10.25 を4つのオクテットに分け、それぞれ2進数で表した図" class="svg-text">
-  <text x="180" y="26" font-size="22" font-weight="800" text-anchor="middle" fill="#1f3a6e">192 . 168 . 10 . 25</text>
+  <text x="180" y="26" font-size="22" font-weight="800" text-anchor="middle" fill="#2c2540">192 . 168 . 10 . 25</text>
   <g font-size="14" text-anchor="middle">
-    <rect x="6" y="44" width="81" height="34" rx="6" fill="#fde7e2"/><text x="46" y="67" font-weight="700">192</text>
-    <rect x="95" y="44" width="81" height="34" rx="6" fill="#fff1cc"/><text x="135" y="67" font-weight="700">168</text>
-    <rect x="184" y="44" width="81" height="34" rx="6" fill="#dcf3e7"/><text x="224" y="67" font-weight="700">10</text>
-    <rect x="273" y="44" width="81" height="34" rx="6" fill="#dbeafe"/><text x="313" y="67" font-weight="700">25</text>
+    <rect x="6" y="44" width="81" height="34" rx="6" fill="#fde6dd"/><text x="46" y="67" font-weight="700">192</text>
+    <rect x="95" y="44" width="81" height="34" rx="6" fill="#fff0c4"/><text x="135" y="67" font-weight="700">168</text>
+    <rect x="184" y="44" width="81" height="34" rx="6" fill="#dcf1e9"/><text x="224" y="67" font-weight="700">10</text>
+    <rect x="273" y="44" width="81" height="34" rx="6" fill="#e9e1fb"/><text x="313" y="67" font-weight="700">25</text>
     <g font-family="monospace" font-size="13">
       <text x="46" y="100">11000000</text><text x="135" y="100">10101000</text><text x="224" y="100">00001010</text><text x="313" y="100">00011001</text>
     </g>
-    <text x="46" y="124" fill="#5b6475">第1オクテット</text><text x="135" y="124" fill="#5b6475">第2</text><text x="224" y="124" fill="#5b6475">第3</text><text x="313" y="124" fill="#5b6475">第4</text>
+    <text x="46" y="124" fill="#665e7a">第1オクテット</text><text x="135" y="124" fill="#665e7a">第2</text><text x="224" y="124" fill="#665e7a">第3</text><text x="313" y="124" fill="#665e7a">第4</text>
   </g>
-  <path d="M8 140 H352" stroke="#1f3a6e" stroke-width="2"/>
-  <path d="M8 134 V146 M352 134 V146" stroke="#1f3a6e" stroke-width="2"/>
-  <text x="180" y="168" font-size="15" text-anchor="middle" font-weight="700" fill="#1f3a6e">全部で 8ビット × 4 ＝ 32ビット</text>
-  <text x="180" y="190" font-size="14" text-anchor="middle" fill="#5b6475">1つのオクテットは 0〜255</text>
+  <path d="M8 140 H352" stroke="#2c2540" stroke-width="2"/>
+  <path d="M8 134 V146 M352 134 V146" stroke="#2c2540" stroke-width="2"/>
+  <text x="180" y="168" font-size="15" text-anchor="middle" font-weight="700" fill="#2c2540">全部で 8ビット × 4 ＝ 32ビット</text>
+  <text x="180" y="190" font-size="14" text-anchor="middle" fill="#665e7a">1つのオクテットは 0〜255</text>
 </svg>
 <figcaption>図：IPv4アドレスは8ビット×4つ（ドット付き10進表記）</figcaption>
 </figure>
@@ -79,22 +83,22 @@
 
 <figure class="figure">
 <svg viewBox="0 0 360 230" role="img" aria-label="192.168.10.0/24のネットワークに3台のPCがあり、前の3オクテットがネットワーク部、最後のオクテットがホスト部であることを示す図" class="svg-text">
-  <rect x="4" y="4" width="352" height="150" rx="12" fill="#fff8e6" stroke="#f0a500" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="16" y="26" font-size="14" font-weight="700" fill="#8a5a00">ネットワーク「192.168.10.0」（町）</text>
+  <rect x="4" y="4" width="352" height="150" rx="12" fill="#fff0c4" stroke="#e3a200" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="16" y="26" font-size="14" font-weight="700" fill="#7a5200">ネットワーク「192.168.10.0」（町）</text>
   <g>
     <use href="#ic-pc" x="22" y="40" width="64" height="44"/>
     <use href="#ic-pc" x="148" y="40" width="64" height="44"/>
     <use href="#ic-pc" x="274" y="40" width="64" height="44"/>
   </g>
   <g font-size="14" text-anchor="middle" font-family="monospace">
-    <text x="54" y="108"><tspan fill="#c2410c" font-weight="700">192.168.10</tspan>.<tspan fill="#1d4ed8" font-weight="700">11</tspan></text>
-    <text x="180" y="108"><tspan fill="#c2410c" font-weight="700">192.168.10</tspan>.<tspan fill="#1d4ed8" font-weight="700">12</tspan></text>
-    <text x="306" y="108"><tspan fill="#c2410c" font-weight="700">192.168.10</tspan>.<tspan fill="#1d4ed8" font-weight="700">13</tspan></text>
+    <text x="54" y="108"><tspan fill="#bf4a22" font-weight="700">192.168.10</tspan>.<tspan fill="#6440b8" font-weight="700">11</tspan></text>
+    <text x="180" y="108"><tspan fill="#bf4a22" font-weight="700">192.168.10</tspan>.<tspan fill="#6440b8" font-weight="700">12</tspan></text>
+    <text x="306" y="108"><tspan fill="#bf4a22" font-weight="700">192.168.10</tspan>.<tspan fill="#6440b8" font-weight="700">13</tspan></text>
   </g>
-  <text x="180" y="138" font-size="13" text-anchor="middle" fill="#5b6475">前半はみんな同じ、最後だけちがう</text>
+  <text x="180" y="138" font-size="13" text-anchor="middle" fill="#665e7a">前半はみんな同じ、最後だけちがう</text>
   <g font-size="14">
-    <rect x="10" y="170" width="20" height="16" rx="3" fill="#c2410c"/><text x="38" y="183">ネットワーク部＝町名（全員同じ）</text>
-    <rect x="10" y="198" width="20" height="16" rx="3" fill="#1d4ed8"/><text x="38" y="211">ホスト部＝番地（1台ずつちがう）</text>
+    <rect x="10" y="170" width="20" height="16" rx="3" fill="#bf4a22"/><text x="38" y="183">ネットワーク部＝町名（全員同じ）</text>
+    <rect x="10" y="198" width="20" height="16" rx="3" fill="#6440b8"/><text x="38" y="211">ホスト部＝番地（1台ずつちがう）</text>
   </g>
 </svg>
 <figcaption>図：同じネットワークの機器は、ネットワーク部が同じ</figcaption>
@@ -148,16 +152,16 @@
 <p>宛先の指定のしかたによって、通信は大きく3種類に分かれます。アニメーションで違いを見てみましょう。</p>
 
 <div class="anim" id="anim-cast">
-  <div class="anim-head">アニメーション：ユニキャスト・ブロードキャスト・マルチキャスト</div>
+  <div class="anim-head">ユニキャスト・ブロードキャスト・マルチキャスト</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 250" role="img" aria-label="送信元PCから、1台だけ・全員・グループにだけ届ける違いのアニメーション" class="svg-text">
     <use href="#ic-pc" x="148" y="6" width="64" height="44"/>
     <text x="180" y="66" font-size="14" text-anchor="middle" font-weight="700">送信元</text>
-    <g stroke="#cbd5e1" stroke-width="3">
+    <g stroke="#cfc8de" stroke-width="3">
       <line x1="180" y1="74" x2="45" y2="170"/><line x1="180" y1="74" x2="135" y2="170"/>
       <line x1="180" y1="74" x2="225" y2="170"/><line x1="180" y1="74" x2="315" y2="170"/>
     </g>
-    <g stroke="#e0533d" stroke-width="5" stroke-linecap="round">
+    <g stroke="#bf4a22" stroke-width="5" stroke-linecap="round">
       <line id="c-l1" x1="180" y1="74" x2="45" y2="170"/>
       <line id="c-l2" x1="180" y1="74" x2="135" y2="170"/>
       <line id="c-l3" x1="180" y1="74" x2="225" y2="170"/>
@@ -170,9 +174,9 @@
     <g font-size="14" text-anchor="middle">
       <text x="45" y="236">A</text><text x="135" y="236">B</text><text x="225" y="236">C</text><text x="315" y="236">D</text>
     </g>
-    <g id="c-grp"><rect x="98" y="166" width="164" height="78" rx="10" fill="none" stroke="#8e5bd6" stroke-width="2.5" stroke-dasharray="5 4"/>
-      <text x="180" y="160" font-size="13" text-anchor="middle" fill="#8e5bd6" font-weight="700">動画を見たいグループ</text></g>
-    <text id="c-name" x="180" y="122" stroke="#fff" stroke-width="6" paint-order="stroke" font-size="18" text-anchor="middle" font-weight="800" fill="#1f3a6e"></text>
+    <g id="c-grp"><rect x="98" y="166" width="164" height="78" rx="10" fill="none" stroke="#b23f6f" stroke-width="2.5" stroke-dasharray="5 4"/>
+      <text x="180" y="160" font-size="13" text-anchor="middle" fill="#b23f6f" font-weight="700">動画を見たいグループ</text></g>
+    <text id="c-name" x="180" y="122" stroke="#fff" stroke-width="6" paint-order="stroke" font-size="18" text-anchor="middle" font-weight="800" fill="#2c2540"></text>
   </svg>
   </div>
 </div>
@@ -230,6 +234,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

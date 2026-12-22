@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2-8 IPv6アドレスの種類とEUI-64 | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="2-8">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-8</span><span class="badge">⏱ 約20分</span><span class="badge">ドリルあり</span></div>
+<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-8</span><span class="badge">約20分</span><span class="badge">ドリルあり</span></div>
 <h1>2-8 IPv6アドレスの種類とEUI-64</h1>
 
 <div class="goals">
@@ -73,47 +77,47 @@
 <p>/64 のIPv6アドレスの後半64ビット（インターフェースID）を、<b>機器のMACアドレス（48ビット）から自動で作る</b>方法が<a class="term" data-t="eui64">修正EUI-64（Modified EUI-64）</a>です。48ビットを64ビットにするので、16ビット（FFFE）を足します。</p>
 
 <div class="anim" id="anim-eui">
-  <div class="anim-head">アニメーション：MACアドレス 0050.3e12.3456 から作る</div>
+  <div class="anim-head">MACアドレス 0050.3e12.3456 から作る</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 300" role="img" aria-label="MACアドレスを半分に分け、間にFFFEを入れ、先頭バイトの7ビット目を反転してインターフェースIDを作るアニメーション" class="svg-text">
     <g font-family="monospace" font-size="15" font-weight="700" text-anchor="middle">
       <g id="eu-1">
-        <text x="4" y="22" font-size="13" text-anchor="start" fill="#5b6475" font-family="sans-serif" font-weight="500">① MACアドレス（48ビット）</text>
-        <rect x="66" y="30" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="84" y="51">00</text>
-        <rect x="104" y="30" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="122" y="51">50</text>
-        <rect x="142" y="30" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="160" y="51">3e</text>
-        <rect x="180" y="30" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="198" y="51">12</text>
-        <rect x="218" y="30" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="236" y="51">34</text>
-        <rect x="256" y="30" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="274" y="51">56</text>
+        <text x="4" y="22" font-size="13" text-anchor="start" fill="#665e7a" font-family="sans-serif" font-weight="500">① MACアドレス（48ビット）</text>
+        <rect x="66" y="30" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="84" y="51">00</text>
+        <rect x="104" y="30" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="122" y="51">50</text>
+        <rect x="142" y="30" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="160" y="51">3e</text>
+        <rect x="180" y="30" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="198" y="51">12</text>
+        <rect x="218" y="30" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="236" y="51">34</text>
+        <rect x="256" y="30" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="274" y="51">56</text>
       </g>
       <g id="eu-2">
-        <text x="4" y="86" font-size="13" text-anchor="start" fill="#5b6475" font-family="sans-serif" font-weight="500">② 真ん中で2つに分ける</text>
-        <rect x="28" y="94" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="46" y="115">00</text>
-        <rect x="66" y="94" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="84" y="115">50</text>
-        <rect x="104" y="94" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="122" y="115">3e</text>
-        <rect x="144" y="94" width="72" height="30" rx="5" fill="none" stroke="#94a3b8" stroke-dasharray="4 3"/>
-        <rect x="218" y="94" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="236" y="115">12</text>
-        <rect x="256" y="94" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="274" y="115">34</text>
-        <rect x="294" y="94" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="312" y="115">56</text>
+        <text x="4" y="86" font-size="13" text-anchor="start" fill="#665e7a" font-family="sans-serif" font-weight="500">② 真ん中で2つに分ける</text>
+        <rect x="28" y="94" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="46" y="115">00</text>
+        <rect x="66" y="94" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="84" y="115">50</text>
+        <rect x="104" y="94" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="122" y="115">3e</text>
+        <rect x="144" y="94" width="72" height="30" rx="5" fill="none" stroke="#a79fb8" stroke-dasharray="4 3"/>
+        <rect x="218" y="94" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="236" y="115">12</text>
+        <rect x="256" y="94" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="274" y="115">34</text>
+        <rect x="294" y="94" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="312" y="115">56</text>
       </g>
       <g id="eu-3">
-        <text x="4" y="150" font-size="13" text-anchor="start" fill="#5b6475" font-family="sans-serif" font-weight="500">③ 間に FFFE を入れる（64ビットに）</text>
-        <rect x="28" y="158" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="46" y="179">00</text>
-        <rect x="66" y="158" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="84" y="179">50</text>
-        <rect x="104" y="158" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="122" y="179">3e</text>
-        <rect x="142" y="158" width="36" height="30" rx="5" fill="#f0a500"/><text x="160" y="179" fill="#3b2a00">ff</text>
-        <rect x="180" y="158" width="36" height="30" rx="5" fill="#f0a500"/><text x="198" y="179" fill="#3b2a00">fe</text>
-        <rect x="218" y="158" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="236" y="179">12</text>
-        <rect x="256" y="158" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="274" y="179">34</text>
-        <rect x="294" y="158" width="36" height="30" rx="5" fill="#e2e8f0"/><text x="312" y="179">56</text>
+        <text x="4" y="150" font-size="13" text-anchor="start" fill="#665e7a" font-family="sans-serif" font-weight="500">③ 間に FFFE を入れる（64ビットに）</text>
+        <rect x="28" y="158" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="46" y="179">00</text>
+        <rect x="66" y="158" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="84" y="179">50</text>
+        <rect x="104" y="158" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="122" y="179">3e</text>
+        <rect x="142" y="158" width="36" height="30" rx="5" fill="#e3a200"/><text x="160" y="179" fill="#2c2540">ff</text>
+        <rect x="180" y="158" width="36" height="30" rx="5" fill="#e3a200"/><text x="198" y="179" fill="#2c2540">fe</text>
+        <rect x="218" y="158" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="236" y="179">12</text>
+        <rect x="256" y="158" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="274" y="179">34</text>
+        <rect x="294" y="158" width="36" height="30" rx="5" fill="#e7e2f0"/><text x="312" y="179">56</text>
       </g>
       <g id="eu-4">
-        <text x="4" y="214" font-size="13" text-anchor="start" fill="#5b6475" font-family="sans-serif" font-weight="500">④ 先頭の 00 の7ビット目を反転</text>
-        <g id="eu-flip"><rect x="28" y="222" width="36" height="30" rx="5" fill="#e0533d"/><text x="46" y="243" fill="#fff">02</text></g>
-        <text x="200" y="243" font-size="13" font-weight="500">00000000 → 000000<tspan fill="#e0533d" font-weight="800">1</tspan>0</text>
+        <text x="4" y="214" font-size="13" text-anchor="start" fill="#665e7a" font-family="sans-serif" font-weight="500">④ 先頭の 00 の7ビット目を反転</text>
+        <g id="eu-flip"><rect x="28" y="222" width="36" height="30" rx="5" fill="#bf4a22"/><text x="46" y="243" fill="#fff">02</text></g>
+        <text x="200" y="243" font-size="13" font-weight="500">00000000 → 000000<tspan fill="#bf4a22" font-weight="800">1</tspan>0</text>
       </g>
       <g id="eu-5">
-        <rect x="10" y="262" width="340" height="34" rx="8" fill="#1f3a6e"/>
+        <rect x="10" y="262" width="340" height="34" rx="8" fill="#2c2540"/>
         <text x="180" y="285" fill="#fff" font-size="15">ID ＝ 250:3eff:fe12:3456</text>
       </g>
     </g>
@@ -181,6 +185,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

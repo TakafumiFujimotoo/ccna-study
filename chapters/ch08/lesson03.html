@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>8-3 NATとPAT | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="8-3">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-3</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-3</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>8-3 NATとPAT</h1>
 
 <div class="goals">
@@ -43,18 +47,18 @@
 <h2>4つのアドレスの呼び方</h2>
 <figure class="figure">
 <svg viewBox="0 0 360 170" role="img" aria-label="内側のPCのアドレスがinside local、ルーターで変換された後のアドレスがinside global、外側のサーバーのアドレスがoutside global" class="svg-text">
-  <rect x="4" y="20" width="150" height="110" rx="10" fill="#e6ecf6"/><text x="79" y="40" font-size="13" text-anchor="middle" font-weight="800">inside（内側）</text>
-  <rect x="206" y="20" width="150" height="110" rx="10" fill="#fdf2e9"/><text x="281" y="40" font-size="13" text-anchor="middle" font-weight="800">outside（外側）</text>
+  <rect x="4" y="20" width="150" height="110" rx="10" fill="#e9e1fb"/><text x="79" y="40" font-size="13" text-anchor="middle" font-weight="800">inside（内側）</text>
+  <rect x="206" y="20" width="150" height="110" rx="10" fill="#fff0c4"/><text x="281" y="40" font-size="13" text-anchor="middle" font-weight="800">outside（外側）</text>
   <use href="#ic-pc" x="20" y="60" width="44" height="34"/>
   <use href="#ic-router" x="152" y="56" width="56" height="40"/>
   <use href="#ic-server" x="300" y="54" width="44" height="42"/>
-  <path d="M64 77 H152 M208 77 H300" stroke="#334155" stroke-width="3"/>
+  <path d="M64 77 H152 M208 77 H300" stroke="#2c2540" stroke-width="3"/>
   <g font-size="12" text-anchor="middle">
-    <text x="60" y="114" font-weight="700" fill="#0f3d91">inside local</text><text x="60" y="128">192.168.1.10</text>
-    <text x="236" y="114" font-weight="700" fill="#c2410c">inside global</text><text x="236" y="128">203.0.113.2</text>
-    <text x="322" y="114" font-weight="700" fill="#2e8b57">outside</text><text x="322" y="128">198.51.100.7</text>
+    <text x="60" y="114" font-weight="700" fill="#6440b8">inside local</text><text x="60" y="128">192.168.1.10</text>
+    <text x="236" y="114" font-weight="700" fill="#bf4a22">inside global</text><text x="236" y="128">203.0.113.2</text>
+    <text x="322" y="114" font-weight="700" fill="#1b7a5c">outside</text><text x="322" y="128">198.51.100.7</text>
   </g>
-  <text x="180" y="156" font-size="12" text-anchor="middle" fill="#5b6475">local＝内側から見たアドレス、global＝外側から見たアドレス</text>
+  <text x="180" y="156" font-size="12" text-anchor="middle" fill="#665e7a">local＝内側から見たアドレス、global＝外側から見たアドレス</text>
 </svg>
 <figcaption>図：NATのアドレスの呼び方</figcaption>
 </figure>
@@ -68,18 +72,18 @@
 
 <h2>PATの動き</h2>
 <div class="anim" id="anim-pat">
-  <div class="anim-head">アニメーション：1つのアドレスを2台で共有する</div>
+  <div class="anim-head">1つのアドレスを2台で共有する</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 250" role="img" aria-label="PC1とPC2が同じグローバルアドレスに変換され、ポート番号で区別される。返事は変換表を見て正しいPCに戻されるアニメーション" class="svg-text">
-    <path d="M60 50 L150 80 M60 120 L150 90 M206 85 H296" stroke="#334155" stroke-width="3"/>
+    <path d="M60 50 L150 80 M60 120 L150 90 M206 85 H296" stroke="#2c2540" stroke-width="3"/>
     <use href="#ic-pc" x="14" y="32" width="44" height="34"/><use href="#ic-pc" x="14" y="104" width="44" height="34"/>
     <use href="#ic-router" x="150" y="64" width="56" height="40"/>
     <use href="#ic-server" x="296" y="62" width="48" height="44"/>
     <g font-size="12" font-weight="700" text-anchor="middle"><text x="36" y="80">PC1 .10</text><text x="36" y="152">PC2 .11</text><text x="178" y="120">R1</text><text x="320" y="122">Webサーバー</text></g>
-    <g id="pt-p"><rect x="60" y="6" width="136" height="22" rx="5" fill="#fff1cc" stroke="#d4a017" class="a-fill"/><text class="a-text" x="128" y="22" font-size="11" text-anchor="middle" font-weight="700" font-family="monospace">192.168.1.10:50001</text></g>
-    <rect x="10" y="164" width="340" height="80" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <g id="pt-p"><rect x="60" y="6" width="136" height="22" rx="5" fill="#fff0c4" stroke="#e3a200" class="a-fill"/><text class="a-text" x="128" y="22" font-size="11" text-anchor="middle" font-weight="700" font-family="monospace">192.168.1.10:50001</text></g>
+    <rect x="10" y="164" width="340" height="80" rx="8" fill="#f6f3fb" stroke="#cfc8de"/>
     <text x="20" y="182" font-size="12" font-weight="800">R1のNAT変換表</text>
-    <g font-size="11" font-family="monospace"><text x="20" y="200" fill="#5b6475">inside local          inside global</text></g>
+    <g font-size="11" font-family="monospace"><text x="20" y="200" fill="#665e7a">inside local          inside global</text></g>
     <text id="pt-t1" x="20" y="218" font-size="12" font-family="monospace" font-weight="700"></text>
     <text id="pt-t2" x="20" y="236" font-size="12" font-family="monospace" font-weight="700"></text>
   </svg>
@@ -138,6 +142,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>
@@ -149,17 +155,17 @@
   function p(t, fill, x, y) { return { show: true, text: t, fill: fill, x: x, y: y }; }
   Anim.mount("anim-pat", {
     wait: 2800,
-    init: { "pt-p": { show: false, x: 0, y: 0, text: "", fill: "#fff1cc" }, "pt-t1": { text: "" }, "pt-t2": { text: "" } },
+    init: { "pt-p": { show: false, x: 0, y: 0, text: "", fill: "#fff0c4" }, "pt-t1": { text: "" }, "pt-t2": { text: "" } },
     steps: [
       { cap: "PC1（192.168.1.10）とPC2（192.168.1.11）が、同じWebサーバーを見ようとしています。R1の外側のアドレスは <b>203.0.113.2</b> の1つだけです。" },
       { cap: "PC1が送信元 <b>192.168.1.10:50001</b>（アドレス:ポート番号）でパケットを送ります。",
-        set: { "pt-p": p("192.168.1.10:50001", "#fff1cc", 0, 0) } },
+        set: { "pt-p": p("192.168.1.10:50001", "#fff0c4", 0, 0) } },
       { cap: "R1が送信元を <b>203.0.113.2:50001</b> に書き換え、変換表にメモします。",
-        set: { "pt-p": p("203.0.113.2:50001", "#dcf3e7", 150, 40), "pt-t1": { text: "192.168.1.10:50001 ⇔ 203.0.113.2:50001" } } },
+        set: { "pt-p": p("203.0.113.2:50001", "#dcf1e9", 150, 40), "pt-t1": { text: "192.168.1.10:50001 ⇔ 203.0.113.2:50001" } } },
       { cap: "PC2も、たまたま同じポート番号 50001 で送ってきました。そのままだとPC1と区別できないので、R1は<b>ポート番号も変えて</b> 203.0.113.2:<b>1024</b> にします。",
-        set: { "pt-p": p("203.0.113.2:1024", "#dcf3e7", 150, 40), "pt-t2": { text: "192.168.1.11:50001 ⇔ 203.0.113.2:1024" } } },
+        set: { "pt-p": p("203.0.113.2:1024", "#dcf1e9", 150, 40), "pt-t2": { text: "192.168.1.11:50001 ⇔ 203.0.113.2:1024" } } },
       { cap: "サーバーから宛先 203.0.113.2:<b>1024</b> の返事が届きました。R1は変換表を見て「1024はPC2」とわかり、宛先を <b>192.168.1.11:50001</b> に戻して届けます。1つのアドレスを2台で共有できました！",
-        set: { "pt-p": p("→ 192.168.1.11:50001", "#dbeafe", 0, 80) } }
+        set: { "pt-p": p("→ 192.168.1.11:50001", "#e9e1fb", 0, 80) } }
     ]
   });
 })();

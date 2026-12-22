@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>4-3 SVIとVLAN間の通信 | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="4-3">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第4章 スイッチをつなぐ</span><span class="badge">レッスン 4-3</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第4章 スイッチをつなぐ</span><span class="badge">レッスン 4-3</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>4-3 SVIとVLAN間の通信</h1>
 
 <div class="goals">
@@ -60,25 +64,25 @@
 <figure class="figure">
 <svg viewBox="0 0 360 230" role="img" aria-label="ルーター・オン・ア・スティックではルーターとスイッチを1本のトランクでつなぎ、L3スイッチではスイッチの中のSVIでVLAN間を中継する比較図" class="svg-text">
   <g font-size="14" font-weight="700" text-anchor="middle"><text x="88" y="16">① ルーター＋トランク</text><text x="272" y="16">② L3スイッチ＋SVI</text></g>
-  <line x1="180" y1="24" x2="180" y2="224" stroke="#e2e8f0" stroke-width="2"/>
+  <line x1="180" y1="24" x2="180" y2="224" stroke="#e7e2f0" stroke-width="2"/>
   <use href="#ic-router" x="56" y="26" width="64" height="44"/>
   <use href="#ic-switch" x="56" y="110" width="64" height="44"/>
-  <line x1="88" y1="70" x2="88" y2="110" stroke="#1f3a6e" stroke-width="5"/>
-  <text x="96" y="94" font-size="12" font-weight="700" fill="#1f3a6e">トランク</text>
+  <line x1="88" y1="70" x2="88" y2="110" stroke="#2c2540" stroke-width="5"/>
+  <text x="96" y="94" font-size="12" font-weight="700" fill="#2c2540">トランク</text>
   <g font-size="11" font-family="monospace"><text x="124" y="42">Gi0/0.10</text><text x="124" y="58">Gi0/0.20</text></g>
   <use href="#ic-pc" x="14" y="172" width="52" height="36"/><use href="#ic-pc" x="110" y="172" width="52" height="36"/>
-  <path d="M76 154 L42 174 M100 154 L134 174" stroke="#94a3b8" stroke-width="3"/>
-  <g font-size="12" text-anchor="middle" font-weight="700"><text x="40" y="222" fill="#c2410c">VLAN10</text><text x="136" y="222" fill="#1d4ed8">VLAN20</text></g>
-  <rect x="200" y="30" width="144" height="120" rx="10" fill="#f0f7ff" stroke="#1e88c8" stroke-width="2"/>
+  <path d="M76 154 L42 174 M100 154 L134 174" stroke="#a79fb8" stroke-width="3"/>
+  <g font-size="12" text-anchor="middle" font-weight="700"><text x="40" y="222" fill="#bf4a22">VLAN10</text><text x="136" y="222" fill="#6440b8">VLAN20</text></g>
+  <rect x="200" y="30" width="144" height="120" rx="10" fill="#e9e1fb" stroke="#8a70d6" stroke-width="2"/>
   <use href="#ic-l3switch" x="240" y="96" width="64" height="44"/>
   <g font-size="12" text-anchor="middle">
-    <rect x="208" y="40" width="62" height="40" rx="6" fill="#fde7e2"/><text x="239" y="56" font-weight="700">Vlan10</text><text x="239" y="72" font-family="monospace" font-size="10">.10.1</text>
-    <rect x="276" y="40" width="62" height="40" rx="6" fill="#dbeafe"/><text x="307" y="56" font-weight="700">Vlan20</text><text x="307" y="72" font-family="monospace" font-size="10">.20.1</text>
+    <rect x="208" y="40" width="62" height="40" rx="6" fill="#fde6dd"/><text x="239" y="56" font-weight="700">Vlan10</text><text x="239" y="72" font-family="monospace" font-size="10">.10.1</text>
+    <rect x="276" y="40" width="62" height="40" rx="6" fill="#e9e1fb"/><text x="307" y="56" font-weight="700">Vlan20</text><text x="307" y="72" font-family="monospace" font-size="10">.20.1</text>
   </g>
-  <text x="272" y="166" font-size="12" text-anchor="middle" fill="#0b5a8a" font-weight="700">中で直接ルーティング</text>
+  <text x="272" y="166" font-size="12" text-anchor="middle" fill="#6440b8" font-weight="700">中で直接ルーティング</text>
   <use href="#ic-pc" x="198" y="172" width="52" height="36"/><use href="#ic-pc" x="294" y="172" width="52" height="36"/>
-  <path d="M252 140 L226 174 M292 140 L320 174" stroke="#94a3b8" stroke-width="3"/>
-  <g font-size="12" text-anchor="middle" font-weight="700"><text x="224" y="222" fill="#c2410c">VLAN10</text><text x="320" y="222" fill="#1d4ed8">VLAN20</text></g>
+  <path d="M252 140 L226 174 M292 140 L320 174" stroke="#a79fb8" stroke-width="3"/>
+  <g font-size="12" text-anchor="middle" font-weight="700"><text x="224" y="222" fill="#bf4a22">VLAN10</text><text x="320" y="222" fill="#6440b8">VLAN20</text></g>
 </svg>
 <figcaption>図：VLAN間ルーティングの2つの方法</figcaption>
 </figure>
@@ -144,6 +148,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

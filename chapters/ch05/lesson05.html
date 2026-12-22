@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>5-5 ログとパケットキャプチャの読み方 | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="5-5">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第5章 STPとトラブル調査</span><span class="badge">レッスン 5-5</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第5章 STPとトラブル調査</span><span class="badge">レッスン 5-5</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>5-5 ログとパケットキャプチャの読み方</h1>
 
 <div class="goals">
@@ -36,13 +40,13 @@
   <text x="180" y="24" font-size="13" text-anchor="middle" font-family="monospace" font-weight="700">*Mar 3 10:15:42: %LINK-3-UPDOWN:</text>
   <text x="180" y="42" font-size="13" text-anchor="middle" font-family="monospace" font-weight="700">Interface Gi0/2, changed state to down</text>
   <g font-size="12">
-    <rect x="4" y="62" width="84" height="40" rx="6" fill="#e2e8f0"/><text x="46" y="80" text-anchor="middle" font-weight="700">時刻</text><text x="46" y="96" text-anchor="middle">Mar 3 10:15:42</text>
-    <rect x="94" y="62" width="70" height="40" rx="6" fill="#fde7e2"/><text x="129" y="80" text-anchor="middle" font-weight="700">機能</text><text x="129" y="96" text-anchor="middle">LINK</text>
-    <rect x="170" y="62" width="70" height="40" rx="6" fill="#e0533d"/><text x="205" y="80" text-anchor="middle" font-weight="700" fill="#fff">重大度</text><text x="205" y="96" text-anchor="middle" fill="#fff">3（エラー）</text>
-    <rect x="246" y="62" width="110" height="40" rx="6" fill="#dbeafe"/><text x="301" y="80" text-anchor="middle" font-weight="700">名前</text><text x="301" y="96" text-anchor="middle">UPDOWN</text>
+    <rect x="4" y="62" width="84" height="40" rx="6" fill="#e7e2f0"/><text x="46" y="80" text-anchor="middle" font-weight="700">時刻</text><text x="46" y="96" text-anchor="middle">Mar 3 10:15:42</text>
+    <rect x="94" y="62" width="70" height="40" rx="6" fill="#fde6dd"/><text x="129" y="80" text-anchor="middle" font-weight="700">機能</text><text x="129" y="96" text-anchor="middle">LINK</text>
+    <rect x="170" y="62" width="70" height="40" rx="6" fill="#bf4a22"/><text x="205" y="80" text-anchor="middle" font-weight="700" fill="#fff">重大度</text><text x="205" y="96" text-anchor="middle" fill="#fff">3（エラー）</text>
+    <rect x="246" y="62" width="110" height="40" rx="6" fill="#e9e1fb"/><text x="301" y="80" text-anchor="middle" font-weight="700">名前</text><text x="301" y="96" text-anchor="middle">UPDOWN</text>
   </g>
   <text x="180" y="130" font-size="13" text-anchor="middle">その後ろに説明文：「Gi0/2 の状態が down に変わった」</text>
-  <text x="180" y="152" font-size="12" text-anchor="middle" fill="#5b6475">重大度は数字が<tspan font-weight="800">小さいほど深刻</tspan>（0〜7）</text>
+  <text x="180" y="152" font-size="12" text-anchor="middle" fill="#665e7a">重大度は数字が<tspan font-weight="800">小さいほど深刻</tspan>（0〜7）</text>
 </svg>
 <figcaption>図：ログメッセージの読み方</figcaption>
 </figure>
@@ -82,12 +86,12 @@
   <text x="42" y="116" font-size="13" text-anchor="middle">サーバー</text>
   <use href="#ic-laptop" x="286" y="54" width="64" height="44"/>
   <text x="302" y="116" font-size="13" text-anchor="middle">キャプチャ用PC</text>
-  <path d="M74 76 H148" stroke="#334155" stroke-width="3"/><path d="M212 76 H286" stroke="#334155" stroke-width="3" stroke-dasharray="6 4"/>
-  <g font-size="13" fill="#e0533d" font-weight="700" text-anchor="middle"><text x="111" y="68">Gi0/1</text><text x="249" y="68">Gi0/24</text></g>
-  <g font-size="12" fill="#5b6475" text-anchor="middle"><text x="111" y="94">コピー元</text><text x="249" y="94">コピー先</text></g>
-  <path d="M150 104 Q180 150 210 104" fill="none" stroke="#8e5bd6" stroke-width="2.5" marker-end="url(#arrS)"/>
-  <defs><marker id="arrS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#8e5bd6"/></marker></defs>
-  <text x="180" y="162" font-size="13" text-anchor="middle" fill="#8e5bd6" font-weight="700">Gi0/1 の通信をコピー（SPAN）</text>
+  <path d="M74 76 H148" stroke="#2c2540" stroke-width="3"/><path d="M212 76 H286" stroke="#2c2540" stroke-width="3" stroke-dasharray="6 4"/>
+  <g font-size="13" fill="#bf4a22" font-weight="700" text-anchor="middle"><text x="111" y="68">Gi0/1</text><text x="249" y="68">Gi0/24</text></g>
+  <g font-size="12" fill="#665e7a" text-anchor="middle"><text x="111" y="94">コピー元</text><text x="249" y="94">コピー先</text></g>
+  <path d="M150 104 Q180 150 210 104" fill="none" stroke="#b23f6f" stroke-width="2.5" marker-end="url(#arrS)"/>
+  <defs><marker id="arrS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#b23f6f"/></marker></defs>
+  <text x="180" y="162" font-size="13" text-anchor="middle" fill="#b23f6f" font-weight="700">Gi0/1 の通信をコピー（SPAN）</text>
 </svg>
 <figcaption>図：SPANで通信をコピーしてキャプチャする</figcaption>
 </figure>
@@ -144,6 +148,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

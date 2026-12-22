@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1-5 ケーブルとインターフェース | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="1-5">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-5</span><span class="badge">⏱ 約20分</span><span class="badge">試験範囲 1.1</span></div>
+<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-5</span><span class="badge">約20分</span><span class="badge">試験範囲 1.1</span></div>
 <h1>1-5 ケーブルとインターフェース</h1>
 
 <div class="goals">
@@ -63,7 +67,7 @@
   <tr><td>10GBASE-T</td><td>10Gbps</td><td>Cat6A 以上</td><td>100m</td></tr>
 </table>
 </div>
-<p style="font-size:.9rem;color:#5f6470">規格名の読み方：「1000BASE-T」＝ 速度1000Mbps ／ BASE（ベースバンド方式）／ T（ツイストペア＝より対線）。</p>
+<p style="font-size:.9rem;color:#665e7a">規格名の読み方：「1000BASE-T」＝ 速度1000Mbps ／ BASE（ベースバンド方式）／ T（ツイストペア＝より対線）。</p>
 
 <h3>ストレートとクロス（ピン配置）</h3>
 
@@ -89,17 +93,17 @@
 
 <figure class="figure">
 <svg viewBox="0 0 360 200" role="img" aria-label="シングルモードとマルチモードの光の進み方の違い" class="svg-text">
-  <text x="8" y="22" font-size="15" font-weight="700" fill="#1f3a6e">シングルモード（SMF）</text>
-  <rect x="8" y="34" width="344" height="40" rx="20" fill="#e2e8f0"/>
-  <rect x="8" y="50" width="344" height="8" rx="4" fill="#fef3c7"/>
-  <path d="M12 54 H348" stroke="#e0533d" stroke-width="3"/>
-  <text x="180" y="94" font-size="13" text-anchor="middle" fill="#334155">通り道（コア）が細く、光がまっすぐ進む → 長距離OK</text>
-  <text x="8" y="126" font-size="15" font-weight="700" fill="#1f3a6e">マルチモード（MMF）</text>
-  <rect x="8" y="138" width="344" height="40" rx="20" fill="#e2e8f0"/>
-  <rect x="8" y="144" width="344" height="28" rx="12" fill="#fef3c7"/>
-  <path d="M12 158 L52 146 L96 170 L140 146 L184 170 L228 146 L272 170 L316 146 L348 156" fill="none" stroke="#e0533d" stroke-width="2.5"/>
-  <path d="M12 158 L72 170 L132 146 L192 170 L252 146 L312 170 L348 160" fill="none" stroke="#f0a500" stroke-width="2.5"/>
-  <text x="180" y="196" font-size="13" text-anchor="middle" fill="#334155">通り道が太く、光が何通りにも反射 → 短距離向け</text>
+  <text x="8" y="22" font-size="15" font-weight="700" fill="#2c2540">シングルモード（SMF）</text>
+  <rect x="8" y="34" width="344" height="40" rx="20" fill="#e7e2f0"/>
+  <rect x="8" y="50" width="344" height="8" rx="4" fill="#fff0c4"/>
+  <path d="M12 54 H348" stroke="#bf4a22" stroke-width="3"/>
+  <text x="180" y="94" font-size="13" text-anchor="middle" fill="#2c2540">通り道（コア）が細く、光がまっすぐ進む → 長距離OK</text>
+  <text x="8" y="126" font-size="15" font-weight="700" fill="#2c2540">マルチモード（MMF）</text>
+  <rect x="8" y="138" width="344" height="40" rx="20" fill="#e7e2f0"/>
+  <rect x="8" y="144" width="344" height="28" rx="12" fill="#fff0c4"/>
+  <path d="M12 158 L52 146 L96 170 L140 146 L184 170 L228 146 L272 170 L316 146 L348 156" fill="none" stroke="#bf4a22" stroke-width="2.5"/>
+  <path d="M12 158 L72 170 L132 146 L192 170 L252 146 L312 170 L348 160" fill="none" stroke="#e3a200" stroke-width="2.5"/>
+  <text x="180" y="196" font-size="13" text-anchor="middle" fill="#2c2540">通り道が太く、光が何通りにも反射 → 短距離向け</text>
 </svg>
 <figcaption>図：シングルモードとマルチモードの違い（イメージ）</figcaption>
 </figure>
@@ -134,24 +138,24 @@
 </div>
 
 <div class="anim" id="anim-duplex">
-  <div class="anim-head">アニメーション：半二重の衝突と全二重</div>
+  <div class="anim-head">半二重の衝突と全二重</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 190" role="img" aria-label="半二重と全二重の違いのアニメーション" class="svg-text">
-    <g id="a15-title"><text class="a-text" x="180" y="22" font-size="16" font-weight="700" text-anchor="middle" fill="#1f3a6e">半二重（1本の道を交互に使う）</text></g>
+    <g id="a15-title"><text class="a-text" x="180" y="22" font-size="16" font-weight="700" text-anchor="middle" fill="#2c2540">半二重（1本の道を交互に使う）</text></g>
     <use href="#ic-pc" x="6" y="64" width="52" height="52"/>
     <use href="#ic-switch" x="298" y="60" width="58" height="58"/>
     <text x="32" y="136" font-size="14" text-anchor="middle">PC</text>
     <text x="327" y="136" font-size="14" text-anchor="middle">スイッチ</text>
-    <g id="a15-half"><line x1="58" y1="92" x2="300" y2="92" stroke="#cbd5e1" stroke-width="8"/></g>
+    <g id="a15-half"><line x1="58" y1="92" x2="300" y2="92" stroke="#cfc8de" stroke-width="8"/></g>
     <g id="a15-full">
-      <line x1="58" y1="80" x2="300" y2="80" stroke="#cbd5e1" stroke-width="6"/>
-      <line x1="58" y1="104" x2="300" y2="104" stroke="#cbd5e1" stroke-width="6"/>
-      <text x="180" y="164" font-size="14" text-anchor="middle" fill="#2e8b57" font-weight="700">送信用と受信用の道が別々</text>
+      <line x1="58" y1="80" x2="300" y2="80" stroke="#cfc8de" stroke-width="6"/>
+      <line x1="58" y1="104" x2="300" y2="104" stroke="#cfc8de" stroke-width="6"/>
+      <text x="180" y="164" font-size="14" text-anchor="middle" fill="#1b7a5c" font-weight="700">送信用と受信用の道が別々</text>
     </g>
-    <g id="a15-boom"><circle cx="180" cy="92" r="26" fill="#fde68a"/><text x="180" y="98" font-size="16" text-anchor="middle" font-weight="800" fill="#c2410c">衝突!</text></g>
-    <g id="a15-fa"><rect x="62" y="82" width="40" height="20" rx="4" fill="#f97316"/><text x="82" y="97" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">A</text></g>
-    <g id="a15-fb"><rect x="258" y="82" width="40" height="20" rx="4" fill="#3b82f6"/><text x="278" y="97" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">B</text></g>
-    <g id="a15-wait"><text x="180" y="164" font-size="14" text-anchor="middle" fill="#c2410c" font-weight="700">ランダムな時間だけ待って、送り直し</text></g>
+    <g id="a15-boom"><circle cx="180" cy="92" r="26" fill="#ffe08a"/><text x="180" y="98" font-size="16" text-anchor="middle" font-weight="800" fill="#bf4a22">衝突!</text></g>
+    <g id="a15-fa"><rect x="62" y="82" width="40" height="20" rx="4" fill="#cf6a16"/><text x="82" y="97" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">A</text></g>
+    <g id="a15-fb"><rect x="258" y="82" width="40" height="20" rx="4" fill="#8a70d6"/><text x="278" y="97" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">B</text></g>
+    <g id="a15-wait"><text x="180" y="164" font-size="14" text-anchor="middle" fill="#bf4a22" font-weight="700">ランダムな時間だけ待って、送り直し</text></g>
   </svg>
   </div>
 </div>
@@ -244,6 +248,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

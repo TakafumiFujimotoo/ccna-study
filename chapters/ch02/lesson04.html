@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2-4 サブネットマスクとプレフィックス | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="2-4">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-4</span><span class="badge">⏱ 約20分</span><span class="badge">ドリルあり</span></div>
+<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-4</span><span class="badge">約20分</span><span class="badge">ドリルあり</span></div>
 <h1>2-4 サブネットマスクとプレフィックス</h1>
 
 <div class="goals">
@@ -43,20 +47,20 @@
 <figure class="figure">
 <svg viewBox="0 0 360 196" role="img" aria-label="サブネットマスク255.255.255.0は、2進数で1が24個、0が8個並んだもので、/24と書けることを示す図" class="svg-text">
   <g font-size="14" text-anchor="middle">
-    <text x="180" y="22" font-weight="800" font-size="17" fill="#1f3a6e">255 . 255 . 255 . 0</text>
+    <text x="180" y="22" font-weight="800" font-size="17" fill="#2c2540">255 . 255 . 255 . 0</text>
     <g font-family="monospace" font-size="13">
-      <rect x="6" y="36" width="81" height="28" rx="5" fill="#fde7e2"/><text x="46" y="55">11111111</text>
-      <rect x="95" y="36" width="81" height="28" rx="5" fill="#fde7e2"/><text x="135" y="55">11111111</text>
-      <rect x="184" y="36" width="81" height="28" rx="5" fill="#fde7e2"/><text x="224" y="55">11111111</text>
-      <rect x="273" y="36" width="81" height="28" rx="5" fill="#dbeafe"/><text x="313" y="55">00000000</text>
+      <rect x="6" y="36" width="81" height="28" rx="5" fill="#fde6dd"/><text x="46" y="55">11111111</text>
+      <rect x="95" y="36" width="81" height="28" rx="5" fill="#fde6dd"/><text x="135" y="55">11111111</text>
+      <rect x="184" y="36" width="81" height="28" rx="5" fill="#fde6dd"/><text x="224" y="55">11111111</text>
+      <rect x="273" y="36" width="81" height="28" rx="5" fill="#e9e1fb"/><text x="313" y="55">00000000</text>
     </g>
-    <path d="M8 76 H263" stroke="#c2410c" stroke-width="2.5"/><path d="M8 70 V82 M263 70 V82" stroke="#c2410c" stroke-width="2.5"/>
-    <text x="135" y="100" fill="#c2410c" font-weight="700">1が24個 ＝ ネットワーク部</text>
-    <path d="M275 76 H352" stroke="#1d4ed8" stroke-width="2.5"/><path d="M275 70 V82 M352 70 V82" stroke="#1d4ed8" stroke-width="2.5"/>
-    <text x="313" y="100" fill="#1d4ed8" font-weight="700">ホスト部</text>
-    <rect x="70" y="120" width="220" height="44" rx="10" fill="#1f3a6e"/>
+    <path d="M8 76 H263" stroke="#bf4a22" stroke-width="2.5"/><path d="M8 70 V82 M263 70 V82" stroke="#bf4a22" stroke-width="2.5"/>
+    <text x="135" y="100" fill="#bf4a22" font-weight="700">1が24個 ＝ ネットワーク部</text>
+    <path d="M275 76 H352" stroke="#6440b8" stroke-width="2.5"/><path d="M275 70 V82 M352 70 V82" stroke="#6440b8" stroke-width="2.5"/>
+    <text x="313" y="100" fill="#6440b8" font-weight="700">ホスト部</text>
+    <rect x="70" y="120" width="220" height="44" rx="10" fill="#2c2540"/>
     <text x="180" y="149" fill="#fff" font-size="17" font-weight="800">→ 「/24」と書ける</text>
-    <text x="180" y="186" fill="#5b6475" font-size="13">1は必ず左から連続し、途中に0は混ざらない</text>
+    <text x="180" y="186" fill="#665e7a" font-size="13">1は必ず左から連続し、途中に0は混ざらない</text>
   </g>
 </svg>
 <figcaption>図：255.255.255.0 ＝ 1が24個 ＝ /24</figcaption>
@@ -98,35 +102,35 @@
 <p>機器は、IPアドレスとマスクを<b>1ビットずつ見比べて</b>、ネットワークアドレスを求めています。ルールは「<b>マスクが1のところはIPアドレスのビットをそのまま残す、0のところは0にする</b>」だけ。これを<a class="term" data-t="and">AND演算（論理積）</a>と呼びます。</p>
 
 <div class="anim" id="anim-and">
-  <div class="anim-head">アニメーション：192.168.10.100/26 のネットワークアドレスを求める</div>
+  <div class="anim-head">192.168.10.100/26 のネットワークアドレスを求める</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 250" role="img" aria-label="第4オクテット100と、マスクの192をビットごとに比べて、ネットワークアドレスの64を求めるアニメーション" class="svg-text">
-    <text x="180" y="20" font-size="13" text-anchor="middle" fill="#5b6475">第4オクテットだけ比べます（前の3つはそのまま）</text>
+    <text x="180" y="20" font-size="13" text-anchor="middle" fill="#665e7a">第4オクテットだけ比べます（前の3つはそのまま）</text>
     <g font-size="14" font-weight="700">
       <text x="4" y="62">IP</text><text x="4" y="78" font-size="12" font-weight="500">100</text>
       <text x="4" y="122">マスク</text><text x="4" y="138" font-size="12" font-weight="500">192</text>
-      <g id="nd-rlab"><text x="4" y="196" fill="#c2410c">結果</text><text x="4" y="212" font-size="12" font-weight="500" fill="#c2410c">＝ 64</text></g>
+      <g id="nd-rlab"><text x="4" y="196" fill="#bf4a22">結果</text><text x="4" y="212" font-size="12" font-weight="500" fill="#bf4a22">＝ 64</text></g>
     </g>
     <g font-family="monospace" font-size="18" font-weight="700" text-anchor="middle">
       <g id="nd-ip">
-        <rect x="80" y="44" width="272" height="36" rx="6" fill="#fff1cc"/>
+        <rect x="80" y="44" width="272" height="36" rx="6" fill="#fff0c4"/>
         <text x="97" y="69">0</text><text x="131" y="69">1</text><text x="165" y="69">1</text><text x="199" y="69">0</text><text x="233" y="69">0</text><text x="267" y="69">1</text><text x="301" y="69">0</text><text x="335" y="69">0</text>
       </g>
       <g id="nd-mask">
-        <rect x="80" y="104" width="272" height="36" rx="6" fill="#e2e8f0"/>
-        <rect x="80" y="104" width="68" height="36" rx="6" fill="#fde7e2"/>
+        <rect x="80" y="104" width="272" height="36" rx="6" fill="#e7e2f0"/>
+        <rect x="80" y="104" width="68" height="36" rx="6" fill="#fde6dd"/>
         <text x="97" y="129">1</text><text x="131" y="129">1</text><text x="165" y="129">0</text><text x="199" y="129">0</text><text x="233" y="129">0</text><text x="267" y="129">0</text><text x="301" y="129">0</text><text x="335" y="129">0</text>
       </g>
-      <g id="nd-cover"><rect x="148" y="40" width="208" height="104" rx="6" fill="#1f3a6e" opacity=".18"/></g>
+      <g id="nd-cover"><rect x="148" y="40" width="208" height="104" rx="6" fill="#2c2540" opacity=".18"/></g>
       <g id="nd-res">
-        <rect x="80" y="178" width="272" height="36" rx="6" fill="#fde7e2" stroke="#c2410c" stroke-width="2"/>
+        <rect x="80" y="178" width="272" height="36" rx="6" fill="#fde6dd" stroke="#bf4a22" stroke-width="2"/>
         <text x="97" y="203">0</text><text x="131" y="203">1</text><text x="165" y="203">0</text><text x="199" y="203">0</text><text x="233" y="203">0</text><text x="267" y="203">0</text><text x="301" y="203">0</text><text x="335" y="203">0</text>
       </g>
     </g>
-    <g font-size="12" text-anchor="middle" fill="#5b6475">
+    <g font-size="12" text-anchor="middle" fill="#665e7a">
       <text x="97" y="160">128</text><text x="131" y="160">64</text><text x="165" y="160">32</text><text x="199" y="160">16</text><text x="233" y="160">8</text><text x="267" y="160">4</text><text x="301" y="160">2</text><text x="335" y="160">1</text>
     </g>
-    <text id="nd-ans" x="180" y="240" font-size="16" text-anchor="middle" font-weight="800" fill="#1f3a6e">ネットワークアドレス ＝ 192.168.10.64</text>
+    <text id="nd-ans" x="180" y="240" font-size="16" text-anchor="middle" font-weight="800" fill="#2c2540">ネットワークアドレス ＝ 192.168.10.64</text>
   </svg>
   </div>
 </div>
@@ -148,14 +152,14 @@
 
 <figure class="figure">
 <svg viewBox="0 0 360 170" role="img" aria-label="192.168.10.0/24を、/26の4つのサブネットに分ける図" class="svg-text">
-  <rect x="4" y="6" width="352" height="40" rx="8" fill="#fff1cc" stroke="#f0a500" stroke-width="2"/>
+  <rect x="4" y="6" width="352" height="40" rx="8" fill="#fff0c4" stroke="#e3a200" stroke-width="2"/>
   <text x="180" y="32" font-size="15" text-anchor="middle" font-weight="700">192.168.10.0/24（256個）</text>
-  <text x="180" y="72" font-size="14" text-anchor="middle" fill="#5b6475">↓ マスクを2ビット長くして /26 に</text>
+  <text x="180" y="72" font-size="14" text-anchor="middle" fill="#665e7a">↓ マスクを2ビット長くして /26 に</text>
   <g font-size="13" text-anchor="middle">
-    <rect x="4" y="86" width="84" height="74" rx="8" fill="#fde7e2"/><text x="46" y="108" font-weight="700">.0/26</text><text x="46" y="128">.0〜.63</text><text x="46" y="148" fill="#5b6475">営業部</text>
-    <rect x="93" y="86" width="84" height="74" rx="8" fill="#dcf3e7"/><text x="135" y="108" font-weight="700">.64/26</text><text x="135" y="128">.64〜.127</text><text x="135" y="148" fill="#5b6475">開発部</text>
-    <rect x="182" y="86" width="84" height="74" rx="8" fill="#dbeafe"/><text x="224" y="108" font-weight="700">.128/26</text><text x="224" y="128">.128〜.191</text><text x="224" y="148" fill="#5b6475">総務部</text>
-    <rect x="271" y="86" width="85" height="74" rx="8" fill="#ede9fe"/><text x="313" y="108" font-weight="700">.192/26</text><text x="313" y="128">.192〜.255</text><text x="313" y="148" fill="#5b6475">予備</text>
+    <rect x="4" y="86" width="84" height="74" rx="8" fill="#fde6dd"/><text x="46" y="108" font-weight="700">.0/26</text><text x="46" y="128">.0〜.63</text><text x="46" y="148" fill="#665e7a">営業部</text>
+    <rect x="93" y="86" width="84" height="74" rx="8" fill="#dcf1e9"/><text x="135" y="108" font-weight="700">.64/26</text><text x="135" y="128">.64〜.127</text><text x="135" y="148" fill="#665e7a">開発部</text>
+    <rect x="182" y="86" width="84" height="74" rx="8" fill="#e9e1fb"/><text x="224" y="108" font-weight="700">.128/26</text><text x="224" y="128">.128〜.191</text><text x="224" y="148" fill="#665e7a">総務部</text>
+    <rect x="271" y="86" width="85" height="74" rx="8" fill="#fbe4ec"/><text x="313" y="108" font-weight="700">.192/26</text><text x="313" y="128">.192〜.255</text><text x="313" y="148" fill="#665e7a">予備</text>
   </g>
 </svg>
 <figcaption>図：/24を4つの/26に分ける（それぞれ64個ずつ）</figcaption>
@@ -192,6 +196,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

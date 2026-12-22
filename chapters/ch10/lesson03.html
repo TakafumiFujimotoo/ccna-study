@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>10-3 AIエージェントとネットワーク運用 | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="10-3">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-3</span><span class="badge">⏱ 約15分</span><span class="badge">アニメーション</span></div>
+<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-3</span><span class="badge">約15分</span><span class="badge">アニメーション</span></div>
 <h1>10-3 AIエージェントとネットワーク運用</h1>
 
 <div class="goals">
@@ -37,22 +41,22 @@
 
 <h2>AIエージェントの動き方</h2>
 <div class="anim" id="anim-agent">
-  <div class="anim-head">アニメーション：「支店Bが遅い」を調べるAIエージェント</div>
+  <div class="anim-head">「支店Bが遅い」を調べるAIエージェント</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 240" role="img" aria-label="AIエージェントが、目標を受け取り、計画し、ツールで情報を集め、結果を見て判断し、人の承認を得て対処し、確認する流れのアニメーション" class="svg-text">
     <g font-size="12" font-weight="800" text-anchor="middle">
-      <g id="ag-1"><rect class="a-fill" x="128" y="4" width="104" height="30" rx="15" fill="#f1f5f9" stroke="#94a3b8"/><text x="180" y="24">① 目標</text></g>
-      <g id="ag-2"><rect class="a-fill" x="250" y="48" width="104" height="30" rx="15" fill="#f1f5f9" stroke="#94a3b8"/><text x="302" y="68">② 計画</text></g>
-      <g id="ag-3"><rect class="a-fill" x="250" y="112" width="104" height="30" rx="15" fill="#f1f5f9" stroke="#94a3b8"/><text x="302" y="132">③ ツール実行</text></g>
-      <g id="ag-4"><rect class="a-fill" x="128" y="150" width="104" height="30" rx="15" fill="#f1f5f9" stroke="#94a3b8"/><text x="180" y="170">④ 結果を見る</text></g>
-      <g id="ag-5"><rect class="a-fill" x="6" y="112" width="104" height="30" rx="15" fill="#f1f5f9" stroke="#94a3b8"/><text x="58" y="132">⑤ 人の承認</text></g>
-      <g id="ag-6"><rect class="a-fill" x="6" y="48" width="104" height="30" rx="15" fill="#f1f5f9" stroke="#94a3b8"/><text x="58" y="68">⑥ 対処・確認</text></g>
+      <g id="ag-1"><rect class="a-fill" x="128" y="4" width="104" height="30" rx="15" fill="#f6f3fb" stroke="#a79fb8"/><text x="180" y="24">① 目標</text></g>
+      <g id="ag-2"><rect class="a-fill" x="250" y="48" width="104" height="30" rx="15" fill="#f6f3fb" stroke="#a79fb8"/><text x="302" y="68">② 計画</text></g>
+      <g id="ag-3"><rect class="a-fill" x="250" y="112" width="104" height="30" rx="15" fill="#f6f3fb" stroke="#a79fb8"/><text x="302" y="132">③ ツール実行</text></g>
+      <g id="ag-4"><rect class="a-fill" x="128" y="150" width="104" height="30" rx="15" fill="#f6f3fb" stroke="#a79fb8"/><text x="180" y="170">④ 結果を見る</text></g>
+      <g id="ag-5"><rect class="a-fill" x="6" y="112" width="104" height="30" rx="15" fill="#f6f3fb" stroke="#a79fb8"/><text x="58" y="132">⑤ 人の承認</text></g>
+      <g id="ag-6"><rect class="a-fill" x="6" y="48" width="104" height="30" rx="15" fill="#f6f3fb" stroke="#a79fb8"/><text x="58" y="68">⑥ 対処・確認</text></g>
     </g>
-    <path d="M232 22 Q290 26 300 46 M302 80 V110 M262 144 Q250 160 234 162 M128 162 Q70 160 60 144 M58 110 V80 M60 46 Q70 26 126 22" stroke="#94a3b8" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
-    <use href="#ic-mascot" x="152" y="56" width="56" height="56"/>
-    <text x="180" y="126" font-size="11" text-anchor="middle" fill="#5b6475">AIエージェント</text>
-    <rect x="4" y="190" width="352" height="46" rx="8" fill="#fff" stroke="#cbd5e1"/>
-    <text id="ag-say" x="14" y="210" font-size="12" font-weight="700" fill="#0f3d91"></text>
+    <path d="M232 22 Q290 26 300 46 M302 80 V110 M262 144 Q250 160 234 162 M128 162 Q70 160 60 144 M58 110 V80 M60 46 Q70 26 126 22" stroke="#a79fb8" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+    <use href="#ic-bot" x="152" y="56" width="56" height="56"/>
+    <text x="180" y="126" font-size="11" text-anchor="middle" fill="#665e7a">AIエージェント</text>
+    <rect x="4" y="190" width="352" height="46" rx="8" fill="#fff" stroke="#cfc8de"/>
+    <text id="ag-say" x="14" y="210" font-size="12" font-weight="700" fill="#6440b8"></text>
     <text id="ag-say2" x="14" y="228" font-size="12" font-family="monospace"></text>
   </svg>
   </div>
@@ -107,6 +111,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>
@@ -114,7 +120,7 @@
 <script src="../../assets/js/anim.js"></script>
 <script>
 (function () {
-  var off = "#f1f5f9", on = "#ffe2c7", done = "#dcf3e7";
+  var off = "#f6f3fb", on = "#ffe08a", done = "#dcf1e9";
   function f(c) { return { fill: c }; }
   function all(c) { return { "ag-1": f(c), "ag-2": f(c), "ag-3": f(c), "ag-4": f(c), "ag-5": f(c), "ag-6": f(c) }; }
   function m(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
