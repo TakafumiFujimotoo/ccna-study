@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>7-3 DR/BDRとルーターID | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="7-3">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-3</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-3</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>7-3 DR/BDRとルーターID</h1>
 
 <div class="goals">
@@ -32,13 +36,13 @@
 <figure class="figure">
 <svg viewBox="0 0 360 180" role="img" aria-label="ルーターIDの決まり方。1 router-idコマンドで手で決めた値、2 ループバックの中で一番大きいIPアドレス、3 動いているインターフェースの中で一番大きいIPアドレス" class="svg-text">
   <g font-size="14">
-    <rect x="10" y="8" width="340" height="48" rx="10" fill="#1f3a6e"/>
+    <rect x="10" y="8" width="340" height="48" rx="10" fill="#2c2540"/>
     <text x="24" y="30" fill="#fff" font-weight="800">① router-id コマンドで手で決めた値</text>
-    <text x="24" y="48" fill="#dbe4f3" font-size="12">いちばん確実。本番ではこれを使う</text>
-    <rect x="10" y="64" width="340" height="48" rx="10" fill="#5b7bb5"/>
+    <text x="24" y="48" fill="#e9e1fb" font-size="12">いちばん確実。本番ではこれを使う</text>
+    <rect x="10" y="64" width="340" height="48" rx="10" fill="#6440b8"/>
     <text x="24" y="86" fill="#fff" font-weight="800">② ループバックの中で一番大きいIP</text>
-    <text x="24" y="104" fill="#eef2fa" font-size="12">ループバック＝ずっと up の仮想インターフェース</text>
-    <rect x="10" y="120" width="340" height="48" rx="10" fill="#a9bbdc"/>
+    <text x="24" y="104" fill="#e9e1fb" font-size="12">ループバック＝ずっと up の仮想インターフェース</text>
+    <rect x="10" y="120" width="340" height="48" rx="10" fill="#8a70d6"/>
     <text x="24" y="142" font-weight="800">③ 動いているポートの中で一番大きいIP</text>
     <text x="24" y="160" font-size="12">up しているインターフェースから選ぶ</text>
   </g>
@@ -58,24 +62,24 @@
 
 <figure class="figure">
 <svg viewBox="0 0 360 190" role="img" aria-label="左は5台が全員と隣接して10本の関係が必要な図、右はDRとBDRとだけ隣接する図" class="svg-text">
-  <g stroke="#e0533d" stroke-width="1.6">
+  <g stroke="#bf4a22" stroke-width="1.6">
     <line x1="90" y1="30" x2="40" y2="70"/><line x1="90" y1="30" x2="140" y2="70"/><line x1="90" y1="30" x2="58" y2="130"/><line x1="90" y1="30" x2="122" y2="130"/>
     <line x1="40" y1="70" x2="140" y2="70"/><line x1="40" y1="70" x2="58" y2="130"/><line x1="40" y1="70" x2="122" y2="130"/>
     <line x1="140" y1="70" x2="58" y2="130"/><line x1="140" y1="70" x2="122" y2="130"/><line x1="58" y1="130" x2="122" y2="130"/>
   </g>
-  <g fill="#1e88c8"><circle cx="90" cy="30" r="12"/><circle cx="40" cy="70" r="12"/><circle cx="140" cy="70" r="12"/><circle cx="58" cy="130" r="12"/><circle cx="122" cy="130" r="12"/></g>
+  <g fill="#8a70d6"><circle cx="90" cy="30" r="12"/><circle cx="40" cy="70" r="12"/><circle cx="140" cy="70" r="12"/><circle cx="58" cy="130" r="12"/><circle cx="122" cy="130" r="12"/></g>
   <text x="90" y="166" font-size="13" text-anchor="middle" font-weight="700">全員と：10本</text>
-  <g stroke="#2e8b57" stroke-width="2.4">
+  <g stroke="#1b7a5c" stroke-width="2.4">
     <line x1="250" y1="30" x2="200" y2="70"/><line x1="250" y1="30" x2="218" y2="130"/><line x1="250" y1="30" x2="282" y2="130"/><line x1="250" y1="30" x2="300" y2="70"/>
   </g>
-  <g stroke="#7a3fb8" stroke-width="2.4">
+  <g stroke="#b23f6f" stroke-width="2.4">
     <line x1="300" y1="70" x2="200" y2="70"/><line x1="300" y1="70" x2="218" y2="130"/><line x1="300" y1="70" x2="282" y2="130"/>
   </g>
-  <g fill="#1e88c8"><circle cx="200" cy="70" r="12"/><circle cx="218" cy="130" r="12"/><circle cx="282" cy="130" r="12"/></g>
-  <circle cx="250" cy="30" r="14" fill="#f0a500"/><circle cx="300" cy="70" r="13" fill="#7a3fb8"/>
+  <g fill="#8a70d6"><circle cx="200" cy="70" r="12"/><circle cx="218" cy="130" r="12"/><circle cx="282" cy="130" r="12"/></g>
+  <circle cx="250" cy="30" r="14" fill="#e3a200"/><circle cx="300" cy="70" r="13" fill="#b23f6f"/>
   <g font-size="11" font-weight="800" text-anchor="middle" fill="#fff"><text x="250" y="34">DR</text><text x="300" y="74">BDR</text></g>
   <text x="250" y="166" font-size="13" text-anchor="middle" font-weight="700">DR・BDRとだけ：7本</text>
-  <text x="250" y="184" font-size="12" text-anchor="middle" fill="#5b6475">（ほかの組は 2-Way のまま）</text>
+  <text x="250" y="184" font-size="12" text-anchor="middle" fill="#665e7a">（ほかの組は 2-Way のまま）</text>
 </svg>
 <figcaption>図：DR・BDRがいると、地図を交換する相手が減る</figcaption>
 </figure>
@@ -140,6 +144,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

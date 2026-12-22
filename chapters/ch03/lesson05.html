@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3-5 仮想化（VM・ハイパーバイザー・コンテナ） | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="3-5">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-5</span><span class="badge">⏱ 約15分</span></div>
+<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-5</span><span class="badge">約15分</span></div>
 <h1>3-5 仮想化（VM・ハイパーバイザー・コンテナ）</h1>
 
 <div class="goals">
@@ -49,20 +53,20 @@
   </g>
   <g font-size="13" text-anchor="middle">
     <!-- type1 -->
-    <rect x="8" y="30" width="54" height="72" rx="6" fill="#ede9fe"/><text x="35" y="58">VM</text><text x="35" y="78" font-size="12">OS+アプリ</text>
-    <rect x="66" y="30" width="54" height="72" rx="6" fill="#ede9fe"/><text x="93" y="58">VM</text><text x="93" y="78" font-size="12">OS+アプリ</text>
-    <rect x="124" y="30" width="44" height="72" rx="6" fill="#ede9fe"/><text x="146" y="70">VM</text>
-    <rect x="8" y="108" width="160" height="36" rx="6" fill="#f0a500"/><text x="88" y="131" font-weight="700">ハイパーバイザー</text>
-    <rect x="8" y="150" width="160" height="36" rx="6" fill="#cbd5e1"/><text x="88" y="173">物理サーバー（ハード）</text>
+    <rect x="8" y="30" width="54" height="72" rx="6" fill="#fbe4ec"/><text x="35" y="58">VM</text><text x="35" y="78" font-size="12">OS+アプリ</text>
+    <rect x="66" y="30" width="54" height="72" rx="6" fill="#fbe4ec"/><text x="93" y="58">VM</text><text x="93" y="78" font-size="12">OS+アプリ</text>
+    <rect x="124" y="30" width="44" height="72" rx="6" fill="#fbe4ec"/><text x="146" y="70">VM</text>
+    <rect x="8" y="108" width="160" height="36" rx="6" fill="#e3a200"/><text x="88" y="131" font-weight="700">ハイパーバイザー</text>
+    <rect x="8" y="150" width="160" height="36" rx="6" fill="#cfc8de"/><text x="88" y="173">物理サーバー（ハード）</text>
     <!-- type2 -->
-    <rect x="192" y="30" width="54" height="52" rx="6" fill="#ede9fe"/><text x="219" y="54">VM</text><text x="219" y="72" font-size="12">OS+アプリ</text>
-    <rect x="250" y="30" width="54" height="52" rx="6" fill="#ede9fe"/><text x="277" y="54">VM</text><text x="277" y="72" font-size="12">OS+アプリ</text>
-    <rect x="308" y="30" width="44" height="52" rx="6" fill="#dcf3e7"/><text x="330" y="54" font-size="12">ふつう</text><text x="330" y="70" font-size="12">のアプリ</text>
-    <rect x="192" y="88" width="112" height="30" rx="6" fill="#f0a500"/><text x="248" y="108" font-weight="700">ハイパーバイザー</text>
-    <rect x="192" y="122" width="160" height="26" rx="6" fill="#dbeafe"/><text x="272" y="140">ふつうのOS（Windows等）</text>
-    <rect x="192" y="152" width="160" height="34" rx="6" fill="#cbd5e1"/><text x="272" y="174">PC（ハード）</text>
+    <rect x="192" y="30" width="54" height="52" rx="6" fill="#fbe4ec"/><text x="219" y="54">VM</text><text x="219" y="72" font-size="12">OS+アプリ</text>
+    <rect x="250" y="30" width="54" height="52" rx="6" fill="#fbe4ec"/><text x="277" y="54">VM</text><text x="277" y="72" font-size="12">OS+アプリ</text>
+    <rect x="308" y="30" width="44" height="52" rx="6" fill="#dcf1e9"/><text x="330" y="54" font-size="12">ふつう</text><text x="330" y="70" font-size="12">のアプリ</text>
+    <rect x="192" y="88" width="112" height="30" rx="6" fill="#e3a200"/><text x="248" y="108" font-weight="700">ハイパーバイザー</text>
+    <rect x="192" y="122" width="160" height="26" rx="6" fill="#e9e1fb"/><text x="272" y="140">ふつうのOS（Windows等）</text>
+    <rect x="192" y="152" width="160" height="34" rx="6" fill="#cfc8de"/><text x="272" y="174">PC（ハード）</text>
   </g>
-  <g font-size="12" fill="#5b6475" text-anchor="middle">
+  <g font-size="12" fill="#665e7a" text-anchor="middle">
     <text x="88" y="206">ハードの上に直接。速い</text><text x="88" y="222">データセンターのサーバー向け</text>
     <text x="272" y="206">OSの上でアプリとして動く</text><text x="272" y="222">手元のPCでの検証向け</text>
   </g>
@@ -92,20 +96,20 @@
 <svg viewBox="0 0 360 200" role="img" aria-label="VMはそれぞれにOSを持つが、コンテナはOSを共有してアプリだけを分ける図" class="svg-text">
   <g font-size="14" font-weight="700" text-anchor="middle"><text x="88" y="18">仮想マシン（VM）</text><text x="272" y="18">コンテナ</text></g>
   <g font-size="13" text-anchor="middle">
-    <rect x="8" y="28" width="76" height="30" rx="5" fill="#dcf3e7"/><text x="46" y="48">アプリ</text>
-    <rect x="92" y="28" width="76" height="30" rx="5" fill="#dcf3e7"/><text x="130" y="48">アプリ</text>
-    <rect x="8" y="62" width="76" height="30" rx="5" fill="#dbeafe"/><text x="46" y="82">OS</text>
-    <rect x="92" y="62" width="76" height="30" rx="5" fill="#dbeafe"/><text x="130" y="82">OS</text>
-    <rect x="8" y="98" width="160" height="30" rx="5" fill="#f0a500"/><text x="88" y="118">ハイパーバイザー</text>
-    <rect x="8" y="132" width="160" height="30" rx="5" fill="#cbd5e1"/><text x="88" y="152">ハード</text>
-    <rect x="192" y="28" width="50" height="30" rx="5" fill="#dcf3e7"/><text x="217" y="48">アプリ</text>
-    <rect x="247" y="28" width="50" height="30" rx="5" fill="#dcf3e7"/><text x="272" y="48">アプリ</text>
-    <rect x="302" y="28" width="50" height="30" rx="5" fill="#dcf3e7"/><text x="327" y="48">アプリ</text>
-    <rect x="192" y="62" width="160" height="30" rx="5" fill="#ffe4d6"/><text x="272" y="82">コンテナエンジン</text>
-    <rect x="192" y="98" width="160" height="30" rx="5" fill="#dbeafe"/><text x="272" y="118">OS（1つを共有）</text>
-    <rect x="192" y="132" width="160" height="30" rx="5" fill="#cbd5e1"/><text x="272" y="152">ハード</text>
+    <rect x="8" y="28" width="76" height="30" rx="5" fill="#dcf1e9"/><text x="46" y="48">アプリ</text>
+    <rect x="92" y="28" width="76" height="30" rx="5" fill="#dcf1e9"/><text x="130" y="48">アプリ</text>
+    <rect x="8" y="62" width="76" height="30" rx="5" fill="#e9e1fb"/><text x="46" y="82">OS</text>
+    <rect x="92" y="62" width="76" height="30" rx="5" fill="#e9e1fb"/><text x="130" y="82">OS</text>
+    <rect x="8" y="98" width="160" height="30" rx="5" fill="#e3a200"/><text x="88" y="118">ハイパーバイザー</text>
+    <rect x="8" y="132" width="160" height="30" rx="5" fill="#cfc8de"/><text x="88" y="152">ハード</text>
+    <rect x="192" y="28" width="50" height="30" rx="5" fill="#dcf1e9"/><text x="217" y="48">アプリ</text>
+    <rect x="247" y="28" width="50" height="30" rx="5" fill="#dcf1e9"/><text x="272" y="48">アプリ</text>
+    <rect x="302" y="28" width="50" height="30" rx="5" fill="#dcf1e9"/><text x="327" y="48">アプリ</text>
+    <rect x="192" y="62" width="160" height="30" rx="5" fill="#fde6dd"/><text x="272" y="82">コンテナエンジン</text>
+    <rect x="192" y="98" width="160" height="30" rx="5" fill="#e9e1fb"/><text x="272" y="118">OS（1つを共有）</text>
+    <rect x="192" y="132" width="160" height="30" rx="5" fill="#cfc8de"/><text x="272" y="152">ハード</text>
   </g>
-  <g font-size="12" fill="#5b6475" text-anchor="middle"><text x="88" y="184">それぞれにOS → 重い・起動に分単位</text><text x="272" y="184">OSを共有 → 軽い・起動は秒単位</text></g>
+  <g font-size="12" fill="#665e7a" text-anchor="middle"><text x="88" y="184">OSが別々。起動は分単位</text><text x="272" y="184">OSを共有。起動は秒単位</text></g>
 </svg>
 <figcaption>図：VMとコンテナの違い</figcaption>
 </figure>
@@ -126,20 +130,20 @@
 
 <figure class="figure">
 <svg viewBox="0 0 360 190" role="img" aria-label="物理サーバーの中で3台のVMが仮想スイッチにつながり、仮想スイッチが物理NICを通して外の物理スイッチにつながる図" class="svg-text">
-  <rect x="4" y="8" width="230" height="174" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <rect x="4" y="8" width="230" height="174" rx="12" fill="#f6f3fb" stroke="#665e7a" stroke-width="2"/>
   <text x="14" y="28" font-size="13" font-weight="700">物理サーバー</text>
   <g font-size="13" text-anchor="middle">
-    <rect x="16" y="40" width="60" height="38" rx="6" fill="#ede9fe"/><text x="46" y="64">VM1</text>
-    <rect x="89" y="40" width="60" height="38" rx="6" fill="#ede9fe"/><text x="119" y="64">VM2</text>
-    <rect x="162" y="40" width="60" height="38" rx="6" fill="#ede9fe"/><text x="192" y="64">VM3</text>
-    <rect x="40" y="108" width="158" height="34" rx="6" fill="#f0a500"/><text x="119" y="130" font-weight="700">仮想スイッチ</text>
-    <rect x="186" y="150" width="44" height="24" rx="4" fill="#334155"/><text x="208" y="167" fill="#fff" font-size="12">NIC</text>
+    <rect x="16" y="40" width="60" height="38" rx="6" fill="#fbe4ec"/><text x="46" y="64">VM1</text>
+    <rect x="89" y="40" width="60" height="38" rx="6" fill="#fbe4ec"/><text x="119" y="64">VM2</text>
+    <rect x="162" y="40" width="60" height="38" rx="6" fill="#fbe4ec"/><text x="192" y="64">VM3</text>
+    <rect x="40" y="108" width="158" height="34" rx="6" fill="#e3a200"/><text x="119" y="130" font-weight="700">仮想スイッチ</text>
+    <rect x="186" y="150" width="44" height="24" rx="4" fill="#2c2540"/><text x="208" y="167" fill="#fff" font-size="12">NIC</text>
   </g>
-  <path d="M46 78 V108 M119 78 V108 M192 78 V108 M180 142 L200 150" stroke="#334155" stroke-width="2.5"/>
-  <path d="M230 162 H290" stroke="#334155" stroke-width="3"/>
+  <path d="M46 78 V108 M119 78 V108 M192 78 V108 M180 142 L200 150" stroke="#2c2540" stroke-width="2.5"/>
+  <path d="M230 162 H290" stroke="#2c2540" stroke-width="3"/>
   <use href="#ic-switch" x="290" y="140" width="64" height="44"/>
   <text x="322" y="132" font-size="13" text-anchor="middle" font-weight="700">物理SW</text>
-  <text x="262" y="154" font-size="11" text-anchor="middle" fill="#e0533d" font-weight="700">トランク</text>
+  <text x="262" y="154" font-size="11" text-anchor="middle" fill="#bf4a22" font-weight="700">トランク</text>
 </svg>
 <figcaption>図：VMは仮想スイッチを通って外とつながる</figcaption>
 </figure>
@@ -174,6 +178,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>9-3 ACL①（標準ACL） | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="9-3">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-3</span><span class="badge">⏱ 約20分</span><span class="badge">アニメーション</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-3</span><span class="badge">約20分</span><span class="badge">アニメーション</span><span class="badge">CLI演習</span></div>
 <h1>9-3 ACL①（標準ACL）</h1>
 
 <div class="goals">
@@ -41,17 +45,17 @@
 
 <h2>上から順に調べる</h2>
 <div class="anim" id="anim-acl">
-  <div class="anim-head">アニメーション：ACL 10 のチェック</div>
+  <div class="anim-head">ACL 10 のチェック</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 210" role="img" aria-label="3つのパケットが、ACL 10 の行を上から順に調べられ、許可か拒否が決まるアニメーション" class="svg-text">
-    <g id="ac-pkt"><rect class="a-fill" x="60" y="6" width="240" height="32" rx="8" fill="#1f3a6e"/>
+    <g id="ac-pkt"><rect class="a-fill" x="60" y="6" width="240" height="32" rx="8" fill="#2c2540"/>
       <text class="a-text" x="180" y="28" font-size="14" font-weight="800" text-anchor="middle" fill="#fff" font-family="monospace">送信元 192.168.1.10</text></g>
     <g font-family="monospace" font-size="13" font-weight="700">
-      <g id="ac-r0"><rect class="a-fill" x="10" y="52" width="340" height="32" rx="6" fill="#f1f5f9"/><text x="20" y="73">deny   host 192.168.1.10</text><text class="a-text" x="342" y="73" text-anchor="end" font-family="sans-serif"></text></g>
-      <g id="ac-r1"><rect class="a-fill" x="10" y="90" width="340" height="32" rx="6" fill="#f1f5f9"/><text x="20" y="111">permit 192.168.1.0 0.0.0.255</text><text class="a-text" x="342" y="111" text-anchor="end" font-family="sans-serif"></text></g>
-      <g id="ac-r2"><rect class="a-fill" x="10" y="128" width="340" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="20" y="149" fill="#64748b">(deny any) ← 見えない</text><text class="a-text" x="342" y="149" text-anchor="end" font-family="sans-serif"></text></g>
+      <g id="ac-r0"><rect class="a-fill" x="10" y="52" width="340" height="32" rx="6" fill="#f6f3fb"/><text x="20" y="73">deny   host 192.168.1.10</text><text class="a-text" x="342" y="73" text-anchor="end" font-family="sans-serif"></text></g>
+      <g id="ac-r1"><rect class="a-fill" x="10" y="90" width="340" height="32" rx="6" fill="#f6f3fb"/><text x="20" y="111">permit 192.168.1.0 0.0.0.255</text><text class="a-text" x="342" y="111" text-anchor="end" font-family="sans-serif"></text></g>
+      <g id="ac-r2"><rect class="a-fill" x="10" y="128" width="340" height="32" rx="6" fill="#f6f3fb" stroke="#a79fb8" stroke-dasharray="4 3"/><text x="20" y="149" fill="#665e7a">(deny any) ← 見えない</text><text class="a-text" x="342" y="149" text-anchor="end" font-family="sans-serif"></text></g>
     </g>
-    <text id="ac-res" x="180" y="190" font-size="15" text-anchor="middle" font-weight="800" fill="#0f3d91"></text>
+    <text id="ac-res" x="180" y="190" font-size="15" text-anchor="middle" font-weight="800" fill="#6440b8"></text>
   </svg>
   </div>
 </div>
@@ -65,18 +69,18 @@
 <h2>どの向きで、どこに付ける？</h2>
 <figure class="figure">
 <svg viewBox="0 0 360 170" role="img" aria-label="ルーターのインターフェースで、入ってくる通信はin、出ていく通信はoutで調べる図" class="svg-text">
-  <defs><marker id="arr93" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#0f3d91"/></marker></defs>
+  <defs><marker id="arr93" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#6440b8"/></marker></defs>
   <use href="#ic-pc" x="6" y="56" width="50" height="38"/>
   <use href="#ic-router" x="150" y="54" width="60" height="42"/>
   <use href="#ic-server" x="304" y="50" width="50" height="48"/>
-  <path d="M56 76 H150 M210 76 H304" stroke="#334155" stroke-width="3"/>
+  <path d="M56 76 H150 M210 76 H304" stroke="#2c2540" stroke-width="3"/>
   <g font-size="12" font-weight="700" text-anchor="middle"><text x="120" y="96">G0/0</text><text x="240" y="96">G0/1</text></g>
-  <path d="M70 46 H140" stroke="#0f3d91" stroke-width="2.5" marker-end="url(#arr93)"/>
-  <path d="M220 46 H290" stroke="#0f3d91" stroke-width="2.5" marker-end="url(#arr93)"/>
-  <g font-size="12" text-anchor="middle" fill="#0f3d91" font-weight="700"><text x="105" y="36">G0/0 の in</text><text x="255" y="36">G0/1 の out</text></g>
+  <path d="M70 46 H140" stroke="#6440b8" stroke-width="2.5" marker-end="url(#arr93)"/>
+  <path d="M220 46 H290" stroke="#6440b8" stroke-width="2.5" marker-end="url(#arr93)"/>
+  <g font-size="12" text-anchor="middle" fill="#6440b8" font-weight="700"><text x="105" y="36">G0/0 の in</text><text x="255" y="36">G0/1 の out</text></g>
   <text x="180" y="128" font-size="12" text-anchor="middle">PC→サーバーの通信は、ルーターの「G0/0に入る」</text>
   <text x="180" y="146" font-size="12" text-anchor="middle">「G0/1から出る」の2か所で調べられる</text>
-  <text x="180" y="164" font-size="12" text-anchor="middle" fill="#c2410c">1つのインターフェースの1つの向きに、ACLは1つまで</text>
+  <text x="180" y="164" font-size="12" text-anchor="middle" fill="#bf4a22">1つのインターフェースの1つの向きに、ACLは1つまで</text>
 </svg>
 <figcaption>図：in（入ってくるとき）と out（出ていくとき）</figcaption>
 </figure>
@@ -125,6 +129,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>
@@ -133,10 +139,10 @@
 <script src="../../assets/js/cli.js"></script>
 <script>
 (function () {
-  var base = "#f1f5f9", look = "#fff1cc", ok = "#dcf3e7", ng = "#fde2e2";
+  var base = "#f6f3fb", look = "#fff0c4", ok = "#dcf1e9", ng = "#fde6dd";
   function r(t, f) { return { text: t, fill: f }; }
-  function pk(t, f) { return { text: t, fill: f || "#1f3a6e" }; }
-  var clear = { "ac-r0": r("", base), "ac-r1": r("", base), "ac-r2": r("", "#f8fafc") };
+  function pk(t, f) { return { text: t, fill: f || "#2c2540" }; }
+  var clear = { "ac-r0": r("", base), "ac-r1": r("", base), "ac-r2": r("", "#f6f3fb") };
   function merge(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
   Anim.mount("anim-acl", {
     wait: 2400,
@@ -144,15 +150,15 @@
     steps: [
       { cap: "1つ目のパケット。送信元は <b>192.168.1.10</b> です。1行目から調べます。" },
       { cap: "1行目「deny host 192.168.1.10」にぴったり当てはまりました。<b>ここで決定＝拒否</b>。2行目（範囲の許可）は見ません。",
-        set: { "ac-r0": r("当てはまる", ng), "ac-res": { text: "❌ 拒否（捨てる）" } } },
+        set: { "ac-r0": r("当てはまる", ng), "ac-res": { text: "✕ 拒否（捨てる）" } } },
       { cap: "2つ目のパケット。送信元は <b>192.168.1.20</b>。1行目は .10 だけなので当てはまりません。",
         set: merge(clear, { "ac-pkt": pk("送信元 192.168.1.20"), "ac-r0": r("✕", look), "ac-res": { text: "" } }) },
       { cap: "2行目「192.168.1.0 0.0.0.255」は 192.168.1.<b>何でも</b>という意味。当てはまるので<b>許可</b>。",
-        set: { "ac-r1": r("当てはまる", ok), "ac-res": { text: "✅ 許可（通す）" } } },
+        set: { "ac-r1": r("当てはまる", ok), "ac-res": { text: "✓ 許可（通す）" } } },
       { cap: "3つ目のパケット。送信元は <b>10.5.5.5</b>。1行目も2行目も当てはまりません。",
         set: merge(clear, { "ac-pkt": pk("送信元 10.5.5.5"), "ac-r0": r("✕", look), "ac-r1": r("✕", look), "ac-res": { text: "" } }) },
       { cap: "どの行にも当てはまらないと、最後の<b>見えない deny any</b> で拒否されます。これが<b>暗黙の拒否</b>です。",
-        set: { "ac-r2": r("当てはまる", ng), "ac-res": { text: "❌ 拒否（暗黙の拒否）" } } }
+        set: { "ac-r2": r("当てはまる", ng), "ac-res": { text: "✕ 拒否（暗黙の拒否）" } } }
     ]
   });
 })();

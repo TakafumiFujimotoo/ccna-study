@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>9-2 VPN（IPsec） | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="9-2">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-2</span><span class="badge">⏱ 約15分</span><span class="badge">アニメーション</span></div>
+<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-2</span><span class="badge">約15分</span><span class="badge">アニメーション</span></div>
 <h1>9-2 VPN（IPsec）</h1>
 
 <div class="goals">
@@ -36,23 +40,23 @@
 
 <h2>トンネルの中で何が起きる？</h2>
 <div class="anim" id="anim-vpn">
-  <div class="anim-head">アニメーション：IPsecでパケットを包んで運ぶ</div>
+  <div class="anim-head">IPsecでパケットを包んで運ぶ</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 200" role="img" aria-label="PC-Aのパケットを、ルーターR1が暗号化して包み、インターネットを通してR2が元に戻し、PC-Bに届けるアニメーション" class="svg-text">
-    <path d="M150 120 C170 100 190 100 210 120" stroke="#e07a2e" stroke-width="10" fill="none" opacity=".25"/>
-    <path d="M52 120 H300" stroke="#334155" stroke-width="3"/>
-    <rect x="88" y="112" width="184" height="16" rx="8" fill="none" stroke="#e07a2e" stroke-width="2" stroke-dasharray="5 4"/>
+    <path d="M150 120 C170 100 190 100 210 120" stroke="#cf6a16" stroke-width="10" fill="none" opacity=".25"/>
+    <path d="M52 120 H300" stroke="#2c2540" stroke-width="3"/>
+    <rect x="88" y="112" width="184" height="16" rx="8" fill="none" stroke="#cf6a16" stroke-width="2" stroke-dasharray="5 4"/>
     <use href="#ic-pc" x="4" y="100" width="48" height="36"/>
     <use href="#ic-router" x="66" y="100" width="48" height="36"/>
     <use href="#ic-cloud" x="148" y="96" width="64" height="44"/>
     <use href="#ic-router" x="246" y="100" width="48" height="36"/>
     <use href="#ic-pc" x="308" y="100" width="48" height="36"/>
     <g font-size="12" font-weight="700" text-anchor="middle"><text x="28" y="154">PC-A</text><text x="90" y="154">R1</text><text x="180" y="154">インターネット</text><text x="270" y="154">R2</text><text x="332" y="154">PC-B</text></g>
-    <text x="180" y="174" font-size="12" text-anchor="middle" fill="#e07a2e" font-weight="700">点線＝IPsecトンネル</text>
-    <g id="vp-pkt"><rect x="4" y="20" width="96" height="44" rx="8" fill="#e8f1ff" stroke="#0f3d91" class="a-fill"/>
+    <text x="180" y="174" font-size="12" text-anchor="middle" fill="#cf6a16" font-weight="700">点線＝IPsecトンネル</text>
+    <g id="vp-pkt"><rect x="4" y="20" width="96" height="44" rx="8" fill="#e9e1fb" stroke="#6440b8" class="a-fill"/>
       <text class="a-text" x="52" y="38" font-size="12" text-anchor="middle" font-weight="800">元のデータ</text>
       <text id="vp-sub" x="52" y="56" font-size="11" text-anchor="middle">A→B</text></g>
-    <text id="vp-cap" x="180" y="194" font-size="12" text-anchor="middle" fill="#0f3d91" font-weight="700"></text>
+    <text id="vp-cap" x="180" y="194" font-size="12" text-anchor="middle" fill="#6440b8" font-weight="700"></text>
   </svg>
   </div>
 </div>
@@ -60,21 +64,21 @@
 <h2>2種類のVPN</h2>
 <figure class="figure">
 <svg viewBox="0 0 360 230" role="img" aria-label="上はサイト間VPNで本社と支店のルーター同士がトンネルを張る。下はリモートアクセスVPNで、自宅のPCのソフトが本社の機器とトンネルを張る" class="svg-text">
-  <text x="4" y="16" font-size="13" font-weight="800" fill="#0f3d91">① サイト間VPN（Site-to-Site）</text>
+  <text x="4" y="16" font-size="13" font-weight="800" fill="#6440b8">① サイト間VPN（Site-to-Site）</text>
   <use href="#ic-pc" x="4" y="34" width="40" height="30"/><use href="#ic-router" x="56" y="32" width="46" height="34"/>
   <use href="#ic-cloud" x="150" y="28" width="60" height="42"/>
   <use href="#ic-router" x="258" y="32" width="46" height="34"/><use href="#ic-pc" x="316" y="34" width="40" height="30"/>
-  <path d="M102 50 H258" stroke="#e07a2e" stroke-width="3" stroke-dasharray="6 4"/>
+  <path d="M102 50 H258" stroke="#cf6a16" stroke-width="3" stroke-dasharray="6 4"/>
   <g font-size="12" text-anchor="middle"><text x="54" y="84">支店</text><text x="306" y="84">本社</text></g>
-  <text x="180" y="100" font-size="12" text-anchor="middle" fill="#5b6475">ルーター同士がトンネルを作る。PCは何もしない</text>
+  <text x="180" y="100" font-size="12" text-anchor="middle" fill="#665e7a">ルーター同士がトンネルを作る。PCは何もしない</text>
 
-  <text x="4" y="134" font-size="13" font-weight="800" fill="#0f3d91">② リモートアクセスVPN（Remote Access）</text>
+  <text x="4" y="134" font-size="13" font-weight="800" fill="#6440b8">② リモートアクセスVPN（Remote Access）</text>
   <use href="#ic-laptop" x="16" y="150" width="50" height="36"/>
   <use href="#ic-cloud" x="150" y="146" width="60" height="42"/>
   <use href="#ic-firewall" x="262" y="148" width="42" height="40"/><use href="#ic-server" x="316" y="146" width="40" height="42"/>
-  <path d="M66 168 H262" stroke="#e07a2e" stroke-width="3" stroke-dasharray="6 4"/>
+  <path d="M66 168 H262" stroke="#cf6a16" stroke-width="3" stroke-dasharray="6 4"/>
   <g font-size="12" text-anchor="middle"><text x="42" y="202">自宅・出張先</text><text x="306" y="202">本社</text></g>
-  <text x="180" y="222" font-size="12" text-anchor="middle" fill="#5b6475">PCのVPNソフト（クライアント）が、必要なときに接続</text>
+  <text x="180" y="222" font-size="12" text-anchor="middle" fill="#665e7a">PCのVPNソフト（クライアント）が、必要なときに接続</text>
 </svg>
 <figcaption>図：サイト間VPN と リモートアクセスVPN</figcaption>
 </figure>
@@ -107,13 +111,13 @@
 <p>IPsecには、パケットの<b>どこまでを守るか</b>で、2つのモードがあります。</p>
 <figure class="figure">
 <svg viewBox="0 0 360 196" role="img" aria-label="トンネルモードは元のIPヘッダーごと暗号化して新しいIPヘッダーを付ける。トランスポートモードは元のIPヘッダーを残してデータだけを暗号化する" class="svg-text">
-  <g font-size="12" font-weight="800" fill="#0f3d91"><text x="4" y="16">トンネルモード（元のパケットを丸ごと守る）</text><text x="4" y="112">トランスポートモード（中身だけを守る）</text></g>
-  <g stroke="#334155" stroke-width="1.5">
-    <rect x="4" y="28" width="86" height="40" fill="#e6ecf6"/><rect x="90" y="28" width="52" height="40" fill="#fff4dc"/><rect x="142" y="28" width="92" height="40" fill="#ffe2c7"/><rect x="234" y="28" width="122" height="40" fill="#ffe2c7"/>
-    <rect x="4" y="124" width="92" height="40" fill="#e6ecf6"/><rect x="96" y="124" width="52" height="40" fill="#fff4dc"/><rect x="148" y="124" width="208" height="40" fill="#ffe2c7"/>
+  <g font-size="12" font-weight="800" fill="#6440b8"><text x="4" y="16">トンネルモード（元のパケットを丸ごと守る）</text><text x="4" y="112">トランスポートモード（中身だけを守る）</text></g>
+  <g stroke="#2c2540" stroke-width="1.5">
+    <rect x="4" y="28" width="86" height="40" fill="#e9e1fb"/><rect x="90" y="28" width="52" height="40" fill="#fff0c4"/><rect x="142" y="28" width="92" height="40" fill="#ffe08a"/><rect x="234" y="28" width="122" height="40" fill="#ffe08a"/>
+    <rect x="4" y="124" width="92" height="40" fill="#e9e1fb"/><rect x="96" y="124" width="52" height="40" fill="#fff0c4"/><rect x="148" y="124" width="208" height="40" fill="#ffe08a"/>
   </g>
   <g font-size="12" text-anchor="middle"><text x="47" y="53">新しいIP</text><text x="116" y="53">ESP</text><text x="188" y="53">元のIP</text><text x="295" y="53">データ</text><text x="50" y="149">元のIP</text><text x="122" y="149">ESP</text><text x="252" y="149">データ</text></g>
-  <g font-size="12" text-anchor="middle" fill="#c2410c" font-weight="700"><text x="249" y="84">🔒 暗号化される部分</text><text x="252" y="180">🔒 暗号化される部分</text></g>
+  <g font-size="12" text-anchor="middle" fill="#bf4a22" font-weight="700"><text x="249" y="84">暗号化される部分</text><text x="252" y="180">暗号化される部分</text></g>
 </svg>
 <figcaption>図：トンネルモードでは、だれとだれの通信かも外から見えない</figcaption>
 </figure>
@@ -152,6 +156,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>
@@ -160,18 +166,18 @@
 <script>
 Anim.mount("anim-vpn", {
   wait: 2600,
-  init: { "vp-pkt": { x: 0, text: "元のデータ", fill: "#e8f1ff" }, "vp-sub": { text: "A→B" }, "vp-cap": { text: "" } },
+  init: { "vp-pkt": { x: 0, text: "元のデータ", fill: "#e9e1fb" }, "vp-sub": { text: "A→B" }, "vp-cap": { text: "" } },
   steps: [
     { cap: "PC-Aが、PC-Bあてのデータを送ります。PC-Aは、VPNのことを何も知りません。",
       set: { "vp-cap": { text: "普通に送るだけ" } } },
     { cap: "R1がデータを受け取り、<b>丸ごと暗号化</b>して、外側に「R1 → R2」という新しい見出しを付けます。",
-      set: { "vp-pkt": { x: 60, text: "🔒 暗号化", fill: "#ffe2c7" }, "vp-sub": { text: "外側：R1→R2" }, "vp-cap": { text: "包んで鍵をかける" } } },
+      set: { "vp-pkt": { x: 60, text: "暗号化", fill: "#ffe08a" }, "vp-sub": { text: "外側：R1→R2" }, "vp-cap": { text: "包んで鍵をかける" } } },
     { cap: "インターネットを通ります。途中でのぞかれても、見えるのは外側の見出しだけ。<b>中身は読めません</b>。",
-      set: { "vp-pkt": { x: 132, text: "🔒 中身は秘密", fill: "#ffe2c7" }, "vp-sub": { text: "外側：R1→R2" }, "vp-cap": { text: "盗み見・書き換えから守る" } } },
+      set: { "vp-pkt": { x: 132, text: "中身は秘密", fill: "#ffe08a" }, "vp-sub": { text: "外側：R1→R2" }, "vp-cap": { text: "盗み見・書き換えから守る" } } },
     { cap: "R2が受け取り、<b>書き換えられていないか確認</b>してから、鍵で中身を元に戻します（復号）。",
-      set: { "vp-pkt": { x: 196, text: "🔓 復号", fill: "#dcf3e7" }, "vp-sub": { text: "中身：A→B" }, "vp-cap": { text: "外側を外して元に戻す" } } },
+      set: { "vp-pkt": { x: 196, text: "復号", fill: "#dcf1e9" }, "vp-sub": { text: "中身：A→B" }, "vp-cap": { text: "外側を外して元に戻す" } } },
     { cap: "元のデータがPC-Bに届きました。PC-Bから見ると、普通の通信と同じです。",
-      set: { "vp-pkt": { x: 256, text: "元のデータ", fill: "#e8f1ff" }, "vp-sub": { text: "A→B" }, "vp-cap": { text: "到着！" } } }
+      set: { "vp-pkt": { x: 256, text: "元のデータ", fill: "#e9e1fb" }, "vp-sub": { text: "A→B" }, "vp-cap": { text: "到着！" } } }
   ]
 });
 </script>

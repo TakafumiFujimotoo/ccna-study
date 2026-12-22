@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>6-3 転送先の選び方（最長一致・AD・メトリック） | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="6-3">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第6章 ルーティングの基本</span><span class="badge">レッスン 6-3</span><span class="badge">⏱ 約20分</span></div>
+<div class="lesson-meta"><span class="badge blue">第6章 ルーティングの基本</span><span class="badge">レッスン 6-3</span><span class="badge">約20分</span></div>
 <h1>6-3 転送先の選び方（最長一致・AD・メトリック）</h1>
 
 <div class="goals">
@@ -33,17 +37,17 @@
 
 <h2>ルール1：最長一致</h2>
 <div class="anim" id="anim-lpm">
-  <div class="anim-head">アニメーション：宛先 10.1.1.20 はどの看板？</div>
+  <div class="anim-head">宛先 10.1.1.20 はどの看板？</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 230" role="img" aria-label="宛先10.1.1.20に対して、0.0.0.0/0、10.0.0.0/8、10.1.0.0/16、10.1.1.0/24、10.1.2.0/24の5つのルートのうち当てはまるものを調べ、最も長い/24を選ぶアニメーション" class="svg-text">
-    <rect x="80" y="6" width="200" height="30" rx="8" fill="#1f3a6e"/>
+    <rect x="80" y="6" width="200" height="30" rx="8" fill="#2c2540"/>
     <text x="180" y="27" font-size="15" font-weight="800" text-anchor="middle" fill="#fff" font-family="monospace">宛先 10.1.1.20</text>
     <g font-family="monospace" font-size="14" font-weight="700">
-      <g id="lp-r0"><rect class="a-fill" x="20" y="48" width="320" height="30" rx="6" fill="#f1f5f9"/><text x="34" y="68">0.0.0.0/0    → R9</text><text class="a-text" x="326" y="68" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
-      <g id="lp-r1"><rect class="a-fill" x="20" y="84" width="320" height="30" rx="6" fill="#f1f5f9"/><text x="34" y="104">10.0.0.0/8   → R2</text><text class="a-text" x="326" y="104" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
-      <g id="lp-r2"><rect class="a-fill" x="20" y="120" width="320" height="30" rx="6" fill="#f1f5f9"/><text x="34" y="140">10.1.0.0/16  → R3</text><text class="a-text" x="326" y="140" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
-      <g id="lp-r3"><rect class="a-fill" x="20" y="156" width="320" height="30" rx="6" fill="#f1f5f9"/><text x="34" y="176">10.1.1.0/24  → R4</text><text class="a-text" x="326" y="176" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
-      <g id="lp-r4"><rect class="a-fill" x="20" y="192" width="320" height="30" rx="6" fill="#f1f5f9"/><text x="34" y="212">10.1.2.0/24  → R5</text><text class="a-text" x="326" y="212" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
+      <g id="lp-r0"><rect class="a-fill" x="20" y="48" width="320" height="30" rx="6" fill="#f6f3fb"/><text x="34" y="68">0.0.0.0/0    → R9</text><text class="a-text" x="326" y="68" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
+      <g id="lp-r1"><rect class="a-fill" x="20" y="84" width="320" height="30" rx="6" fill="#f6f3fb"/><text x="34" y="104">10.0.0.0/8   → R2</text><text class="a-text" x="326" y="104" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
+      <g id="lp-r2"><rect class="a-fill" x="20" y="120" width="320" height="30" rx="6" fill="#f6f3fb"/><text x="34" y="140">10.1.0.0/16  → R3</text><text class="a-text" x="326" y="140" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
+      <g id="lp-r3"><rect class="a-fill" x="20" y="156" width="320" height="30" rx="6" fill="#f6f3fb"/><text x="34" y="176">10.1.1.0/24  → R4</text><text class="a-text" x="326" y="176" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
+      <g id="lp-r4"><rect class="a-fill" x="20" y="192" width="320" height="30" rx="6" fill="#f6f3fb"/><text x="34" y="212">10.1.2.0/24  → R5</text><text class="a-text" x="326" y="212" text-anchor="end" font-family="sans-serif" font-size="13"></text></g>
     </g>
   </svg>
   </div>
@@ -76,19 +80,19 @@
 
 <figure class="figure">
 <svg viewBox="0 0 360 210" role="img" aria-label="ルート選びの順番。まず最長一致、次にAD、最後にメトリック" class="svg-text">
-  <defs><marker id="arrL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker></defs>
+  <defs><marker id="arrL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2c2540"/></marker></defs>
   <g font-size="14">
-    <rect x="30" y="8" width="300" height="50" rx="10" fill="#1f3a6e"/>
+    <rect x="30" y="8" width="300" height="50" rx="10" fill="#2c2540"/>
     <text x="180" y="30" text-anchor="middle" fill="#fff" font-weight="800">① 最長一致（いちばん長い/）</text>
-    <text x="180" y="49" text-anchor="middle" fill="#dbe4f3" font-size="12">長さが違えば、ここで決まり（ADは見ない）</text>
-    <path d="M180 58 V74" stroke="#334155" stroke-width="2" marker-end="url(#arrL)"/>
-    <rect x="30" y="78" width="300" height="50" rx="10" fill="#c2410c"/>
+    <text x="180" y="49" text-anchor="middle" fill="#e9e1fb" font-size="12">長さが違えば、ここで決まり（ADは見ない）</text>
+    <path d="M180 58 V74" stroke="#2c2540" stroke-width="2" marker-end="url(#arrL)"/>
+    <rect x="30" y="78" width="300" height="50" rx="10" fill="#bf4a22"/>
     <text x="180" y="100" text-anchor="middle" fill="#fff" font-weight="800">② AD が小さい方</text>
-    <text x="180" y="119" text-anchor="middle" fill="#fde7e2" font-size="12">同じ宛先・同じ長さで、覚え方が違うとき</text>
-    <path d="M180 128 V144" stroke="#334155" stroke-width="2" marker-end="url(#arrL)"/>
-    <rect x="30" y="148" width="300" height="50" rx="10" fill="#2e8b57"/>
+    <text x="180" y="119" text-anchor="middle" fill="#fde6dd" font-size="12">同じ宛先・同じ長さで、覚え方が違うとき</text>
+    <path d="M180 128 V144" stroke="#2c2540" stroke-width="2" marker-end="url(#arrL)"/>
+    <rect x="30" y="148" width="300" height="50" rx="10" fill="#1b7a5c"/>
     <text x="180" y="170" text-anchor="middle" fill="#fff" font-weight="800">③ メトリック が小さい方</text>
-    <text x="180" y="189" text-anchor="middle" fill="#e5f4ea" font-size="12">同じ覚え方どうし。同じなら両方使う</text>
+    <text x="180" y="189" text-anchor="middle" fill="#dcf1e9" font-size="12">同じ覚え方どうし。同じなら両方使う</text>
   </g>
 </svg>
 <figcaption>図：ルート選びは「最長一致 → AD → メトリック」</figcaption>
@@ -125,6 +129,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>
@@ -132,7 +138,7 @@
 <script src="../../assets/js/anim.js"></script>
 <script>
 (function () {
-  var ok = "#dcf3e7", ng = "#f1f5f9", win = "#ffe08a";
+  var ok = "#dcf1e9", ng = "#f6f3fb", win = "#ffe08a";
   function row(t, f) { return { text: t, fill: f }; }
   Anim.mount("anim-lpm", {
     wait: 2400,

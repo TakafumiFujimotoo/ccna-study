@@ -121,7 +121,7 @@
     var b = document.querySelector(".cloud-badge");
     if (!b) return;
     b.hidden = !Cloud.on;
-    b.innerHTML = '☁<span> ' + (CLOUD_LABEL[Cloud.status] || "") + "</span>";
+    b.innerHTML = Zupen.icon("cloud") + "<span>" + (CLOUD_LABEL[Cloud.status] || "") + "</span>";
     b.className = "cloud-badge " + Cloud.status;
     b.title = Cloud.status === "offline" ? "この端末には保存しています。つながったら自動で送ります。" : "学習記録はクラウドに保存され、PCとスマホで共有されます。";
   }
@@ -184,30 +184,37 @@
     (function next() { if (i >= list.length) { cb && cb(); return; } loadScript(list[i++], next); })();
   }
 
+  /* 図カードや一覧で使う短い名前：「VLAN ― 1台のスイッチを分ける」→「VLAN」 */
+  function shortTitle(t) {
+    return t.replace(/（.*?）/g, "").split(" ― ")[0].replace("Packet Tracer演習：", "演習：").replace("CLI：", "");
+  }
+  function tileName(l) { return l.short || shortTitle(l.title); }   // 図カードの下に出す名前（10文字前後）
+  var SERIES = window.SERIES || {}, ic = function (n) { return Zupen.icon(n); };
+  function brandLogo(size) { return Zupen.badge(size) + "<span><em>" + esc(SERIES.exam) + "</em><wbr><b>" + esc(SERIES.name) + "</b></span>"; }
+
   window.App = {
+    shortTitle: shortTitle, tileName: tileName,
     root: ROOT, esc: esc, el: el, findLesson: findLesson, chapterById: chapterById,
     allLessons: allLessons, overallProgress: overallProgress, loadScripts: loadScripts
   };
 
   /* ---------- 2. 画面の枠を作る ---------- */
+  var GUIDES = [["guide/how-to-use.html", "使い方"], ["guide/exam-v2.html", "試験の出題範囲"], ["guide/packet-tracer.html", "Packet Tracerの準備"], ["glossary.html", "用語集"]];
+  var NAV = [["home", "ホーム", "home"], ["plan", "計画", "cal"], ["review", "復習", "repeat"], ["mock", "模試", "exam"], ["progress", "成績", "chart"]];
   function buildFrame() {
     var page = document.body.getAttribute("data-page") || "";
     var main = document.querySelector("main.content");
     if (!main) return;
 
     var header = el("header", { "class": "site-header" });
+    var study = /^(lesson|test|guide)$/.test(page);
+    document.body.classList.toggle("study", study);
     header.innerHTML =
-      '<button class="menu-btn" aria-label="メニューを開く" aria-expanded="false">≡</button>' +
-      '<a class="logo" href="' + ROOT + 'index.html"><span class="logo-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#ic-logo"/></svg></span>' +
-      '<span class="logo-text">CCNA やさしい図解ラボ<small>ネットワーク路線図で学ぶ</small></span></a>' +
-      '<nav class="top-links">' +
-        topLink("index.html", "ホーム", page === "home") +
-        topLink("plan.html", "計画", page === "plan") +
-        topLink("review.html", "復習", page === "review") +
-        topLink("mock.html", "模試", page === "mock") +
-        topLink("progress.html", "成績", page === "progress") +
-        topLink("glossary.html", "用語集", page === "glossary") +
-      "</nav>" +
+      '<button class="menu-btn" aria-label="目次を開く" aria-expanded="false">' + ic("menu") + "</button>" +
+      '<a class="logo" href="' + ROOT + 'index.html">' + brandLogo(34) + "</a>" +
+      '<nav class="top-links" aria-label="メニュー">' + NAV.concat([["glossary", "用語集"]]).map(function (n) {
+        return topLink(n[0] === "home" ? "index.html" : n[0] + ".html", n[1], page === n[0]);
+      }).join("") + "</nav>" +
       '<span class="cloud-badge" hidden></span>' +
       '<button type="button" class="fs-btn">あA</button>';
 
@@ -222,9 +229,19 @@
     layout.appendChild(main);
     document.body.appendChild(overlay);
 
-    var footer = el("footer", { "class": "site-footer" },
-      "個人学習用のオリジナル教材です。Cisco Systems, Inc. の公式教材ではありません。<br>Cisco、CCNA、Packet Tracer は Cisco Systems, Inc. の商標です。");
+    var footer = el("footer", { "class": "site-footer" });
+    footer.innerHTML = '<div class="foot-top"><span class="logo">' + brandLogo(30) + "</span><nav>" +
+      GUIDES.map(function (g) { return '<a href="' + ROOT + g[0] + '">' + g[1] + "</a>"; }).join("") + "</nav></div>" +
+      esc(SERIES.notice || "") + (SERIES.maker ? "<br>つくった人：" + esc(SERIES.maker) : "");
     main.appendChild(footer);
+
+    if (!study) {
+      var tab = el("nav", { "class": "tabbar", "aria-label": "下のメニュー" });
+      tab.innerHTML = NAV.map(function (n) {
+        return '<a href="' + ROOT + (n[0] === "home" ? "index" : n[0]) + '.html"' + (page === n[0] ? ' class="active" aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>";
+      }).join("");
+      document.body.appendChild(tab);
+    }
 
     var btn = header.querySelector(".menu-btn");
     function setNav(open) {
@@ -243,42 +260,25 @@
   function sidebarHtml() {
     var cur = document.body.getAttribute("data-lesson");
     var curCh = document.body.getAttribute("data-chapter");
+    var isTest = document.body.getAttribute("data-page") === "test";
     var p = overallProgress();
-    var h = '<div class="side-links mobile-only">' +
-      '<a href="' + ROOT + 'index.html">🏠 ホーム</a>' +
-      '<a href="' + ROOT + 'plan.html">🗓️ 学習プラン</a>' +
-      '<a href="' + ROOT + 'review.html">🔁 復習モード</a>' +
-      '<a href="' + ROOT + 'mock.html">🎓 模擬試験</a>' +
-      '<a href="' + ROOT + 'progress.html">📊 成績・苦手分野</a>' +
-      '<a href="' + ROOT + 'glossary.html">📖 用語集</a></div>';
-    h += '<div class="side-title">全体の進み具合 ' + p.done + " / " + p.total + "（" + p.pct + "%）</div>" +
-      '<div class="progress thin" style="margin:0 8px 10px"><div style="width:' + p.pct + '%"></div></div>';
-    h += '<div class="side-title">目次</div>';
+    var ck = function (id) { return '<span class="ck' + (Store.isComplete(id) ? " done" : "") + '">' + ic("check") + "</span>"; };
+    var h = '<div class="side-title"><span>全体の進み具合</span><span>' + p.done + " / " + p.total + "</span></div>" +
+      '<div class="progress thin"><div style="width:' + p.pct + '%"></div></div>';
     COURSE.chapters.forEach(function (ch) {
-      var open = false;
-      ch.lessons.forEach(function (l) { if (l.id === cur) open = true; });
-      if (curCh === ch.id) open = true;
-      h += "<details" + (open ? " open" : "") + ' style="--lc:' + (ch.color || "#999") + '"><summary><span class="line-badge">' + ch.no + "</span>" + esc(ch.title) + "</summary><ul class=\"side-lessons\">";
+      var open = curCh === ch.id, done = 0;
+      ch.lessons.forEach(function (l) { if (l.id === cur) open = true; if (Store.isComplete(l.id)) done++; });
+      h += "<details" + (open ? " open" : "") + "><summary><i>" + ch.no + "</i><span>" + esc(ch.title) + "</span><small>" + done + "/" + ch.lessons.length + '</small></summary><ul class="side-lessons">';
       ch.lessons.forEach(function (l) {
-        var st = '<span class="station' + (Store.isComplete(l.id) ? " done" : "") + (l.file ? "" : " off") + '"></span>';
-        if (l.file) {
-          h += '<li><a href="' + ROOT + l.file + '"' + (l.id === cur ? ' class="current"' : "") + ">" + st + "<span>" + l.id + " " + esc(l.title) + "</span></a></li>";
-        } else {
-          h += '<li><span class="st">' + st + "<span>" + l.id + " " + esc(l.title) + "（準備中）</span></span></li>";
-        }
+        h += "<li>" + (l.file ? '<a href="' + ROOT + l.file + '"' + (l.id === cur ? ' class="current" aria-current="page"' : "") + ">" : '<span class="st">') +
+          ck(l.id) + "<span>" + l.id + "　" + esc(l.title) + (l.file ? "</span></a>" : "（準備中）</span></span>") + "</li>";
       });
-      if (ch.test) {
-        var tst = '<span class="station' + (Store.isComplete(ch.id + "-test") ? " done" : "") + '"></span>';
-        h += '<li><a href="' + ROOT + ch.test + '"' + (curCh === ch.id && document.body.getAttribute("data-page") === "test" ? ' class="current"' : "") +
-          ">" + tst + "<span>📝 第" + ch.no + "章 章末テスト（終着駅）</span></a></li>";
-      }
+      if (ch.test) h += '<li><a href="' + ROOT + ch.test + '"' + (curCh === ch.id && isTest ? ' class="current" aria-current="page"' : "") + ">" + ck(ch.id + "-test") + "<span>章末テスト</span></a></li>";
       h += "</ul></details>";
     });
-    h += '<div class="side-title">ガイド</div><div class="side-links">' +
-      '<a href="' + ROOT + 'guide/how-to-use.html">🔰 このサイトの使い方</a>' +
-      '<a href="' + ROOT + 'guide/exam-v2.html">📋 CCNA v2.0の出題範囲</a>' +
-      '<a href="' + ROOT + 'guide/packet-tracer.html">🧪 Packet Tracerの準備</a></div>';
-    return h;
+    return h + '<div class="side-title">ガイド</div><div class="side-links">' + GUIDES.map(function (g) {
+      return '<a href="' + ROOT + g[0] + '">' + g[1] + "</a>";
+    }).join("") + "</div>";
   }
 
   /* ---------- 3. 用語リンク ---------- */
@@ -303,7 +303,7 @@
       (g.en ? '<span class="tp-en">' + esc(g.en) + "</span>" : "") + "</div>" +
       '<div class="tp-short"><span>ひとことで言うと</span>' + esc(g.short) + "</div>" +
       (g.desc ? '<div class="tp-desc">' + esc(g.desc) + "</div>" : "") +
-      '<div class="tp-actions"><a class="btn small" href="' + ROOT + "glossary.html#t-" + id + '">📖 用語集で見る</a>' +
+      '<div class="tp-actions"><a class="btn small" href="' + ROOT + "glossary.html#t-" + id + '">用語集で見る</a>' +
       (refInfo && refInfo.l.file && refInfo.l.id !== document.body.getAttribute("data-lesson")
         ? '<a class="btn small" href="' + ROOT + refInfo.l.file + '">初登場：' + esc(refInfo.l.id) + "</a>" : "") +
       '<button type="button" class="btn small primary tp-close">閉じる</button></div>';
@@ -343,7 +343,7 @@
 
   /* 自動リンク：本文にある用語（用語集の alias）を探して、タップできるようにする */
   var aliasList = null;
-  var SKIP = "a, code, pre, script, style, svg, button, input, textarea, label, h1, .cli-term, .cli-task, .term-pop, .lesson-meta, .st-sign, .tabs, .vocab, .toc, .hitokoto dt, .no-auto, .q-pre, .stamp, .talk-name, .anim-head, .q-head, .pager, .site-footer, .box-label, .site-header, .sidebar, .gl-item, .tip-card, .q-choices";
+  var SKIP = "a, code, pre, script, style, svg, button, input, textarea, label, h1, h2, h3, th, .lesson-head, .cli-term, .cli-task, .term-pop, .lesson-meta, .st-sign, .tabs, .vocab, .toc, .hitokoto dt, .no-auto, .q-pre, .stamp, .talk-name, .anim-head, .pt-dev, .cap-head, .cap .pr, .dr-head, .q-head, .pager, .site-footer, .box-label, .site-header, .sidebar, .gl-item, .tip-card, .q-choices";
   var BLOCK = "p, li, td, th, dd, figcaption, .anim-caption, .q-text, .q-feedback > div, .cli-explain, .t-hint, .why";
   function buildAliases() {
     var G = window.GLOSSARY || {}, list = [];
@@ -418,7 +418,7 @@
     });
     if (hs.length && anchor) {
       var toc = el("details", { "class": "toc" });
-      var h = "<summary>🗺️ このページの流れ（全" + hs.length + "項目）</summary><ol>";
+      var h = "<summary>" + ic("list") + "このページの流れ</summary><ol>";
       hs.forEach(function (x, i) {
         if (!x.id) x.id = "sec-" + (i + 1);
         h += '<li><a href="#' + x.id + '">' + esc(x.textContent) + "</a></li>";
@@ -432,8 +432,8 @@
     for (var id in G) if (G.hasOwnProperty(id) && G[id].ref === lid) ids.push(id);
     if (ids.length && anchor) {
       var v = el("details", { "class": "vocab", open: "" });
-      v.innerHTML = "<summary>🔤 このレッスンで出てくる新しい言葉（" + ids.length + "語）</summary>" +
-        '<p class="vocab-note">タップすると意味が出ます。先にざっと眺めておくと、本文がぐっと読みやすくなります。</p><div class="vocab-chips">' +
+      v.innerHTML = "<summary>" + ic("word") + "新しい言葉（" + ids.length + "語）</summary>" +
+        '<p class="vocab-note">タップすると意味が出ます。先に眺めておくと、本文が読みやすくなります。</p><div class="vocab-chips">' +
         ids.map(function (i) { return '<a class="term chip" data-t="' + i + '" href="' + ROOT + "glossary.html#t-" + i + '">' + esc(G[i].term) + "</a>"; }).join("") +
         "</div>";
       anchor.parentNode.insertBefore(v, anchor.nextSibling);
@@ -444,9 +444,9 @@
     try { seen = Number(localStorage.getItem("ccna-tip-seen") || 0); } catch (e) {}
     if (seen < 1) {
       var tip = el("div", { "class": "tip-card" });
-      tip.innerHTML = "<b>📌 このサイトの使い方のコツ</b><ul>" +
+      tip.innerHTML = "<b>はじめに、使い方のコツ</b><ul>" +
         '<li><span class="demo-term">点線の下線</span>がある言葉は、<b>タップすると意味</b>が出ます。わからない言葉は気軽にタップしましょう。</li>' +
-        "<li>🎬 の図は「▶ 再生」で動きます。「進む ▶」で1歩ずつ、自分のペースで見られます。</li>" +
+        "<li>「再生」ボタンのある図は動きます。「進む」で1歩ずつ、自分のペースで見られます。</li>" +
         "<li>右上の「<b>あA</b>」で文字の大きさを変えられます。</li></ul>" +
         '<button type="button" class="btn small">わかった（次から表示しない）</button>';
       tip.querySelector("button").addEventListener("click", function () {
@@ -480,7 +480,7 @@
   function setupFontButton() {
     var btn = document.querySelector(".fs-btn");
     if (!btn) return;
-    var show = function () { btn.innerHTML = 'あA<small>' + FS_LABEL[getFs()] + "</small>"; btn.setAttribute("aria-label", "文字の大きさ：" + FS_LABEL[getFs()] + "（押すと切り替え）"); };
+    var show = function () { btn.innerHTML = '<span>あA<small>' + FS_LABEL[getFs()] + "</small></span>"; btn.setAttribute("aria-label", "文字の大きさ：" + FS_LABEL[getFs()] + "（押すと切り替え）"); };
     show();
     btn.addEventListener("click", function () {
       var v = FS[(FS.indexOf(getFs()) + 1) % FS.length];
@@ -498,14 +498,14 @@
 
     var box = document.getElementById("lesson-complete");
     if (box) {
-      box.className = "card complete-box";
+      box.className = "complete-box";
       var justDone = false;
       var render = function () {
         var done = Store.isComplete(id);
         box.innerHTML = done
-          ? stampHtml(id, info ? info.l.title : "", Store.load().completed[id], justDone) +
-            '<p class="done-msg">' + (justDone ? "到着！ 駅スタンプを押しました。" : "このレッスンは完了しています") + '</p><button class="btn small" type="button">未完了に戻す</button>'
-          : "<p>読み終えて、クイズも解いたら押しましょう。<br>完了すると<b>駅スタンプ</b>がもらえます。</p><button class=\"btn primary\" type=\"button\">✓ このレッスンを完了にする</button>";
+          ? cardHtml(id, info ? info.l.title : "", Store.load().completed[id], justDone) +
+            '<p class="done-msg">' + (justDone ? "できました。図カードが1枚ふえました。" : "このレッスンは完了しています") + '</p><button class="btn small plain" type="button">未完了に戻す</button>'
+          : Zupen.pen("normal", 104) + '<p class="done-msg">ここまで読めたら、もう十分です。</p><p class="note" style="margin:0 0 18px">完了にすると、このレッスンの図カードがもらえます。</p><button class="btn primary" type="button">このレッスンを完了にする</button>';
         box.querySelector("button").addEventListener("click", function () {
           Store.setComplete(id, !done);
           justDone = !done;
@@ -522,52 +522,54 @@
     if (pager && info) {
       var prev = info.all[info.idx - 1], next = info.all[info.idx + 1];
       var h = "";
-      if (prev && prev.l.file) h += '<a class="prev" href="' + ROOT + prev.l.file + '"><small>← 前のレッスン</small>' + prev.l.id + " " + esc(prev.l.title) + "</a>";
-      else h += "<span></span>";
+      if (prev && prev.l.file) h += '<a class="prev" href="' + ROOT + prev.l.file + '"><small>前のレッスン</small>' + prev.l.id + " " + esc(shortTitle(prev.l.title)) + "</a>";
       if (next && next.ch === info.ch && next.l.file) {
-        h += '<a class="next" href="' + ROOT + next.l.file + '"><small>次のレッスン →</small>' + next.l.id + " " + esc(next.l.title) + "</a>";
+        h += '<a class="next" href="' + ROOT + next.l.file + '"><small>次のレッスン</small>' + next.l.id + " " + esc(shortTitle(next.l.title)) + "</a>";
       } else if (info.ch.test) {
-        h += '<a class="next" href="' + ROOT + info.ch.test + '"><small>次へ →</small>📝 第' + info.ch.no + "章 章末テスト</a>";
+        h += '<a class="next" href="' + ROOT + info.ch.test + '"><small>次へ</small>第' + info.ch.no + "章の章末テスト</a>";
       } else {
-        h += '<a class="next" href="' + ROOT + 'mock.html"><small>次へ →</small>🎓 模擬試験で総仕上げ</a>';
+        h += '<a class="next" href="' + ROOT + 'mock.html"><small>次へ</small>模擬試験で総仕上げ</a>';
       }
       pager.className = "pager";
       pager.innerHTML = h;
     }
   }
 
-  /* 駅スタンプのHTML */
-  function stampHtml(id, title, time, pop) {
-    var d = time ? new Date(time) : new Date();
-    var date = d.getFullYear() + "." + (d.getMonth() + 1) + "." + d.getDate();
-    return '<div class="stamp' + (pop ? " pop" : "") + '"><div><div class="s-top">CCNA 駅</div><div class="s-no">' + esc(id) +
-      '</div><div class="s-title">' + esc(title) + '</div><div class="s-date">' + date + "</div></div></div>";
+  /* 図カードのHTML */
+  function figOf(id) {
+    var info = findLesson(id);
+    return info ? info.l.fig : "medal";
   }
-  App.stampHtml = stampHtml;
+  function cardHtml(id, title, time, pop) {
+    var d = time ? new Date(time) : new Date();
+    return '<div class="zcard' + (pop ? " pop" : "") + '">' + Zupen.fig(figOf(id)) + "<b>" + esc(id) + "</b><span>" + esc(findLesson(id) ? tileName(findLesson(id).l) : title) +
+      "</span><time>" + d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日</time></div>";
+  }
+  App.cardHtml = cardHtml; App.figOf = figOf;
 
-  /* 路線カラー・駅ナンバリング看板・パケ丸の吹き出し */
+  /* レッスンの見出しと、ずぺんの吹き出し */
   function decorate() {
-    var lid = document.body.getAttribute("data-lesson");
-    var chId = document.body.getAttribute("data-chapter");
-    var info = lid ? findLesson(lid) : null;
-    var ch = info ? info.ch : chapterById(chId);
-    if (ch && ch.color) document.body.style.setProperty("--line-color", ch.color);
-    if (info) {
-      var h1 = document.querySelector("main h1");
-      if (h1 && !h1.parentNode.classList.contains("lesson-hero")) {
-        var parts = lid.split("-");
-        var hero = el("div", { "class": "lesson-hero" });
-        hero.innerHTML = '<div class="st-sign" aria-hidden="true"><div><b>' + ch.no + "章</b><span>" + ("0" + parts[1]).slice(-2) + "</span></div></div>";
-        h1.parentNode.insertBefore(hero, h1);
-        hero.appendChild(h1);
-      }
+    var lid = document.body.getAttribute("data-lesson"), isTest = document.body.getAttribute("data-page") === "test";
+    var info = lid ? findLesson(lid) : null, ch = info ? info.ch : chapterById(document.body.getAttribute("data-chapter"));
+    var h1 = document.querySelector("main h1"), meta = document.querySelector("main .lesson-meta");
+    if (h1 && ch && (info || isTest) && !h1.closest(".lesson-head")) {
+      var notes = meta ? Array.prototype.map.call(meta.querySelectorAll(".badge"), function (b) { return b.textContent.replace("⏱", "").trim(); })
+        .filter(function (t) { return !/^(第\d+章|レッスン|章末テスト)/.test(t); }) : [];
+      var head = el("div", { "class": "lesson-head" });
+      head.innerHTML = '<div><div class="lh-no">' + (info ? lid : "第" + ch.no + "章") + '</div><p class="lh-meta"><span>' + esc(info ? ch.title : ch.lessons.length + "レッスンのまとめ") + "</span>" +
+        notes.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + '</p></div><div class="lh-pic">' + Zupen.fig(info ? info.l.fig : "medal") + "</div>" +
+        '<div class="meter" role="img" aria-label="' + (info ? "第" + ch.no + "章の" + ch.lessons.length + "レッスン中" + (ch.lessons.indexOf(info.l) + 1) + "番目" : "第" + ch.no + "章の最後") + '">' +
+        ch.lessons.map(function (l) { return '<i class="' + (l.id === lid ? "now" : Store.isComplete(l.id) ? "on" : "") + '"></i>'; }).join("") + (isTest ? '<i class="now"></i>' : "") + "</div>";
+      h1.parentNode.insertBefore(head, meta || h1);
+      h1.textContent = h1.textContent.replace(info ? new RegExp("^" + lid + "\\s*") : /^第\d+章\s*/, "");
+      head.firstChild.insertBefore(h1, head.querySelector(".lh-meta"));
+      if (meta) meta.remove();
     }
     document.querySelectorAll(".talk").forEach(function (t) {
       if (t.querySelector(".talk-body")) return;
       var body = el("div", { "class": "talk-body" });
-      body.innerHTML = '<div class="talk-name">パケ丸</div>';
       while (t.firstChild) body.appendChild(t.firstChild);
-      t.appendChild(el("div", { "class": "talk-icon", "aria-hidden": "true" }, '<svg viewBox="0 0 64 64"><use href="#ic-mascot"/></svg>'));
+      t.innerHTML = Zupen.pen(t.getAttribute("data-mood") || "normal", 84);
       t.appendChild(body);
     });
   }
@@ -607,11 +609,12 @@
 
   /* ---------- Packet Tracer 演習：コピーボタンと確認チェック ---------- */
   function setupPT() {
+    var COPY = ic("copy") + "コピー";
     document.querySelectorAll(".pt-code").forEach(function (box) {
       var head = box.querySelector(".pt-dev");
       if (!head || head.querySelector("button")) return;
       var btn = document.createElement("button");
-      btn.type = "button"; btn.textContent = "📋 コピー";
+      btn.type = "button"; btn.innerHTML = COPY;
       btn.setAttribute("aria-label", "コマンドをまとめてコピー");
       btn.addEventListener("click", function () {
         var lines = [];
@@ -621,7 +624,7 @@
           lines.push(t.textContent.trim());
         });
         var text = lines.join("\n") + "\n";
-        var done = function () { btn.textContent = "✓ コピーしました"; setTimeout(function () { btn.textContent = "📋 コピー"; }, 1800); };
+        var done = function () { btn.innerHTML = ic("check") + "コピーしました"; setTimeout(function () { btn.innerHTML = COPY; }, 1800); };
         if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
         function fallback() {
           var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";

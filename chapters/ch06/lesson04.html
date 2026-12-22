@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>6-4 スタティックルート（IPv4） | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="6-4">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第6章 ルーティングの基本</span><span class="badge">レッスン 6-4</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第6章 ルーティングの基本</span><span class="badge">レッスン 6-4</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>6-4 スタティックルート（IPv4）</h1>
 
 <div class="goals">
@@ -26,18 +30,18 @@
 <h2>今回のネットワーク</h2>
 <figure class="figure">
 <svg viewBox="0 0 360 170" role="img" aria-label="PC1のいる192.168.1.0/24、ルーターR1、R1とR2の間の10.0.12.0/30、ルーターR2、サーバーのいる192.168.2.0/24の構成図" class="svg-text">
-  <path d="M56 70 H96 M152 70 H208 M264 70 H304" stroke="#334155" stroke-width="3"/>
+  <path d="M56 70 H96 M152 70 H208 M264 70 H304" stroke="#2c2540" stroke-width="3"/>
   <use href="#ic-pc" x="8" y="52" width="48" height="36"/>
   <use href="#ic-router" x="96" y="50" width="56" height="40"/>
   <use href="#ic-router" x="208" y="50" width="56" height="40"/>
   <use href="#ic-server" x="304" y="48" width="48" height="44"/>
   <g font-size="13" font-weight="700" text-anchor="middle"><text x="32" y="108">PC1</text><text x="124" y="108">R1</text><text x="236" y="108">R2</text><text x="328" y="108">サーバー</text></g>
-  <g font-size="12" text-anchor="middle" fill="#5b6475"><text x="32" y="124">.10</text><text x="328" y="124">.10</text></g>
-  <g font-size="12" fill="#0f3d91" text-anchor="middle">
+  <g font-size="12" text-anchor="middle" fill="#665e7a"><text x="32" y="124">.10</text><text x="328" y="124">.10</text></g>
+  <g font-size="12" fill="#6440b8" text-anchor="middle">
     <text x="76" y="42">192.168.1.0/24</text><text x="180" y="42">10.0.12.0/30</text><text x="286" y="42">192.168.2.0/24</text>
   </g>
-  <g font-size="12" fill="#c2410c" font-weight="700" text-anchor="middle"><text x="86" y="64">.1</text><text x="164" y="64">.1</text><text x="198" y="64">.2</text><text x="274" y="64">.1</text></g>
-  <g font-size="12" fill="#c2410c" text-anchor="middle"><text x="180" y="142">R1：G0/0（LAN側）、G0/1（R2側）</text><text x="180" y="160">R2：G0/1（R1側）、G0/0（サーバー側）</text></g>
+  <g font-size="12" fill="#bf4a22" font-weight="700" text-anchor="middle"><text x="86" y="64">.1</text><text x="164" y="64">.1</text><text x="198" y="64">.2</text><text x="274" y="64">.1</text></g>
+  <g font-size="12" fill="#bf4a22" text-anchor="middle"><text x="180" y="142">R1：G0/0（LAN側）、G0/1（R2側）</text><text x="180" y="160">R2：G0/1（R1側）、G0/0（サーバー側）</text></g>
 </svg>
 <figcaption>図：R1にはサーバー側（192.168.2.0/24）の看板がまだない</figcaption>
 </figure>
@@ -48,14 +52,14 @@
 <svg viewBox="0 0 360 120" role="img" aria-label="ip route 宛先ネットワーク サブネットマスク 渡し先 の形を示した図" class="svg-text">
   <g font-family="monospace" font-size="14" font-weight="700">
     <text x="8" y="30">ip route</text>
-    <text x="84" y="30" fill="#0f3d91">192.168.2.0</text>
-    <text x="8" y="80" fill="#2e8b57">255.255.255.0</text>
-    <text x="134" y="80" fill="#c2410c">10.0.12.2</text>
+    <text x="84" y="30" fill="#6440b8">192.168.2.0</text>
+    <text x="8" y="80" fill="#1b7a5c">255.255.255.0</text>
+    <text x="134" y="80" fill="#bf4a22">10.0.12.2</text>
   </g>
   <g font-size="12">
-    <text x="84" y="50" fill="#0f3d91">①宛先ネットワーク</text>
-    <text x="8" y="100" fill="#2e8b57">②サブネットマスク</text>
-    <text x="134" y="100" fill="#c2410c">③渡し先（ネクストホップ）</text>
+    <text x="84" y="50" fill="#6440b8">①宛先ネットワーク</text>
+    <text x="8" y="100" fill="#1b7a5c">②サブネットマスク</text>
+    <text x="134" y="100" fill="#bf4a22">③渡し先（ネクストホップ）</text>
   </g>
 </svg>
 <figcaption>図：「192.168.2.0/24 へは 10.0.12.2 に渡せ」</figcaption>
@@ -131,6 +135,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

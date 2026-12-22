@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>6-5 スタティックルート（IPv6）とフローティング | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="6-5">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第6章 ルーティングの基本</span><span class="badge">レッスン 6-5</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第6章 ルーティングの基本</span><span class="badge">レッスン 6-5</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>6-5 スタティックルート（IPv6）とフローティング</h1>
 
 <div class="goals">
@@ -26,13 +30,13 @@
 <h2>IPv6のスタティックルート</h2>
 <figure class="figure">
 <svg viewBox="0 0 360 130" role="img" aria-label="R1とR2が2001:db8:12::/64でつながり、R2の先に2001:db8:2::/64のネットワークがある構成図" class="svg-text">
-  <path d="M40 60 H96 M152 60 H208 M264 60 H320" stroke="#334155" stroke-width="3"/>
+  <path d="M40 60 H96 M152 60 H208 M264 60 H320" stroke="#2c2540" stroke-width="3"/>
   <use href="#ic-router" x="96" y="40" width="56" height="40"/>
   <use href="#ic-router" x="208" y="40" width="56" height="40"/>
   <g font-size="13" font-weight="700" text-anchor="middle"><text x="124" y="98">R1</text><text x="236" y="98">R2</text></g>
-  <g font-size="12" fill="#0f3d91" text-anchor="middle"><text x="60" y="30">2001:db8:1::/64</text><text x="180" y="30">2001:db8:12::/64</text><text x="300" y="30">2001:db8:2::/64</text></g>
-  <g font-size="12" fill="#c2410c" text-anchor="middle"><text x="166" y="54">::1</text><text x="196" y="54">::2</text></g>
-  <text x="180" y="122" font-size="12" text-anchor="middle" fill="#5b6475">R2のG0/1のリンクローカル：fe80::2</text>
+  <g font-size="12" fill="#6440b8" text-anchor="middle"><text x="60" y="30">2001:db8:1::/64</text><text x="180" y="30">2001:db8:12::/64</text><text x="300" y="30">2001:db8:2::/64</text></g>
+  <g font-size="12" fill="#bf4a22" text-anchor="middle"><text x="166" y="54">::1</text><text x="196" y="54">::2</text></g>
+  <text x="180" y="122" font-size="12" text-anchor="middle" fill="#665e7a">R2のG0/1のリンクローカル：fe80::2</text>
 </svg>
 <figcaption>図：R1から 2001:db8:2::/64 へのルートを作る</figcaption>
 </figure>
@@ -70,20 +74,20 @@
 </dl></div>
 
 <div class="anim" id="anim-float">
-  <div class="anim-head">アニメーション：予備のルートが浮かび上がる</div>
+  <div class="anim-head">予備のルートが浮かび上がる</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 230" role="img" aria-label="R1からR2へのメイン回線と、R3を通る予備回線。メイン回線が切れると、ADの大きいフローティングスタティックルートがルーティングテーブルに現れるアニメーション" class="svg-text">
-    <g id="fl-main"><path d="M84 54 H276" stroke="#2e8b57" stroke-width="5"/><text x="180" y="44" font-size="12" text-anchor="middle" fill="#2e8b57" font-weight="700">メイン回線（10.0.12.0/30）</text></g>
-    <text id="fl-x" x="180" y="64" font-size="30" font-weight="900" text-anchor="middle" fill="#e0533d">✕</text>
-    <path d="M60 76 L160 130 M200 130 L300 76" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 5"/>
+    <g id="fl-main"><path d="M84 54 H276" stroke="#1b7a5c" stroke-width="5"/><text x="180" y="44" font-size="12" text-anchor="middle" fill="#1b7a5c" font-weight="700">メイン回線（10.0.12.0/30）</text></g>
+    <text id="fl-x" x="180" y="64" font-size="30" font-weight="900" text-anchor="middle" fill="#bf4a22">✕</text>
+    <path d="M60 76 L160 130 M200 130 L300 76" stroke="#a79fb8" stroke-width="3" stroke-dasharray="7 5"/>
     <use href="#ic-router" x="28" y="34" width="56" height="40"/>
     <use href="#ic-router" x="276" y="34" width="56" height="40"/>
     <use href="#ic-router" x="152" y="112" width="56" height="40"/>
     <g font-size="13" font-weight="700" text-anchor="middle"><text x="56" y="92">R1</text><text x="304" y="92">R2</text><text x="180" y="166">R3（予備の道）</text></g>
-    <rect x="10" y="176" width="340" height="50" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="10" y="176" width="340" height="50" rx="8" fill="#f6f3fb" stroke="#cfc8de"/>
     <text x="20" y="194" font-size="12" font-weight="700">R1のルーティングテーブル（192.168.2.0/24）</text>
-    <g id="fl-t1"><text x="20" y="216" font-size="13" font-family="monospace" font-weight="700" fill="#2e8b57">S [1/0] via 10.0.12.2（メイン）</text></g>
-    <g id="fl-t2"><text x="20" y="216" font-size="13" font-family="monospace" font-weight="700" fill="#c2410c">S [5/0] via 10.0.13.3（予備）</text></g>
+    <g id="fl-t1"><text x="20" y="216" font-size="13" font-family="monospace" font-weight="700" fill="#1b7a5c">S [1/0] via 10.0.12.2（メイン）</text></g>
+    <g id="fl-t2"><text x="20" y="216" font-size="13" font-family="monospace" font-weight="700" fill="#bf4a22">S [5/0] via 10.0.13.3（予備）</text></g>
   </svg>
   </div>
 </div>
@@ -127,6 +131,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

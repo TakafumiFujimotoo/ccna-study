@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3-1 スイッチのしくみ（MACアドレス学習） | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="3-1">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-1</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-1</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>3-1 スイッチのしくみ（MACアドレス学習）</h1>
 
 <div class="goals">
@@ -42,10 +46,10 @@
 </div>
 
 <div class="anim" id="anim-mac">
-  <div class="anim-head">アニメーション：PC-AからPC-Cへ送る</div>
+  <div class="anim-head">PC-AからPC-Cへ送る</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 340" role="img" aria-label="スイッチがフレームの送信元MACアドレスを学習し、宛先が不明ならフラッディング、わかればそのポートにだけ転送するアニメーション" class="svg-text">
-    <g stroke="#94a3b8" stroke-width="3">
+    <g stroke="#a79fb8" stroke-width="3">
       <line x1="64" y1="50" x2="150" y2="110"/><line x1="296" y1="50" x2="210" y2="110"/>
       <line x1="64" y1="186" x2="150" y2="126"/><line x1="296" y1="186" x2="210" y2="126"/>
     </g>
@@ -59,26 +63,26 @@
       <text x="40" y="228">PC-B</text><text x="320" y="228">PC-D</text>
       <text x="180" y="88">SW1</text>
     </g>
-    <g font-size="13" fill="#e0533d" font-weight="700" text-anchor="middle">
+    <g font-size="13" fill="#bf4a22" font-weight="700" text-anchor="middle">
       <text x="134" y="98">1</text><text x="226" y="98">3</text><text x="134" y="150">2</text><text x="226" y="150">4</text>
     </g>
-    <g id="ml-xb"><text x="96" y="214" font-size="13" fill="#64748b" text-anchor="middle" font-weight="700">自分宛てじゃない→捨てる</text></g>
-    <g id="ml-xd"><text x="264" y="244" font-size="13" fill="#64748b" text-anchor="middle" font-weight="700">捨てる</text></g>
+    <g id="ml-xb"><text x="96" y="214" font-size="13" fill="#665e7a" text-anchor="middle" font-weight="700">自分宛てじゃない→捨てる</text></g>
+    <g id="ml-xd"><text x="264" y="244" font-size="13" fill="#665e7a" text-anchor="middle" font-weight="700">捨てる</text></g>
     <!-- フレーム -->
-    <g id="ml-f1"><rect x="74" y="62" width="44" height="20" rx="4" fill="#f0a500"/><text x="96" y="77" font-size="12" text-anchor="middle" font-weight="700">A→C</text></g>
-    <g id="ml-fb"><rect x="158" y="108" width="44" height="20" rx="4" fill="#f0a500"/><text x="180" y="123" font-size="12" text-anchor="middle" font-weight="700">A→C</text></g>
-    <g id="ml-fc"><rect x="158" y="108" width="44" height="20" rx="4" fill="#f0a500"/><text x="180" y="123" font-size="12" text-anchor="middle" font-weight="700">A→C</text></g>
-    <g id="ml-fd"><rect x="158" y="108" width="44" height="20" rx="4" fill="#f0a500"/><text x="180" y="123" font-size="12" text-anchor="middle" font-weight="700">A→C</text></g>
-    <g id="ml-fr"><rect x="242" y="62" width="44" height="20" rx="4" fill="#1e88c8"/><text x="264" y="77" font-size="12" text-anchor="middle" font-weight="700" fill="#fff">C→A</text></g>
-    <g id="ml-fa"><rect x="158" y="108" width="44" height="20" rx="4" fill="#1e88c8"/><text x="180" y="123" font-size="12" text-anchor="middle" font-weight="700" fill="#fff">C→A</text></g>
+    <g id="ml-f1"><rect x="74" y="62" width="44" height="20" rx="4" fill="#e3a200"/><text x="96" y="77" font-size="12" text-anchor="middle" font-weight="700">A→C</text></g>
+    <g id="ml-fb"><rect x="158" y="108" width="44" height="20" rx="4" fill="#e3a200"/><text x="180" y="123" font-size="12" text-anchor="middle" font-weight="700">A→C</text></g>
+    <g id="ml-fc"><rect x="158" y="108" width="44" height="20" rx="4" fill="#e3a200"/><text x="180" y="123" font-size="12" text-anchor="middle" font-weight="700">A→C</text></g>
+    <g id="ml-fd"><rect x="158" y="108" width="44" height="20" rx="4" fill="#e3a200"/><text x="180" y="123" font-size="12" text-anchor="middle" font-weight="700">A→C</text></g>
+    <g id="ml-fr"><rect x="242" y="62" width="44" height="20" rx="4" fill="#8a70d6"/><text x="264" y="77" font-size="12" text-anchor="middle" font-weight="700" fill="#fff">C→A</text></g>
+    <g id="ml-fa"><rect x="158" y="108" width="44" height="20" rx="4" fill="#8a70d6"/><text x="180" y="123" font-size="12" text-anchor="middle" font-weight="700" fill="#fff">C→A</text></g>
     <!-- MACアドレステーブル -->
-    <rect x="40" y="252" width="280" height="84" rx="8" fill="#fff" stroke="#1f3a6e" stroke-width="2"/>
-    <rect x="40" y="252" width="280" height="26" rx="8" fill="#1f3a6e"/>
+    <rect x="40" y="252" width="280" height="84" rx="8" fill="#fff" stroke="#2c2540" stroke-width="2"/>
+    <rect x="40" y="252" width="280" height="26" rx="8" fill="#2c2540"/>
     <text x="180" y="270" font-size="14" text-anchor="middle" fill="#fff" font-weight="700">SW1のMACアドレステーブル</text>
     <g font-size="14">
-      <text id="ml-empty" x="180" y="306" text-anchor="middle" fill="#94a3b8">（まだ空っぽ）</text>
-      <g id="ml-r1"><rect x="48" y="284" width="264" height="22" rx="4" fill="#fff1cc"/><text x="60" y="300">PC-AのMAC</text><text x="300" y="300" text-anchor="end" font-weight="700">ポート1</text></g>
-      <g id="ml-r2"><rect x="48" y="310" width="264" height="22" rx="4" fill="#dbeafe"/><text x="60" y="326">PC-CのMAC</text><text x="300" y="326" text-anchor="end" font-weight="700">ポート3</text></g>
+      <text id="ml-empty" x="180" y="306" text-anchor="middle" fill="#a79fb8">（まだ空っぽ）</text>
+      <g id="ml-r1"><rect x="48" y="284" width="264" height="22" rx="4" fill="#fff0c4"/><text x="60" y="300">PC-AのMAC</text><text x="300" y="300" text-anchor="end" font-weight="700">ポート1</text></g>
+      <g id="ml-r2"><rect x="48" y="310" width="264" height="22" rx="4" fill="#e9e1fb"/><text x="60" y="326">PC-CのMAC</text><text x="300" y="326" text-anchor="end" font-weight="700">ポート3</text></g>
     </g>
   </svg>
   </div>
@@ -123,17 +127,17 @@
 
 <figure class="figure">
 <svg viewBox="0 0 360 200" role="img" aria-label="ルーターの両側にスイッチがあり、ブロードキャストドメインがルーターで2つに分かれる図" class="svg-text">
-  <rect x="4" y="34" width="150" height="160" rx="12" fill="#fff8e6" stroke="#f0a500" stroke-width="2" stroke-dasharray="6 4"/>
-  <rect x="206" y="34" width="150" height="160" rx="12" fill="#e8f4fd" stroke="#1e88c8" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="79" y="26" font-size="13" text-anchor="middle" font-weight="700" fill="#8a5a00">ブロードキャストドメイン①</text>
-  <text x="281" y="26" font-size="13" text-anchor="middle" font-weight="700" fill="#0b5a8a">ブロードキャストドメイン②</text>
+  <rect x="4" y="34" width="150" height="160" rx="12" fill="#fff0c4" stroke="#e3a200" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="206" y="34" width="150" height="160" rx="12" fill="#e9e1fb" stroke="#8a70d6" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="82" y="26" font-size="12" text-anchor="middle" font-weight="700" fill="#7a5200">ブロードキャストドメイン①</text>
+  <text x="278" y="26" font-size="12" text-anchor="middle" font-weight="700" fill="#6440b8">ブロードキャストドメイン②</text>
   <use href="#ic-router" x="148" y="48" width="64" height="44"/>
   <use href="#ic-switch" x="47" y="70" width="64" height="44"/>
   <use href="#ic-switch" x="249" y="70" width="64" height="44"/>
-  <path d="M110 86 L150 72 M210 72 L250 86" stroke="#334155" stroke-width="3"/>
+  <path d="M110 86 L150 72 M210 72 L250 86" stroke="#2c2540" stroke-width="3"/>
   <use href="#ic-pc" x="8" y="138" width="56" height="38"/><use href="#ic-pc" x="92" y="138" width="56" height="38"/>
   <use href="#ic-pc" x="212" y="138" width="56" height="38"/><use href="#ic-pc" x="296" y="138" width="56" height="38"/>
-  <path d="M68 114 L40 140 M90 114 L118 140 M270 114 L242 140 M292 114 L322 140" stroke="#334155" stroke-width="3"/>
+  <path d="M68 114 L40 140 M90 114 L118 140 M270 114 L242 140 M292 114 L322 140" stroke="#2c2540" stroke-width="3"/>
   <text x="180" y="112" font-size="13" text-anchor="middle" font-weight="700">ルーターで区切る</text>
 </svg>
 <figcaption>図：ブロードキャストはルーターを越えない</figcaption>
@@ -173,6 +177,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

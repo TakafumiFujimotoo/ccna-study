@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3-4 無線の電波の性質と干渉 | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="3-4">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-4</span><span class="badge">⏱ 約20分</span></div>
+<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-4</span><span class="badge">約20分</span></div>
 <h1>3-4 無線の電波の性質と干渉</h1>
 
 <div class="goals">
@@ -43,21 +47,21 @@
 </div>
 
 <div class="anim" id="anim-rssi">
-  <div class="anim-head">アニメーション：APから離れると電波はどうなる？</div>
+  <div class="anim-head">APから離れると電波はどうなる？</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 200" role="img" aria-label="スマホがAPから離れるにつれて、受信する電波の強さが−40dBmから−82dBmに弱くなるアニメーション" class="svg-text">
-    <circle cx="44" cy="90" r="40" fill="#1e88c8" fill-opacity=".18"/>
-    <circle cx="44" cy="90" r="100" fill="#1e88c8" fill-opacity=".10"/>
-    <circle cx="44" cy="90" r="190" fill="#1e88c8" fill-opacity=".06"/>
-    <circle cx="44" cy="90" r="290" fill="#1e88c8" fill-opacity=".04"/>
+    <circle cx="44" cy="90" r="40" fill="#8a70d6" fill-opacity=".18"/>
+    <circle cx="44" cy="90" r="100" fill="#8a70d6" fill-opacity=".10"/>
+    <circle cx="44" cy="90" r="190" fill="#8a70d6" fill-opacity=".06"/>
+    <circle cx="44" cy="90" r="290" fill="#8a70d6" fill-opacity=".04"/>
     <use href="#ic-ap" x="12" y="68" width="64" height="44"/>
     <text x="44" y="128" font-size="13" text-anchor="middle" font-weight="700">AP</text>
     <g id="rs-ph">
       <use href="#ic-phone" x="96" y="72" width="44" height="32"/>
-      <rect x="80" y="112" width="76" height="24" rx="12" fill="#1f3a6e"/>
+      <rect x="80" y="112" width="76" height="24" rx="12" fill="#2c2540"/>
       <text class="a-text" x="118" y="129" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">−40 dBm</text>
     </g>
-    <text id="rs-msg" x="180" y="176" font-size="15" text-anchor="middle" font-weight="800" fill="#2e9e6b">とても強い</text>
+    <text id="rs-msg" x="180" y="176" font-size="15" text-anchor="middle" font-weight="800" fill="#1b7a5c">とても強い</text>
   </svg>
   </div>
 </div>
@@ -83,11 +87,11 @@
     <text x="90" y="18">反射</text><text x="270" y="18">吸収</text>
     <text x="90" y="138">屈折</text><text x="270" y="138">散乱</text>
   </g>
-  <rect x="4" y="26" width="172" height="96" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
-  <rect x="184" y="26" width="172" height="96" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
-  <rect x="4" y="146" width="172" height="96" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
-  <rect x="184" y="146" width="172" height="96" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
-  <g stroke="#e0533d" stroke-width="3" fill="none" stroke-linecap="round">
+  <rect x="4" y="26" width="172" height="96" rx="8" fill="#f6f3fb" stroke="#e7e2f0"/>
+  <rect x="184" y="26" width="172" height="96" rx="8" fill="#f6f3fb" stroke="#e7e2f0"/>
+  <rect x="4" y="146" width="172" height="96" rx="8" fill="#f6f3fb" stroke="#e7e2f0"/>
+  <rect x="184" y="146" width="172" height="96" rx="8" fill="#f6f3fb" stroke="#e7e2f0"/>
+  <g stroke="#bf4a22" stroke-width="3" fill="none" stroke-linecap="round">
     <!-- 反射 -->
     <path d="M20 40 L90 100 L160 40"/>
     <!-- 吸収 -->
@@ -97,11 +101,11 @@
     <!-- 散乱 -->
     <path d="M196 194 H250"/><path d="M262 194 L300 164 M262 194 L312 194 M262 194 L300 226 M262 194 L280 160"/>
   </g>
-  <rect x="20" y="100" width="140" height="10" fill="#64748b"/>
-  <rect x="264" y="40" width="24" height="68" rx="4" fill="#60a5fa"/>
-  <rect x="4" y="196" width="172" height="46" fill="#bae6fd" fill-opacity=".6"/>
-  <g fill="#64748b"><circle cx="256" cy="194" r="4"/><circle cx="266" cy="186" r="3"/><circle cx="268" cy="200" r="4"/></g>
-  <g font-size="12" fill="#334155">
+  <rect x="20" y="100" width="140" height="10" fill="#665e7a"/>
+  <rect x="264" y="40" width="24" height="68" rx="4" fill="#8a70d6"/>
+  <rect x="4" y="196" width="172" height="46" fill="#e9e1fb" fill-opacity=".6"/>
+  <g fill="#665e7a"><circle cx="256" cy="194" r="4"/><circle cx="266" cy="186" r="3"/><circle cx="268" cy="200" r="4"/></g>
+  <g font-size="12" fill="#2c2540">
     <text x="90" y="88" text-anchor="middle">金属・ガラス</text>
     <text x="276" y="118" text-anchor="middle">水・人の体・壁</text>
     <text x="90" y="232" text-anchor="middle">密度の違う空気など</text>
@@ -190,6 +194,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>
@@ -197,15 +203,15 @@
 <script src="../../assets/js/anim.js"></script>
 <script>
 Anim.mount("anim-rssi", {
-  init: { "rs-ph": { x: 0, text: "−40 dBm" }, "rs-msg": { text: "とても強い", fill: "#2e9e6b" } },
+  init: { "rs-ph": { x: 0, text: "−40 dBm" }, "rs-msg": { text: "とても強い", fill: "#1b7a5c" } },
   steps: [
     { cap: "APのすぐ近く。RSSIは <b>−40 dBm</b>。とても強く、速度も最高です。" },
     { cap: "少し離れて <b>−60 dBm</b>。まだ十分強く、ビデオ会議や音声通話も問題ありません。",
-      set: { "rs-ph": { x: 70, text: "−60 dBm" }, "rs-msg": { text: "十分強い", fill: "#2e9e6b" } } },
+      set: { "rs-ph": { x: 70, text: "−60 dBm" }, "rs-msg": { text: "十分強い", fill: "#1b7a5c" } } },
     { cap: "さらに離れて <b>−72 dBm</b>。速度が落ち始めます。音声通話は途切れることがあります。",
-      set: { "rs-ph": { x: 140, text: "−72 dBm" }, "rs-msg": { text: "弱め（遅くなる）", fill: "#d97706" } } },
+      set: { "rs-ph": { x: 140, text: "−72 dBm" }, "rs-msg": { text: "弱め（遅くなる）", fill: "#cf6a16" } } },
     { cap: "遠く離れて <b>−82 dBm</b>。ほとんど使えません。近くに別のAPがあれば、端末はそちらに<b>乗り換え（ローミング）</b>ます。",
-      set: { "rs-ph": { x: 200, text: "−82 dBm" }, "rs-msg": { text: "ほぼ使えない", fill: "#e0533d" } } }
+      set: { "rs-ph": { x: 200, text: "−82 dBm" }, "rs-msg": { text: "ほぼ使えない", fill: "#bf4a22" } } }
   ]
 });
 </script>

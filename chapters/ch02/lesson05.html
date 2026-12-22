@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2-5 サブネット計算ドリル① | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="2-5">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-5</span><span class="badge">⏱ 約20分</span><span class="badge">ドリルあり</span></div>
+<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-5</span><span class="badge">約20分</span><span class="badge">ドリルあり</span></div>
 <h1>2-5 サブネット計算ドリル①</h1>
 
 <div class="goals">
@@ -36,27 +40,27 @@
 </div>
 
 <div class="anim" id="anim-block">
-  <div class="anim-head">アニメーション：192.168.10.100/26 を計算する</div>
+  <div class="anim-head">192.168.10.100/26 を計算する</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 230" role="img" aria-label="0から256までの数直線を64ずつ区切り、100が64から127のブロックに入ることを示すアニメーション" class="svg-text">
-    <text x="180" y="22" font-size="15" text-anchor="middle" font-weight="700" fill="#1f3a6e">第4オクテット（0〜255）</text>
-    <line x1="20" y1="110" x2="340" y2="110" stroke="#334155" stroke-width="3"/>
-    <g id="bk-seg"><rect x="100" y="92" width="80" height="36" rx="4" fill="#fde7e2" stroke="#e0533d" stroke-width="2"/></g>
-    <g id="bk-ticks" stroke="#334155" stroke-width="3">
+    <text x="180" y="22" font-size="15" text-anchor="middle" font-weight="700" fill="#2c2540">第4オクテット（0〜255）</text>
+    <line x1="20" y1="110" x2="340" y2="110" stroke="#2c2540" stroke-width="3"/>
+    <g id="bk-seg"><rect x="100" y="92" width="80" height="36" rx="4" fill="#fde6dd" stroke="#bf4a22" stroke-width="2"/></g>
+    <g id="bk-ticks" stroke="#2c2540" stroke-width="3">
       <line x1="20" y1="96" x2="20" y2="124"/><line x1="100" y1="96" x2="100" y2="124"/><line x1="180" y1="96" x2="180" y2="124"/><line x1="260" y1="96" x2="260" y2="124"/><line x1="340" y1="96" x2="340" y2="124"/>
     </g>
     <g id="bk-nums" font-size="14" text-anchor="middle" font-weight="700">
       <text x="20" y="146">0</text><text x="100" y="146">64</text><text x="180" y="146">128</text><text x="260" y="146">192</text><text x="340" y="146">256</text>
     </g>
-    <g id="bk-size" font-size="13" text-anchor="middle" fill="#8a5a00">
+    <g id="bk-size" font-size="13" text-anchor="middle" fill="#7a5200">
       <text x="60" y="84">64個</text><text x="140" y="84">64個</text><text x="220" y="84">64個</text><text x="300" y="84">64個</text>
     </g>
-    <g id="bk-ip"><path d="M145 40 V88" stroke="#1d4ed8" stroke-width="3"/><path d="M138 80 L145 92 L152 80 Z" fill="#1d4ed8"/>
-      <rect x="112" y="30" width="66" height="22" rx="11" fill="#1d4ed8"/><text x="145" y="46" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">100</text></g>
+    <g id="bk-ip"><path d="M145 40 V88" stroke="#6440b8" stroke-width="3"/><path d="M138 80 L145 92 L152 80 Z" fill="#6440b8"/>
+      <rect x="112" y="30" width="66" height="22" rx="11" fill="#6440b8"/><text x="145" y="46" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">100</text></g>
     <g id="bk-res" font-size="14">
-      <text x="20" y="176"><tspan font-weight="700" fill="#c2410c">ネットワーク</tspan>：192.168.10.<tspan font-weight="800">64</tspan></text>
-      <text x="20" y="198"><tspan font-weight="700" fill="#c2410c">ブロードキャスト</tspan>：192.168.10.<tspan font-weight="800">127</tspan></text>
-      <text x="20" y="220"><tspan font-weight="700" fill="#1d4ed8">使える範囲</tspan>：.65 〜 .126（62台）</text>
+      <text x="20" y="176"><tspan font-weight="700" fill="#bf4a22">ネットワーク</tspan>：192.168.10.<tspan font-weight="800">64</tspan></text>
+      <text x="20" y="198"><tspan font-weight="700" fill="#bf4a22">ブロードキャスト</tspan>：192.168.10.<tspan font-weight="800">127</tspan></text>
+      <text x="20" y="220"><tspan font-weight="700" fill="#6440b8">使える範囲</tspan>：.65 〜 .126（62台）</text>
     </g>
   </svg>
   </div>
@@ -142,6 +146,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

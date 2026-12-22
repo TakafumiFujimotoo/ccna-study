@@ -4,19 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>用語集 | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="brand/icon-180.png">
+<link rel="stylesheet" href="brand/brand.css">
+<link rel="stylesheet" href="brand/series.css">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-root="" data-page="glossary">
 <main class="content"><div class="content-inner">
-<h1>📖 用語集</h1>
-<div class="talk"><p>レッスンに出てきた言葉をまとめています。言葉の一部（ひらがな・カタカナ・英語どれでも）で検索できます。</p></div>
+<h1>用語集</h1>
+<p>レッスンに出てきた言葉をまとめています。言葉の一部（ひらがな・カタカナ・英語どれでも）で検索できます。</p>
 <input id="gl-q" class="gl-search" type="search" placeholder="例：ルーター、MAC、ぜんにじゅう" aria-label="用語を検索">
-<p id="gl-count" style="font-size:.85rem;color:#5f6470"></p>
+<p id="gl-count" style="font-size:.85rem;color:#665e7a"></p>
 <nav class="gl-index" id="gl-index"></nav>
 <div id="gl-list"></div>
 </div></main>
 <script src="data/course.js"></script>
 <script src="data/glossary.js"></script>
+<script src="brand/series.js"></script>
+<script src="brand/zupen.js"></script>
 <script src="assets/js/icons.js"></script>
 <script src="assets/js/core.js"></script>
 <script src="assets/js/app.js"></script>
@@ -52,7 +58,7 @@ document.addEventListener("app:ready", function () {
       groups[r].forEach(function (id) {
         var g = G[id], info = g.ref ? App.findLesson(g.ref) : null;
         h += '<div class="gl-item" id="t-' + id + '"><div><span class="gl-term">' + esc(g.term) + "</span>" +
-          (g.yomi ? '<span class="gl-en" style="color:#e0533d;font-weight:700">読み：' + esc(g.yomi) + "</span>" : "") +
+          (g.yomi ? '<span class="gl-en gl-yomi">' + esc(g.yomi) + "</span>" : "") +
           '<span class="gl-en">' + esc(g.en || "") + "</span></div>" +
           '<div class="gl-short">' + esc(g.short) + "</div>" +
           '<div class="gl-desc">' + esc(g.desc || "") + "</div>" +

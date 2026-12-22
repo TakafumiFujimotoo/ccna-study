@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1-4 カプセル化 ― データの包み方 | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="1-4">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-4</span><span class="badge">⏱ 約15分</span></div>
+<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-4</span><span class="badge">約15分</span></div>
 <h1>1-4 カプセル化 ― データの包み方</h1>
 
 <div class="goals">
@@ -53,27 +57,27 @@
 <p>PC-AからPC-BへWebのデータを送る場面です。「▶ 再生」または「進む ▶」で、1歩ずつ確認しましょう。左側の層の名前と、データの形の変化に注目してください。</p>
 
 <div class="anim" id="anim-encap">
-  <div class="anim-head">アニメーション：カプセル化と非カプセル化</div>
+  <div class="anim-head">カプセル化と非カプセル化</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 352" role="img" aria-label="カプセル化と非カプセル化のアニメーション" class="svg-text">
-    <rect x="0" y="0" width="360" height="34" rx="8" fill="#1f3a6e"/>
+    <rect x="0" y="0" width="360" height="34" rx="8" fill="#2c2540"/>
     <g id="a14-side-s"><text x="180" y="23" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">送信側（PC-A）　データを包む ↓</text></g>
     <g id="a14-side-r"><text x="180" y="23" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">受信側（PC-B）　データを開く ↑</text></g>
     <g font-size="14" font-weight="700">
-      <rect x="4" y="44" width="84" height="52" rx="6" fill="#ede9fe"/><text x="46" y="66" text-anchor="middle">L7</text><text x="46" y="85" text-anchor="middle" font-size="12">アプリ</text>
-      <rect x="4" y="104" width="84" height="52" rx="6" fill="#ffedd5"/><text x="46" y="126" text-anchor="middle">L4</text><text x="46" y="145" text-anchor="middle" font-size="12">トランスポート</text>
-      <rect x="4" y="164" width="84" height="52" rx="6" fill="#dbeafe"/><text x="46" y="186" text-anchor="middle">L3</text><text x="46" y="205" text-anchor="middle" font-size="12">ネットワーク</text>
-      <rect x="4" y="224" width="84" height="52" rx="6" fill="#dcfce7"/><text x="46" y="246" text-anchor="middle">L2</text><text x="46" y="265" text-anchor="middle" font-size="12">データリンク</text>
-      <rect x="4" y="284" width="84" height="52" rx="6" fill="#e2e8f0"/><text x="46" y="306" text-anchor="middle">L1</text><text x="46" y="325" text-anchor="middle" font-size="12">物理</text>
+      <rect x="4" y="44" width="84" height="52" rx="6" fill="#fbe4ec"/><text x="46" y="66" text-anchor="middle">L7</text><text x="46" y="85" text-anchor="middle" font-size="12">アプリ</text>
+      <rect x="4" y="104" width="84" height="52" rx="6" fill="#fff0c4"/><text x="46" y="126" text-anchor="middle">L4</text><text x="46" y="145" text-anchor="middle" font-size="12">トランスポート</text>
+      <rect x="4" y="164" width="84" height="52" rx="6" fill="#e9e1fb"/><text x="46" y="186" text-anchor="middle">L3</text><text x="46" y="205" text-anchor="middle" font-size="12">ネットワーク</text>
+      <rect x="4" y="224" width="84" height="52" rx="6" fill="#dcf1e9"/><text x="46" y="246" text-anchor="middle">L2</text><text x="46" y="265" text-anchor="middle" font-size="12">データリンク</text>
+      <rect x="4" y="284" width="84" height="52" rx="6" fill="#e7e2f0"/><text x="46" y="306" text-anchor="middle">L1</text><text x="46" y="325" text-anchor="middle" font-size="12">物理</text>
     </g>
     <g id="a14-block">
-      <text id="a14-name" x="352" y="58" font-size="13" text-anchor="end" font-weight="700" fill="#1f3a6e">データ</text>
-      <g id="a14-eth"><rect x="96" y="64" width="44" height="28" rx="4" fill="#22c55e"/><text x="118" y="83" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">Eth</text></g>
-      <g id="a14-ip"><rect x="142" y="64" width="38" height="28" rx="4" fill="#3b82f6"/><text x="161" y="83" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">IP</text></g>
-      <g id="a14-tcp"><rect x="182" y="64" width="44" height="28" rx="4" fill="#f97316"/><text x="204" y="83" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">TCP</text></g>
-      <g id="a14-data"><rect x="228" y="64" width="78" height="28" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="267" y="83" font-size="13" text-anchor="middle" font-weight="700">Webデータ</text></g>
-      <g id="a14-fcs"><rect x="308" y="64" width="46" height="28" rx="4" fill="#15803d"/><text x="331" y="83" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">FCS</text></g>
-      <g id="a14-bits"><rect x="96" y="64" width="258" height="28" rx="4" fill="#0f172a"/><text x="225" y="83" font-size="14" text-anchor="middle" fill="#7ee0a1" font-family="monospace">0110100101110010…</text></g>
+      <text id="a14-name" x="352" y="58" font-size="13" text-anchor="end" font-weight="700" fill="#2c2540">データ</text>
+      <g id="a14-eth"><rect x="96" y="64" width="44" height="28" rx="4" fill="#1b7a5c"/><text x="118" y="83" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">Eth</text></g>
+      <g id="a14-ip"><rect x="142" y="64" width="38" height="28" rx="4" fill="#8a70d6"/><text x="161" y="83" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">IP</text></g>
+      <g id="a14-tcp"><rect x="182" y="64" width="44" height="28" rx="4" fill="#cf6a16"/><text x="204" y="83" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">TCP</text></g>
+      <g id="a14-data"><rect x="228" y="64" width="78" height="28" rx="4" fill="#ffe08a" stroke="#cf6a16" stroke-width="2"/><text x="267" y="83" font-size="13" text-anchor="middle" font-weight="700">Webデータ</text></g>
+      <g id="a14-fcs"><rect x="308" y="64" width="46" height="28" rx="4" fill="#1b7a5c"/><text x="331" y="83" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">FCS</text></g>
+      <g id="a14-bits"><rect x="96" y="64" width="258" height="28" rx="4" fill="#2c2540"/><text x="225" y="83" font-size="14" text-anchor="middle" fill="#7ee0a1" font-family="monospace">0110100101110010…</text></g>
     </g>
   </svg>
   </div>
@@ -97,14 +101,14 @@
 
 <figure class="figure">
 <svg viewBox="0 0 360 150" role="img" aria-label="フレームの構造：イーサネットヘッダー、IPヘッダー、TCPヘッダー、データ、FCS" class="svg-text">
-  <rect x="4" y="40" width="64" height="40" rx="4" fill="#22c55e"/><text x="36" y="65" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">Eth</text>
-  <rect x="70" y="40" width="56" height="40" rx="4" fill="#3b82f6"/><text x="98" y="65" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">IP</text>
-  <rect x="128" y="40" width="60" height="40" rx="4" fill="#f97316"/><text x="158" y="65" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">TCP</text>
-  <rect x="190" y="40" width="104" height="40" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="242" y="65" font-size="13" text-anchor="middle" font-weight="700">データ</text>
-  <rect x="296" y="40" width="60" height="40" rx="4" fill="#15803d"/><text x="326" y="65" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">FCS</text>
-  <path d="M128 34 v-8 h166 v8" fill="none" stroke="#f97316" stroke-width="2"/><text x="211" y="20" font-size="13" text-anchor="middle" fill="#c2410c" font-weight="700">セグメント（L4）</text>
-  <path d="M70 86 v8 h224 v-8" fill="none" stroke="#3b82f6" stroke-width="2"/><text x="182" y="110" font-size="13" text-anchor="middle" fill="#1d4ed8" font-weight="700">パケット（L3）</text>
-  <path d="M4 118 v8 h352 v-8" fill="none" stroke="#22c55e" stroke-width="2"/><text x="180" y="144" font-size="13" text-anchor="middle" fill="#15803d" font-weight="700">フレーム（L2）</text>
+  <rect x="4" y="40" width="64" height="40" rx="4" fill="#1b7a5c"/><text x="36" y="65" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">Eth</text>
+  <rect x="70" y="40" width="56" height="40" rx="4" fill="#8a70d6"/><text x="98" y="65" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">IP</text>
+  <rect x="128" y="40" width="60" height="40" rx="4" fill="#cf6a16"/><text x="158" y="65" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">TCP</text>
+  <rect x="190" y="40" width="104" height="40" rx="4" fill="#ffe08a" stroke="#cf6a16" stroke-width="2"/><text x="242" y="65" font-size="13" text-anchor="middle" font-weight="700">データ</text>
+  <rect x="296" y="40" width="60" height="40" rx="4" fill="#1b7a5c"/><text x="326" y="65" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">FCS</text>
+  <path d="M128 34 v-8 h166 v8" fill="none" stroke="#cf6a16" stroke-width="2"/><text x="211" y="20" font-size="13" text-anchor="middle" fill="#bf4a22" font-weight="700">セグメント（L4）</text>
+  <path d="M70 86 v8 h224 v-8" fill="none" stroke="#8a70d6" stroke-width="2"/><text x="182" y="110" font-size="13" text-anchor="middle" fill="#6440b8" font-weight="700">パケット（L3）</text>
+  <path d="M4 118 v8 h352 v-8" fill="none" stroke="#1b7a5c" stroke-width="2"/><text x="180" y="144" font-size="13" text-anchor="middle" fill="#1b7a5c" font-weight="700">フレーム（L2）</text>
 </svg>
 <figcaption>図：フレームの中にパケット、パケットの中にセグメントが入っている「入れ子」の形</figcaption>
 </figure>
@@ -142,6 +146,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

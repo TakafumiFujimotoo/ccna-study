@@ -5,107 +5,89 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CCNA やさしい図解ラボ</title>
 <meta name="description" content="IT未経験からCCNA（200-301 v2.0）合格を目指す、図解とアニメーション中心のオリジナル学習サイト">
+<link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="brand/icon-180.png">
+<link rel="stylesheet" href="brand/brand.css">
+<link rel="stylesheet" href="brand/series.css">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-root="" data-page="home">
 <main class="content"><div class="content-inner">
 
-<div id="open-help" style="border:3px solid #e0533d;background:#fff4dc;padding:16px;border-radius:12px;margin:12px 0;font-size:16px;line-height:1.8">
-  <b>⚠ このページがうまく表示されていない場合</b><br>
+<div id="open-help" style="border:1px solid #cfc8de;background:#f9f7fd;padding:20px;border-radius:14px;margin:12px 0;font-size:16px;line-height:1.8">
+  <b>このページがうまく表示されていない場合</b><br>
   この案内が見えているときは、サイトの部品（見た目・動き）が読み込めていません。次を確認してください。<br>
   1. ZIPファイルは、右クリック →「すべて展開」をしてから開いてください（ZIPの中のファイルを直接開くと動きません）。<br>
   2. 展開してできたフォルダの中の「index.html」をダブルクリックしてください。<br>
   3. それでもだめなときは、Chrome または Edge で開いてみてください。
 </div>
 
-<section class="hero">
-  <h1>CCNA やさしい図解ラボ</h1>
-  <p>IT未経験から CCNA（200-301 <b>v2.0</b>）合格を目指す、図解とアニメーション中心の教材です。<br>章は「路線」、レッスンは「駅」。自分のペースで1駅ずつ進みましょう。</p>
-  <div class="progress"><div id="home-bar" style="width:0%"></div></div>
-  <p id="home-progress-text" style="font-size:.9rem"></p>
-  <div class="btn-row"><a id="home-continue" class="btn primary" href="chapters/ch01/lesson01.html">▶ 第1章から始める</a>
-  <a class="btn" href="guide/how-to-use.html">🔰 はじめての方へ</a></div>
-</section>
+<section class="home-hero" id="hero"></section>
+<div class="home-all" id="home-all"></div>
 
-<section class="card today" id="today" aria-label="今日やること"></section>
+<section class="today" id="today" aria-label="今日やること"></section>
 
-<div class="talk"><p>案内役のパケ丸です。わからない言葉は<b>点線の下線</b>をタップすると意味が出ます。平日は復習と1駅、休日はまとめて数駅が目安です。</p></div>
-
-<div class="grid-2">
-  <a class="card" href="review.html" style="text-decoration:none;color:inherit">
-    <b>🔁 復習モード</b><br><span id="home-wrong" style="font-size:.9rem;color:#5f6470">間違えた問題だけを解き直せます</span></a>
-  <a class="card" href="progress.html" style="text-decoration:none;color:inherit">
-    <b>📊 成績・苦手分野</b><br><span style="font-size:.9rem;color:#5f6470">分野ごとの正答率と、集めた駅スタンプ</span></a>
-  <a class="card" href="mock.html" style="text-decoration:none;color:inherit">
-    <b>🎓 模擬試験</b><br><span style="font-size:.9rem;color:#5f6470">本番と同じ配点で全範囲から出題</span></a>
-  <a class="card" href="plan.html" style="text-decoration:none;color:inherit">
-    <b>🗓️ 学習プラン</b><br><span style="font-size:.9rem;color:#5f6470">受験日までの週ごとの計画</span></a>
-  <a class="card" href="glossary.html" style="text-decoration:none;color:inherit">
-    <b>📖 用語集</b><br><span style="font-size:.9rem;color:#5f6470">出てきた言葉をまとめて確認</span></a>
-  <a class="card" href="guide/exam-v2.html" style="text-decoration:none;color:inherit">
-    <b>📋 CCNA v2.0 の出題範囲</b><br><span style="font-size:.9rem;color:#5f6470">どの章が試験のどこに対応するか</span></a>
-</div>
-
-<h2>路線図（全11章）</h2>
-<div class="chapter-list" id="chapter-list"></div>
+<h2>レッスン</h2>
+<div id="chapter-list"></div>
 
 </div></main>
 
 <script src="data/course.js"></script>
 <script src="data/plan.js"></script>
 <script src="data/glossary.js"></script>
+<script src="brand/series.js"></script>
+<script src="brand/zupen.js"></script>
 <script src="assets/js/icons.js"></script>
 <script src="assets/js/core.js"></script>
 <script src="assets/js/app.js"></script>
 <script>
+var openChap = null;
+/* ずぺんのひとこと：そのときの様子に合わせて1つだけ話す */
+function sayHello(p, t) {
+  if (!p.done) return "はじめまして、<span style=\"white-space:nowrap\">ずぺん</span>です。まずは1つ、いっしょに読んでみませんか。";
+  if (p.done === p.total) return "全部のレッスンを読み終えましたね。ここからは模試で仕上げです。";
+  if (t.min >= t.goal) return "今日の分はもう十分です。ゆっくり休んでくださいね。";
+  if (t.due) return "おかえりなさい。先に復習を" + t.due + "問、すませておくと楽ですよ。";
+  if (t.doneToday.length) return "今日も1つ進みましたね。続きは、無理のないところまで。";
+  return "今日も来てくれて、うれしいです。";
+}
 function drawHome() {
-  var esc = App.esc, p = App.overallProgress();
-  drawToday();
-  document.getElementById("home-bar").style.width = p.pct + "%";
-  document.getElementById("home-progress-text").textContent =
-    "全体の進み具合：" + p.done + " / " + p.total + " 駅（" + p.pct + "%）";
-  var wrong = Store.wrongIds().length;
-  document.getElementById("home-wrong").textContent = wrong ? "まだ正解していない問題が " + wrong + " 問あります" : "間違えた問題だけを解き直せます";
+  var esc = App.esc, p = App.overallProgress(), t = Core.today(Store.load(), COURSE, PLAN);
+  drawToday(t);
 
-  /* 続きから：最後に開いたレッスン、または最初の未完了レッスン */
+  /* つぎのレッスン */
   var all = App.allLessons(), next = null;
   for (var i = 0; i < all.length; i++) if (all[i].l.file && !Store.isComplete(all[i].l.id)) { next = all[i]; break; }
-  var btn = document.getElementById("home-continue");
-  if (next && p.done > 0) { btn.href = next.l.file; btn.textContent = "▶ 続きから：" + next.l.id + " " + next.l.title; }
+  document.getElementById("hero").innerHTML = '<div class="hero-text"><p class="hero-say say">' + sayHello(p, t) + '</p><div class="hero-rest">' +
+    (next ? "<small>つぎのレッスン</small><h1><span>" + next.l.id + "</span>" + esc(App.shortTitle(next.l.title)) + '</h1><a class="btn primary" href="' + next.l.file + '">' + (p.done ? "続きから始める" : "ここから始める") + "</a>"
+          : '<small>つぎは</small><h1>模擬試験</h1><a class="btn primary" href="mock.html">模試を受ける</a>') +
+    "</div></div>" + Zupen.pen(t.min >= t.goal || p.done === p.total ? "happy" : "normal", 220, "案内役のずぺん");
+  document.getElementById("home-all").innerHTML = '<span id="home-progress-text"><b>' + p.done + "</b> / " + p.total + ' レッスン</span><div class="meter" aria-hidden="true">' + COURSE.chapters.map(function (ch) {
+    var d = ch.lessons.filter(function (l) { return Store.isComplete(l.id); }).length;
+    return '<i style="flex-grow:' + ch.lessons.length + '"><b style="width:' + d * 100 / ch.lessons.length + '%"></b></i>';
+  }).join("") + "</div>";
 
-  var h = "";
-  COURSE.chapters.forEach(function (ch) {
-    var ready = ch.lessons.some(function (l) { return !!l.file; });
+  /* 章ごとの図カード */
+  if (!openChap) openChap = (next || all[0]).ch.id;
+  document.getElementById("chapter-list").innerHTML = COURSE.chapters.map(function (ch) {
     var done = ch.lessons.filter(function (l) { return Store.isComplete(l.id); }).length;
-    var route = "";
-    ch.lessons.forEach(function (l, i) {
-      if (i) route += "<b" + (ready ? "" : ' class="off"') + "></b>";
-      route += '<i class="' + (Store.isComplete(l.id) ? "done" : "") + (l.file ? "" : " off") + '" title="' + esc(l.id + " " + l.title) + '"></i>';
-    });
-    if (ch.test) route += "<b></b><i class=\"" + (Store.isComplete(ch.id + "-test") ? "done" : "") + "\" style=\"width:20px;height:20px;flex-basis:20px;border-radius:5px\" title=\"章末テスト\"></i>";
-    h += '<div class="chapter-card' + (ready ? "" : " locked") + '" style="--lc:' + ch.color + '">' +
-      '<h3><span class="line-badge">' + ch.no + "</span>" + esc(ch.title) +
-      (ready ? '<span class="badge ok">' + done + " / " + ch.lessons.length + " 駅</span>" : '<span class="badge">準備中</span>') + "</h3>" +
-      "<p>" + esc(ch.desc) + "</p>" +
-      '<div class="route">' + route + "</div>" +
-      (ready ? "<details><summary>駅（レッスン）の一覧</summary><ol>" +
-        ch.lessons.map(function (l) {
-          return "<li>" + (l.file ? '<a href="' + l.file + '">' + esc(l.title) + "</a>" : esc(l.title)) +
-            (Store.isComplete(l.id) ? ' <span class="done">✓</span>' : "") + (l.min ? ' <small style="color:#8a8578">約' + l.min + "分</small>" : "") + "</li>";
-        }).join("") +
-        (ch.test ? '<li style="list-style:none;margin-left:-1.2em"><a href="' + ch.test + '">📝 章末テスト（終着駅）</a>' + (Store.isComplete(ch.id + "-test") ? ' <span class="done">✓ 合格</span>' : "") + "</li>" : "") +
-        "</ol></details>" : "") +
-      "</div>";
-  });
-  document.getElementById("chapter-list").innerHTML = h;
+    var tile = function (id, href, name, fig) {
+      var st = Store.isComplete(id) ? "done" : next && next.l.id === id ? "now" : "";
+      return '<li class="' + st + '"><a href="' + href + '"><span class="tile-pic">' + Zupen.fig(fig, st ? "" : "off") + "</span><b>" + (/-test$/.test(id) ? "テスト" : id) + "</b><small>" + esc(name) + "</small>" +
+        (st === "done" ? '<span class="sr-only">（完了）</span>' : "") + "</a></li>";
+    };
+    return '<details class="chap" data-ch="' + ch.id + '"' + (openChap === ch.id ? " open" : "") + "><summary><i>" + ch.no + "</i><b>" + esc(ch.title) + "</b><span>" + done + " / " + ch.lessons.length + "</span></summary><p>" + esc(ch.desc) + '</p><ul class="tiles">' +
+      ch.lessons.map(function (l) { return tile(l.id, l.file, App.tileName(l), l.fig); }).join("") + (ch.test ? tile(ch.id + "-test", ch.test, "章末テスト", "medal") : "") + "</ul></details>";
+  }).join("");
+  document.querySelectorAll(".chap").forEach(function (d) { d.addEventListener("toggle", function () { if (d.open) openChap = d.getAttribute("data-ch"); }); });
 }
 
 /* 今日やること（学習プランと記録から毎回作る） */
-function drawToday() {
-  var esc = App.esc, t = Core.today(Store.load(), COURSE, PLAN), box = document.getElementById("today");
+function drawToday(t) {
+  var esc = App.esc, box = document.getElementById("today");
   var pct = Math.min(100, Math.round(t.min * 100 / t.goal));
   function row(done, href, title, note) {
-    return '<li class="' + (done ? "done" : "") + '"><span class="tk" aria-hidden="true">' + (done ? "✓" : "") + '</span><div>' +
+    return '<li class="' + (done ? "done" : "") + '"><span class="tk" aria-hidden="true">' + (done ? Zupen.icon("check") : "") + '</span><div>' +
       (href ? '<a href="' + href + '">' + esc(title) + "</a>" : esc(title)) + (done ? '<span class="sr-only">（完了）</span>' : "") + (note ? "<small>" + esc(note) + "</small>" : "") + "</div></li>";
   }
   var li = "";
@@ -116,7 +98,7 @@ function drawToday() {
   if (t.mocksLeft) li += row(false, "mock.html", "模擬試験（今週あと " + t.mocksLeft + " 回）", "50問以上で1回と数えます");
   var rest = t.behind.length + t.left.length;
   box.innerHTML = '<div class="today-head"><h2>今日やること</h2><span>' + (t.daysToExam > 0 ? "受験まであと <b>" + t.daysToExam + "</b> 日" : t.daysToExam === 0 ? "<b>今日が受験日です</b>" : "受験日を過ぎました") + "</span></div>" +
-    '<p class="today-week">第' + t.weekNo + "週「" + esc(t.week.theme) + "」　" + (rest ? "今週の終わりまでに残り " + rest + " 駅" : "今週のレッスンは完了") + (t.behind.length ? '　<span class="late">うち先週までの分 ' + t.behind.length + " 駅</span>" : "") + "</p>" +
+    '<p class="today-week">第' + t.weekNo + "週「" + esc(t.week.theme) + "」　" + (rest ? "今週の終わりまでに残り " + rest + "レッスン" : "今週のレッスンは完了") + (t.behind.length ? '　<span class="late">うち先週までの分 ' + t.behind.length + "レッスン</span>" : "") + "</p>" +
     '<ul class="today-list">' + li + "</ul>" +
     '<div class="today-time"><span>学習時間 <b>' + t.min + "</b> / " + t.goal + ' 分</span><div class="progress thin"><div style="width:' + pct + '%"></div></div></div>' +
     '<div class="coach" id="coach" hidden><b>Claudeからの確認 <time></time></b><p></p></div>';

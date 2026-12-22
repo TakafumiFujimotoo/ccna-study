@@ -139,7 +139,7 @@
   /* ---------- ビットのおもちゃ ---------- */
   function mountBits(box) {
     var on = [0, 0, 0, 0, 0, 0, 0, 0];
-    box.innerHTML = '<div class="dr-head">🔢 ビットをタップしてON/OFF</div><div class="bits"></div><div class="bits-sum"></div>' +
+    box.innerHTML = '<div class="dr-head">ビットをタップしてON/OFF</div><div class="bits"></div><div class="bits-sum"></div>' +
       '<div class="btn-row" style="justify-content:center"><button type="button" class="btn small" data-b="all">全部ON</button><button type="button" class="btn small" data-b="clear">全部OFF</button><button type="button" class="btn small" data-b="rand">お題を出す</button></div><div class="bits-goal"></div>';
     var wrap = box.querySelector(".bits"), sum = box.querySelector(".bits-sum"), goalBox = box.querySelector(".bits-goal"), goal = null;
     [128, 64, 32, 16, 8, 4, 2, 1].forEach(function (w, i) {
@@ -156,7 +156,7 @@
         if (on[i]) total += 128 >> i;
       });
       sum.innerHTML = "2進数 <b>" + on.join("") + "</b> ＝ 10進数 <b class=\"dr-big\">" + total + "</b>";
-      if (goal !== null) goalBox.innerHTML = total === goal ? "🎉 正解！ " + goal + " ＝ " + bin8(goal) : "お題：<b>" + goal + "</b> になるようにビットをONにしてみよう";
+      if (goal !== null) goalBox.innerHTML = total === goal ? "せいかい！ " + goal + " ＝ " + bin8(goal) : "お題：<b>" + goal + "</b> になるようにビットをONにしてみよう";
     }
     box.querySelector(".btn-row").addEventListener("click", function (e) {
       var t = e.target.closest("button"); if (!t) return;
@@ -178,13 +178,13 @@
     var stat = { a: 0, c: 0 };
     function next() {
       var pr = maker();
-      var h = '<div class="dr-head">✏️ ' + esc(label) + '<span class="dr-stat"></span></div>' +
+      var h = '<div class="dr-head">' + esc(label) + '<span class="dr-stat"></span></div>' +
         '<div class="dr-q">' + pr.title + '</div><div class="dr-show">' + pr.show + "</div><div class=\"dr-fields\">";
       pr.fields.forEach(function (f, i) {
         h += '<label class="dr-field"><span>' + f.label + '</span><input type="text" inputmode="' + (mode === "v6short" || mode === "eui64" ? "text" : "decimal") +
           '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(f.ph || "") + '" data-i="' + i + '"><em class="dr-mark"></em></label>';
       });
-      h += '</div><div class="btn-row"><button type="button" class="btn primary dr-check">答え合わせ</button><button type="button" class="btn dr-next">次の問題 →</button><button type="button" class="btn small dr-show-ans">答えを見る</button></div><div class="dr-explain"></div>';
+      h += '</div><div class="btn-row"><button type="button" class="btn primary dr-check">答え合わせ</button><button type="button" class="btn dr-next">次の問題</button><button type="button" class="btn small dr-show-ans">答えを見る</button></div><div class="dr-explain"></div>';
       box.innerHTML = h;
       var st = box.querySelector(".dr-stat");
       st.textContent = stat.a ? "　" + stat.c + " / " + stat.a + " 問正解" : "";
@@ -201,13 +201,13 @@
           var v = norm(inputs[i].value), ok = f.ans.some(function (a) { return norm(a) === v; });
           if (reveal && !ok) inputs[i].value = f.ans[0];
           var mk = inputs[i].parentNode.querySelector(".dr-mark");
-          mk.textContent = reveal && !ok ? "→ 答え" : ok ? "⭕" : "❌";
+          mk.textContent = reveal && !ok ? "→ 答え" : ok ? "○" : "×";
           mk.className = "dr-mark " + (ok ? "ok" : "ng");
           if (!ok) all = false;
         });
         var ex = box.querySelector(".dr-explain");
         ex.className = "dr-explain show " + (all ? "ok" : "ng");
-        ex.innerHTML = "<b>" + (all ? "⭕ 正解！" : reveal ? "👀 答えと解き方" : "❌ おしい！ ×の欄を見直してみよう（解き方は下）") + "</b><div>" + pr.explain + "</div>";
+        ex.innerHTML = "<b>" + (all ? "せいかい！" : reveal ? "答えと解き方" : "おしい！ ×の欄を見直してみよう（解き方は下）") + "</b><div>" + pr.explain + "</div>";
         if (!checked) { checked = true; stat.a++; if (all && !reveal) stat.c++; record(mode, all && !reveal); st.textContent = "　" + stat.c + " / " + stat.a + " 問正解"; }
       }
       box.querySelector(".dr-check").addEventListener("click", function () { check(false); });

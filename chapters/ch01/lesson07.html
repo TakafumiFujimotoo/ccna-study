@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1-7 TCPとUDP ― 届け方の2つの流儀 | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="1-7">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-7</span><span class="badge">⏱ 約20分</span></div>
+<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-7</span><span class="badge">約20分</span></div>
 <h1>1-7 TCPとUDP ― 届け方の2つの流儀</h1>
 
 <div class="goals">
@@ -60,7 +64,7 @@
   <tr><td>Syslog</td><td>514</td><td>UDP</td><td>ログの送信</td></tr>
 </table>
 </div>
-<p style="font-size:.9rem;color:#5f6470">いきなり全部覚えなくて大丈夫です。章が進むたびに出てくるので、少しずつ覚えていきましょう。まずは 80・443・22・23・53 から。</p>
+<p style="font-size:.9rem;color:#665e7a">いきなり全部覚えなくて大丈夫です。章が進むたびに出てくるので、少しずつ覚えていきましょう。まずは 80・443・22・23・53 から。</p>
 
 <h2>TCP ― 確実に届ける「書留」</h2>
 
@@ -80,26 +84,26 @@
 </div>
 
 <div class="anim" id="anim-tcp">
-  <div class="anim-head">アニメーション：TCPのあいさつと再送</div>
+  <div class="anim-head">TCPのあいさつと再送</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 310" role="img" aria-label="TCPの3ウェイハンドシェイクと再送のアニメーション" class="svg-text">
     <defs>
-      <marker id="ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#e0533d"/></marker>
-      <marker id="ah-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1e88c8"/></marker>
+      <marker id="ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#bf4a22"/></marker>
+      <marker id="ah-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#8a70d6"/></marker>
     </defs>
     <text x="40" y="20" font-size="15" font-weight="700" text-anchor="middle">PC</text>
     <text x="320" y="20" font-size="15" font-weight="700" text-anchor="middle">サーバー</text>
-    <line x1="40" y1="28" x2="40" y2="304" stroke="#94a3b8" stroke-width="3"/>
-    <line x1="320" y1="28" x2="320" y2="304" stroke="#94a3b8" stroke-width="3"/>
-    <g font-size="13" font-weight="700" paint-order="stroke" stroke="#fffdf8" stroke-width="5" stroke-linejoin="round">
-      <g id="t-syn"><line x1="42" y1="44" x2="318" y2="70" stroke="#e0533d" stroke-width="2.5" marker-end="url(#ah-r)"/><text x="180" y="50" text-anchor="middle" fill="#c2410c">① SYN（つないでいい？）</text></g>
-      <g id="t-synack"><line x1="318" y1="80" x2="42" y2="106" stroke="#1e88c8" stroke-width="2.5" marker-end="url(#ah-b)"/><text x="180" y="86" text-anchor="middle" fill="#155e75">② SYN+ACK（いいよ。こちらも）</text></g>
-      <g id="t-ack"><line x1="42" y1="116" x2="318" y2="142" stroke="#e0533d" stroke-width="2.5" marker-end="url(#ah-r)"/><text x="180" y="122" text-anchor="middle" fill="#c2410c">③ ACK（了解！）</text></g>
-      <g id="t-est"><rect x="70" y="148" width="220" height="22" rx="11" fill="#e5f4ea" stroke="none"/><text x="180" y="164" text-anchor="middle" fill="#2e8b57" stroke="none">接続完了（コネクション確立）</text></g>
-      <g id="t-d1"><line x1="42" y1="178" x2="318" y2="200" stroke="#e0533d" stroke-width="2.5" marker-end="url(#ah-r)"/><text x="180" y="184" text-anchor="middle" fill="#c2410c">データ 1番〜100番</text></g>
-      <g id="t-a1"><line x1="318" y1="206" x2="42" y2="228" stroke="#1e88c8" stroke-width="2.5" marker-end="url(#ah-b)"/><text x="180" y="212" text-anchor="middle" fill="#155e75">ACK（次は101番をください）</text></g>
-      <g id="t-d2"><line x1="42" y1="236" x2="180" y2="248" stroke="#e0533d" stroke-width="2.5" stroke-dasharray="5 4"/><text x="200" y="254" fill="#c2410c" font-size="18">✕</text><text x="230" y="244" fill="#c2410c">101番〜 途中で消えた</text></g>
-      <g id="t-re"><line x1="42" y1="272" x2="318" y2="294" stroke="#e0533d" stroke-width="2.5" marker-end="url(#ah-r)"/><text x="180" y="278" text-anchor="middle" fill="#c2410c">返事がないので再送 101番〜</text></g>
+    <line x1="40" y1="28" x2="40" y2="304" stroke="#a79fb8" stroke-width="3"/>
+    <line x1="320" y1="28" x2="320" y2="304" stroke="#a79fb8" stroke-width="3"/>
+    <g font-size="13" font-weight="700" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">
+      <g id="t-syn"><line x1="42" y1="44" x2="318" y2="70" stroke="#bf4a22" stroke-width="2.5" marker-end="url(#ah-r)"/><text x="180" y="50" text-anchor="middle" fill="#bf4a22">① SYN（つないでいい？）</text></g>
+      <g id="t-synack"><line x1="318" y1="80" x2="42" y2="106" stroke="#8a70d6" stroke-width="2.5" marker-end="url(#ah-b)"/><text x="180" y="86" text-anchor="middle" fill="#6440b8">② SYN+ACK（いいよ。こちらも）</text></g>
+      <g id="t-ack"><line x1="42" y1="116" x2="318" y2="142" stroke="#bf4a22" stroke-width="2.5" marker-end="url(#ah-r)"/><text x="180" y="122" text-anchor="middle" fill="#bf4a22">③ ACK（了解！）</text></g>
+      <g id="t-est"><rect x="70" y="148" width="220" height="22" rx="11" fill="#dcf1e9" stroke="none"/><text x="180" y="164" text-anchor="middle" fill="#1b7a5c" stroke="none">接続完了（コネクション確立）</text></g>
+      <g id="t-d1"><line x1="42" y1="178" x2="318" y2="200" stroke="#bf4a22" stroke-width="2.5" marker-end="url(#ah-r)"/><text x="180" y="184" text-anchor="middle" fill="#bf4a22">データ 1番〜100番</text></g>
+      <g id="t-a1"><line x1="318" y1="206" x2="42" y2="228" stroke="#8a70d6" stroke-width="2.5" marker-end="url(#ah-b)"/><text x="180" y="212" text-anchor="middle" fill="#6440b8">ACK（次は101番をください）</text></g>
+      <g id="t-d2"><line x1="42" y1="236" x2="180" y2="248" stroke="#bf4a22" stroke-width="2.5" stroke-dasharray="5 4"/><text x="200" y="254" fill="#bf4a22" font-size="18">✕</text><text x="230" y="244" fill="#bf4a22">101番〜 途中で消えた</text></g>
+      <g id="t-re"><line x1="42" y1="272" x2="318" y2="294" stroke="#bf4a22" stroke-width="2.5" marker-end="url(#ah-r)"/><text x="180" y="278" text-anchor="middle" fill="#bf4a22">返事がないので再送 101番〜</text></g>
     </g>
   </svg>
   </div>
@@ -174,6 +178,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

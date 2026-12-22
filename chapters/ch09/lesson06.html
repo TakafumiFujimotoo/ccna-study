@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>9-6 スイッチのセキュリティ②（DHCPスヌーピング・DAI・RAガード） | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="9-6">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-6</span><span class="badge">⏱ 約20分</span><span class="badge">アニメーション</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-6</span><span class="badge">約20分</span><span class="badge">アニメーション</span><span class="badge">CLI演習</span></div>
 <h1>9-6 スイッチのセキュリティ②（DHCPスヌーピング・DAI・RAガード）</h1>
 
 <div class="goals">
@@ -37,26 +41,26 @@
 
 <h2>ニセのDHCPサーバーを止める</h2>
 <div class="anim" id="anim-snoop">
-  <div class="anim-head">アニメーション：DHCPスヌーピング</div>
+  <div class="anim-head">DHCPスヌーピング</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 240" role="img" aria-label="信頼ポートから来た本物のDHCPサーバーの返事は通り、非信頼ポートにつながったニセのサーバーの返事は捨てられるアニメーション" class="svg-text">
     <use href="#ic-switch" x="140" y="88" width="80" height="44"/>
     <text x="180" y="148" font-size="12" text-anchor="middle" font-weight="700">SW1</text>
     <use href="#ic-server" x="152" y="0" width="56" height="48"/>
     <text x="230" y="22" font-size="12" font-weight="700">本物のDHCPサーバー</text>
-    <path d="M180 50 V88" stroke="#2e8b57" stroke-width="3"/>
-    <text x="186" y="74" font-size="12" fill="#2e8b57" font-weight="800">信頼（trust）</text>
+    <path d="M180 50 V88" stroke="#1b7a5c" stroke-width="3"/>
+    <text x="186" y="74" font-size="12" fill="#1b7a5c" font-weight="800">信頼（trust）</text>
     <use href="#ic-pc" x="18" y="166" width="54" height="40"/>
     <text x="45" y="222" font-size="12" text-anchor="middle" font-weight="700">PC</text>
-    <path d="M150 128 L60 166" stroke="#334155" stroke-width="3"/>
+    <path d="M150 128 L60 166" stroke="#2c2540" stroke-width="3"/>
     <use href="#ic-laptop" x="288" y="166" width="54" height="40"/>
-    <text x="315" y="222" font-size="12" text-anchor="middle" font-weight="700" fill="#c2410c">ニセのサーバー</text>
-    <path d="M210 128 L300 166" stroke="#334155" stroke-width="3"/>
-    <g font-size="12" fill="#c2410c" font-weight="800"><text x="44" y="146">非信頼</text><text x="270" y="146">非信頼</text></g>
-    <g id="sn-disc"><rect x="40" y="40" width="90" height="26" rx="6" fill="#fff1cc" stroke="#d4a017"/><text x="85" y="58" font-size="12" text-anchor="middle" font-weight="800">Discover</text></g>
-    <g id="sn-ok"><rect x="16" y="94" width="110" height="26" rx="6" fill="#dcf3e7" stroke="#2e8b57"/><text x="71" y="112" font-size="12" text-anchor="middle" font-weight="800">本物のOffer ✅</text></g>
-    <g id="sn-ng"><rect x="236" y="94" width="120" height="26" rx="6" fill="#fde2e2" stroke="#c2410c"/><text x="296" y="112" font-size="12" text-anchor="middle" font-weight="800">ニセのOffer ❌</text></g>
-    <text id="sn-bind" x="180" y="238" font-size="12" text-anchor="middle" font-family="monospace" font-weight="700" fill="#0f3d91"></text>
+    <text x="315" y="222" font-size="12" text-anchor="middle" font-weight="700" fill="#bf4a22">ニセのサーバー</text>
+    <path d="M210 128 L300 166" stroke="#2c2540" stroke-width="3"/>
+    <g font-size="12" fill="#bf4a22" font-weight="800"><text x="44" y="146">非信頼</text><text x="270" y="146">非信頼</text></g>
+    <g id="sn-disc"><rect x="40" y="40" width="90" height="26" rx="6" fill="#fff0c4" stroke="#e3a200"/><text x="85" y="58" font-size="12" text-anchor="middle" font-weight="800">Discover</text></g>
+    <g id="sn-ok"><rect x="16" y="94" width="110" height="26" rx="6" fill="#dcf1e9" stroke="#1b7a5c"/><text x="71" y="112" font-size="12" text-anchor="middle" font-weight="800">本物のOffer ✓</text></g>
+    <g id="sn-ng"><rect x="236" y="94" width="120" height="26" rx="6" fill="#fde6dd" stroke="#bf4a22"/><text x="296" y="112" font-size="12" text-anchor="middle" font-weight="800">ニセのOffer ✕</text></g>
+    <text id="sn-bind" x="180" y="238" font-size="12" text-anchor="middle" font-family="monospace" font-weight="700" fill="#6440b8"></text>
   </svg>
   </div>
 </div>
@@ -72,13 +76,13 @@
 <p>「ゲートウェイ（192.168.10.1）のMACアドレスは、<b>わたしのMAC</b>ですよ」とウソのARPを流されると、PCは通信をすべて悪い人に送ってしまいます（ARPスプーフィング）。DAIは、DHCPスヌーピングの<b>名簿（バインディングテーブル）と照らし合わせて</b>、名簿と合わないARPを捨てます。</p></div>
 <figure class="figure">
 <svg viewBox="0 0 360 150" role="img" aria-label="DAIが、ARPの中身のIPとMACの組をバインディングテーブルと比べ、合わないものを捨てる図" class="svg-text">
-  <rect x="4" y="8" width="352" height="46" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
-  <text x="14" y="26" font-size="12" font-weight="800" fill="#0f3d91">名簿（バインディングテーブル）</text>
+  <rect x="4" y="8" width="352" height="46" rx="8" fill="#f6f3fb" stroke="#a79fb8"/>
+  <text x="14" y="26" font-size="12" font-weight="800" fill="#6440b8">名簿（バインディングテーブル）</text>
   <text x="14" y="46" font-size="12" font-family="monospace">Gi0/7  192.168.10.33 = 00:50:79:66:68:33</text>
-  <rect x="4" y="64" width="352" height="36" rx="8" fill="#dcf3e7"/>
-  <text x="14" y="87" font-size="12" font-family="monospace">ARP（Gi0/7）: .33 は 68:33 です</text><text x="346" y="87" font-size="13" text-anchor="end" font-weight="800">✅ 通す</text>
-  <rect x="4" y="106" width="352" height="36" rx="8" fill="#fde2e2"/>
-  <text x="14" y="129" font-size="12" font-family="monospace">ARP（Gi0/7）: .1 は 68:33 です</text><text x="346" y="129" font-size="13" text-anchor="end" font-weight="800">❌ 捨てる</text>
+  <rect x="4" y="64" width="352" height="36" rx="8" fill="#dcf1e9"/>
+  <text x="14" y="87" font-size="12" font-family="monospace">ARP（Gi0/7）: .33 は 68:33 です</text><text x="346" y="87" font-size="13" text-anchor="end" font-weight="800">✓ 通す</text>
+  <rect x="4" y="106" width="352" height="36" rx="8" fill="#fde6dd"/>
+  <text x="14" y="129" font-size="12" font-family="monospace">ARP（Gi0/7）: .1 は 68:33 です</text><text x="346" y="129" font-size="13" text-anchor="end" font-weight="800">✕ 捨てる</text>
 </svg>
 <figcaption>図：DAI（ダイナミックARPインスペクション）のチェック</figcaption>
 </figure>
@@ -131,6 +135,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

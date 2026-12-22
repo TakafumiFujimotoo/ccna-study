@@ -90,7 +90,7 @@
     var pct = Math.round(c * 100 / n), sec = Math.round((Math.min(Date.now(), run.end) - run.start) / 1000);
     if (run.ans.length) Store.addMock({ t: Date.now(), n: n, c: c, by: by, sec: sec });
     run = null; saveRun();
-    var h = '<div class="card quiz-result"><div>' + (timeUp ? "時間切れです。ここまでの結果" : "結果") + '</div><div class="big">' + pct + "%</div><div>" + c + " / " + n + " 問正解・" + Math.round(sec / 60) + "分</div>" +
+    var h = '<div class="card quiz-result">' + Zupen.pen(pct >= PASS ? "happy" : "normal", 104) + '<div>' + (timeUp ? "時間切れです。ここまでの結果" : "結果") + '</div><div class="big">' + pct + "%</div><div>" + c + " / " + n + " 問正解・" + Math.round(sec / 60) + "分</div>" +
       "<p>" + (pct >= PASS ? "合格ライン（" + PASS + "%）に届きました。まちがえた問題だけ見直しましょう。" : "合格ラインの" + PASS + "%まで、あと" + (PASS - pct) + "ポイントです。下の低い分野から見直しましょう。") + "</p>" +
       '<div style="text-align:left;max-width:520px;margin:10px auto">' + Object.keys(WEIGHT).filter(function (d) { return by[d]; }).map(function (d) {
         var p = Math.round(by[d][0] * 100 / by[d][1]);
@@ -101,7 +101,7 @@
       var q = B[id]; if (!q) return "";
       var a = q.type === "single" ? q.choices[q.answer] : q.type === "multi" ? q.answer.map(function (i) { return q.choices[i]; }).join(" ／ ") : q.type === "order" ? q.choices.join(" → ") : q.answer[0];
       return '<div class="q-card"><div class="q-text">' + Quiz.fmt(q.q) + "</div>" + (q.pre ? '<pre class="q-pre">' + esc(q.pre) + "</pre>" : "") +
-        '<div class="q-feedback show ok"><div>正解：<b>' + Quiz.fmt(a) + "</b></div><div>" + Quiz.fmt(q.explain || "") + "</div>" + (q.ref ? '<div>📖 <a href="' + Quiz.refLink(q.ref) + '">レッスン ' + esc(q.ref) + " を読み直す</a></div>" : "") + "</div></div>";
+        '<div class="q-feedback show ok"><div>正解：<b>' + Quiz.fmt(a) + "</b></div><div>" + Quiz.fmt(q.explain || "") + "</div>" + (q.ref ? '<div class="fb-ref"><a href="' + Quiz.refLink(q.ref) + '">レッスン ' + esc(q.ref) + " を読み直す</a></div>" : "") + "</div></div>";
     }).join("");
     area.innerHTML = h; window.scrollTo(0, 0);
     document.getElementById("mk-again").addEventListener("click", menu);

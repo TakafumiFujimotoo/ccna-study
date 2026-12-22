@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1-8 はじめてのCLI（コマンド操作） | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="1-8">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-8</span><span class="badge">⏱ 約20分</span><span class="badge">CLIラボあり</span></div>
+<div class="lesson-meta"><span class="badge blue">第1章 ネットワークのはじまり</span><span class="badge">レッスン 1-8</span><span class="badge">約20分</span><span class="badge">CLIラボあり</span></div>
 <h1>1-8 はじめてのCLI（コマンド操作）</h1>
 
 <div class="goals">
@@ -47,23 +51,23 @@
 
 <figure class="figure">
 <svg viewBox="0 0 360 300" role="img" aria-label="CLIのモードの階段図" class="svg-text">
-  <defs><marker id="ah8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#e0533d"/></marker></defs>
-  <rect x="6" y="226" width="200" height="62" rx="10" fill="#e6ecf6" stroke="#1f3a6e" stroke-width="2"/>
+  <defs><marker id="ah8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#bf4a22"/></marker></defs>
+  <rect x="6" y="226" width="200" height="62" rx="10" fill="#e9e1fb" stroke="#2c2540" stroke-width="2"/>
   <text x="16" y="250" font-size="14" font-weight="700">ユーザーEXECモード</text>
-  <text x="16" y="276" font-size="16" font-family="monospace" fill="#1f3a6e" font-weight="700">Router&gt;</text>
-  <rect x="56" y="152" width="200" height="62" rx="10" fill="#fff4dc" stroke="#b7791f" stroke-width="2"/>
+  <text x="16" y="276" font-size="16" font-family="monospace" fill="#2c2540" font-weight="700">Router&gt;</text>
+  <rect x="56" y="152" width="200" height="62" rx="10" fill="#fff0c4" stroke="#7a5200" stroke-width="2"/>
   <text x="66" y="176" font-size="14" font-weight="700">特権EXECモード</text>
-  <text x="66" y="202" font-size="16" font-family="monospace" fill="#b7791f" font-weight="700">Router#</text>
-  <rect x="106" y="78" width="244" height="62" rx="10" fill="#fdeee6" stroke="#e0533d" stroke-width="2"/>
+  <text x="66" y="202" font-size="16" font-family="monospace" fill="#7a5200" font-weight="700">Router#</text>
+  <rect x="106" y="78" width="244" height="62" rx="10" fill="#fde6dd" stroke="#bf4a22" stroke-width="2"/>
   <text x="116" y="102" font-size="14" font-weight="700">グローバル設定モード</text>
-  <text x="116" y="128" font-size="16" font-family="monospace" fill="#c2410c" font-weight="700">Router(config)#</text>
-  <rect x="106" y="6" width="244" height="62" rx="10" fill="#e5f4ea" stroke="#2e8b57" stroke-width="2"/>
+  <text x="116" y="128" font-size="16" font-family="monospace" fill="#bf4a22" font-weight="700">Router(config)#</text>
+  <rect x="106" y="6" width="244" height="62" rx="10" fill="#dcf1e9" stroke="#1b7a5c" stroke-width="2"/>
   <text x="116" y="30" font-size="14" font-weight="700">インターフェース設定モード</text>
-  <text x="116" y="56" font-size="15" font-family="monospace" fill="#2e8b57" font-weight="700">Router(config-if)#</text>
-  <g font-size="13" font-family="monospace" fill="#c2410c" font-weight="700">
-    <path d="M30 224 V194 H52" fill="none" stroke="#e0533d" stroke-width="2" marker-end="url(#ah8)"/><text x="4" y="212">enable</text>
-    <path d="M80 150 V112 H102" fill="none" stroke="#e0533d" stroke-width="2" marker-end="url(#ah8)"/><text x="14" y="132">configure</text><text x="14" y="146">terminal</text>
-    <path d="M90 76 V40 H102" fill="none" stroke="#e0533d" stroke-width="2" marker-end="url(#ah8)"/><text x="4" y="54">interface</text><text x="4" y="68">Gi0/1</text>
+  <text x="116" y="56" font-size="15" font-family="monospace" fill="#1b7a5c" font-weight="700">Router(config-if)#</text>
+  <g font-size="13" font-family="monospace" fill="#bf4a22" font-weight="700">
+    <path d="M30 224 V194 H52" fill="none" stroke="#bf4a22" stroke-width="2" marker-end="url(#ah8)"/><text x="4" y="212">enable</text>
+    <path d="M80 150 V112 H102" fill="none" stroke="#bf4a22" stroke-width="2" marker-end="url(#ah8)"/><text x="14" y="132">configure</text><text x="14" y="146">terminal</text>
+    <path d="M90 76 V40 H102" fill="none" stroke="#bf4a22" stroke-width="2" marker-end="url(#ah8)"/><text x="4" y="54">interface</text><text x="4" y="68">Gi0/1</text>
   </g>
 </svg>
 <figcaption>図：モードは階段のように上っていきます。戻るときは <code>exit</code>（1段下りる）、<code>end</code>（特権EXECまで一気に戻る）、<code>disable</code>（特権→ユーザー）。</figcaption>
@@ -146,7 +150,7 @@
 
 <h2>ラボ：ルーターを操作してみよう</h2>
 
-<p>新品のルーターにコンソールでつないだところから始めます。指示に従って、コマンドを1つずつ入力してください。正しく入力すると次に進み、下の欄にコマンドの意味が表示されます。わからないときは「💡 ヒント」や「👀 答えを見る」を使ってOKです。</p>
+<p>新品のルーターにコンソールでつないだところから始めます。指示に従って、コマンドを1つずつ入力してください。正しく入力すると次に進み、下の欄にコマンドの意味が表示されます。わからないときは「ヒント」や「答えを見る」を使ってOKです。</p>
 
 <div id="cli-l18"></div>
 
@@ -178,6 +182,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

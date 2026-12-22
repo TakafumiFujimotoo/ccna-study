@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>7-5 HSRPとVRRP | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="7-5">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-5</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-5</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>7-5 HSRPとVRRP</h1>
 
 <div class="goals">
@@ -34,26 +38,26 @@
 </dl></div>
 
 <div class="anim" id="anim-fhrp">
-  <div class="anim-head">アニメーション：ゲートウェイが故障しても通信が続く</div>
+  <div class="anim-head">ゲートウェイが故障しても通信が続く</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 240" role="img" aria-label="R1がアクティブ、R2がスタンバイで、仮想IP 192.168.1.254 をPCがゲートウェイにしている。R1が故障するとR2がアクティブになり通信が続くアニメーション" class="svg-text">
-    <path d="M90 66 V96 H270 V66 M180 96 V130" stroke="#334155" stroke-width="3" fill="none"/>
-    <path id="fh-up1" d="M90 30 L150 8" stroke="#94a3b8" stroke-width="3"/>
-    <path d="M270 30 L210 8" stroke="#94a3b8" stroke-width="3"/>
+    <path d="M90 66 V96 H270 V66 M180 96 V130" stroke="#2c2540" stroke-width="3" fill="none"/>
+    <path id="fh-up1" d="M90 30 L150 8" stroke="#a79fb8" stroke-width="3"/>
+    <path d="M270 30 L210 8" stroke="#a79fb8" stroke-width="3"/>
     <use href="#ic-cloud" x="148" y="-6" width="64" height="34"/>
     <use href="#ic-router" x="62" y="28" width="56" height="40"/>
     <use href="#ic-router" x="242" y="28" width="56" height="40"/>
     <use href="#ic-switch" x="152" y="124" width="56" height="38"/>
     <use href="#ic-pc" x="84" y="180" width="44" height="32"/><use href="#ic-pc" x="232" y="180" width="44" height="32"/>
-    <path d="M160 160 L110 182 M200 160 L250 182" stroke="#334155" stroke-width="3"/>
+    <path d="M160 160 L110 182 M200 160 L250 182" stroke="#2c2540" stroke-width="3"/>
     <g font-size="13" font-weight="700"><text x="20" y="54">R1</text><text x="314" y="54">R2</text></g>
-    <g font-size="11" fill="#5b6475"><text x="4" y="86">.1 優先度110</text><text x="356" y="86" text-anchor="end">.2 優先度100</text></g>
-    <g id="fh-r1"><rect class="a-fill" x="56" y="104" width="68" height="20" rx="10" fill="#2e8b57"/><text x="90" y="118" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">Active</text></g>
-    <g id="fh-r2"><rect class="a-fill" x="236" y="104" width="68" height="20" rx="10" fill="#94a3b8"/><text x="270" y="118" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">Standby</text></g>
-    <rect x="70" y="218" width="220" height="20" rx="6" fill="#fff4dc" stroke="#f0c060"/>
+    <g font-size="11" fill="#665e7a"><text x="4" y="86">.1 優先度110</text><text x="356" y="86" text-anchor="end">.2 優先度100</text></g>
+    <g id="fh-r1"><rect class="a-fill" x="56" y="104" width="68" height="20" rx="10" fill="#1b7a5c"/><text x="90" y="118" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">Active</text></g>
+    <g id="fh-r2"><rect class="a-fill" x="236" y="104" width="68" height="20" rx="10" fill="#a79fb8"/><text x="270" y="118" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">Standby</text></g>
+    <rect x="70" y="218" width="220" height="20" rx="6" fill="#fff0c4" stroke="#e3a200"/>
     <text x="180" y="232" font-size="12" text-anchor="middle" font-weight="700">PCのGW：仮想IP 192.168.1.254</text>
-    <g id="fh-x"><text x="90" y="56" font-size="40" font-weight="900" text-anchor="middle" fill="#e0533d">✕</text></g>
-    <g id="fh-pkt"><circle cx="106" cy="178" r="8" fill="#e0533d"/></g>
+    <g id="fh-x"><text x="90" y="56" font-size="40" font-weight="900" text-anchor="middle" fill="#bf4a22">✕</text></g>
+    <g id="fh-pkt"><circle cx="106" cy="178" r="8" fill="#bf4a22"/></g>
   </svg>
   </div>
 </div>
@@ -127,6 +131,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>
@@ -139,7 +145,7 @@
   var act = function (t, c) { return { text: t, fill: c }; };
   Anim.mount("anim-fhrp", {
     wait: 2700,
-    init: { "fh-x": hide, "fh-pkt": { show: true, x: 0, y: 0 }, "fh-r1": act("Active", "#2e8b57"), "fh-r2": act("Standby", "#94a3b8") },
+    init: { "fh-x": hide, "fh-pkt": { show: true, x: 0, y: 0 }, "fh-r1": act("Active", "#1b7a5c"), "fh-r2": act("Standby", "#a79fb8") },
     steps: [
       { cap: "R1（優先度110）とR2（優先度100）でHSRPのグループを作りました。PCのデフォルトゲートウェイは、どちらのルーターでもない<b>仮想IP 192.168.1.254</b>です。優先度の大きいR1が<b>アクティブ</b>です。" },
       { cap: "PCが外へ送るパケットは、仮想IP（仮想MAC）あて。それを受け取って転送するのは<b>アクティブのR1</b>です。",
@@ -147,7 +153,7 @@
       { cap: "R1とR2は、Helloを3秒ごとに送り合って、相手が元気か確かめています。…あっ、R1が故障しました！",
         set: { "fh-pkt": { show: false, x: 0, y: 0 }, "fh-x": { show: true, hl: true } } },
       { cap: "R2は、R1からのHelloが10秒（Hold）届かなかったので、自分が<b>アクティブ</b>になりました。仮想IPと仮想MACを引き継ぎます。",
-        set: { "fh-x": on, "fh-r1": act("Down", "#e0533d"), "fh-r2": act("Active", "#2e8b57") } },
+        set: { "fh-x": on, "fh-r1": act("Down", "#bf4a22"), "fh-r2": act("Active", "#1b7a5c") } },
       { cap: "PCは何も設定を変えずに、同じ仮想IPあてに送るだけ。今度はR2が転送します。<b>PCは故障に気づかない</b>まま、通信が続きます！",
         set: { "fh-pkt": { show: true, x: 150, y: -60 } } }
     ]

@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>11-4 Packet Tracer演習：壊れた構成を直す | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="11-4">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第11章 障害対応と総仕上げ</span><span class="badge">レッスン 11-4</span><span class="badge">⏱ 約45分</span><span class="badge">Packet Tracer演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第11章 障害対応と総仕上げ</span><span class="badge">レッスン 11-4</span><span class="badge">約45分</span><span class="badge">Packet Tracer演習</span></div>
 <h1>11-4 Packet Tracer演習：壊れた構成を直す</h1>
 <div class="goals">
   <h2>この演習のゴール</h2>
@@ -21,17 +25,17 @@
 
 <div class="talk"><p>下の設定を、そのまま貼り付けてください。<b>間違いが5つ</b>入っています。症状が書かれたチケットを1枚ずつ解決していきましょう。答えはすぐに開かず、まず10分考えてみてください。</p></div>
 <div class="box caution"><span class="box-label">この演習の前に</span>
-<p>パソコンに Packet Tracer が必要です。まだの人は「<a href="../../guide/packet-tracer.html">🧪 Packet Tracerの準備</a>」を見てください。</p></div>
+<p>パソコンに Packet Tracer が必要です。まだの人は「<a href="../../guide/packet-tracer.html">Packet Tracerの準備</a>」を見てください。</p></div>
 
 <h2>構成図</h2>
 <figure class="figure">
 <svg viewBox="0 0 360 200" role="img" aria-label="PC1とPC2がSW1につながり、SW1はR1、R1はR2、R2はサーバーにつながる構成図" class="svg-text">
-  <path d="M42 150L74 104M112 150L88 104M106 86H146M202 86H238M294 86H308" stroke="#334155" stroke-width="3"/>
+  <path d="M42 150L74 104M112 150L88 104M106 86H146M202 86H238M294 86H308" stroke="#2c2540" stroke-width="3"/>
   <use href="#ic-switch" x="56" y="66" width="52" height="38"/><use href="#ic-router" x="146" y="66" width="56" height="40"/><use href="#ic-router" x="238" y="66" width="56" height="40"/>
   <use href="#ic-server" x="308" y="64" width="44" height="42"/><use href="#ic-pc" x="18" y="148" width="44" height="32"/><use href="#ic-pc" x="96" y="148" width="44" height="32"/>
   <g font-size="12" font-weight="700" text-anchor="middle"><text x="82" y="60">SW1</text><text x="174" y="60">R1</text><text x="266" y="60">R2</text><text x="330" y="60">SV</text><text x="40" y="195">PC1</text><text x="118" y="195">PC2</text></g>
-  <g font-size="11" fill="#c2410c"><text x="22" y="132" text-anchor="middle">Fa0/1</text><text x="126" y="132" text-anchor="middle">Fa0/2</text><text x="112" y="80">G0/1</text><text x="146" y="122" text-anchor="middle">G0/0</text><text x="206" y="122" text-anchor="middle">G0/1</text><text x="244" y="136" text-anchor="middle">G0/1</text><text x="298" y="122" text-anchor="middle">G0/0</text></g>
-  <g font-size="11" fill="#0f3d91" text-anchor="middle"><text x="220" y="36">10.0.12.0/30</text><text x="312" y="150">192.168.30.0/24</text><text x="80" y="20">VLAN 10：192.168.10.0/24</text><text x="80" y="36">VLAN 20：192.168.20.0/24</text></g>
+  <g font-size="11" fill="#bf4a22"><text x="22" y="132" text-anchor="middle">Fa0/1</text><text x="126" y="132" text-anchor="middle">Fa0/2</text><text x="112" y="80">G0/1</text><text x="146" y="122" text-anchor="middle">G0/0</text><text x="206" y="122" text-anchor="middle">G0/1</text><text x="244" y="136" text-anchor="middle">G0/1</text><text x="298" y="122" text-anchor="middle">G0/0</text></g>
+  <g font-size="11" fill="#6440b8" text-anchor="middle"><text x="220" y="36">10.0.12.0/30</text><text x="312" y="150">192.168.30.0/24</text><text x="80" y="20">VLAN 10：192.168.10.0/24</text><text x="80" y="36">VLAN 20：192.168.20.0/24</text></g>
 </svg>
 <figcaption>図：正しく動けば、PC1とPC2の両方からサーバー（SV）に ping できる</figcaption>
 </figure>
@@ -122,8 +126,8 @@
 <ol class="pt-steps">
   <li><h3>チケット1：PC1が、自分のネットワークから外に出られない</h3>
     <p><b>症状</b>：PC1は 192.168.10.x を受け取り、<code>ping 192.168.10.1</code> は成功する。でも <code>ping 10.0.12.1</code> は失敗する。</p>
-    <details><summary>💡 ヒント</summary><p>PC1で <code>ipconfig</code> を打ち、Default Gateway を構成図と比べます。</p></details>
-    <details><summary>✅ 原因と直し方</summary><p>DHCPで配るデフォルトゲートウェイが <b>192.168.10.254</b> になっていました。R1の正しいアドレスは 192.168.10.1 です。直したあと、PC1で <code>ipconfig /renew</code> を打ちます。</p>
+    <details class="plain-d"><summary>ヒント</summary><p>PC1で <code>ipconfig</code> を打ち、Default Gateway を構成図と比べます。</p></details>
+    <details class="plain-d"><summary>原因と直し方</summary><p>DHCPで配るデフォルトゲートウェイが <b>192.168.10.254</b> になっていました。R1の正しいアドレスは 192.168.10.1 です。直したあと、PC1で <code>ipconfig /renew</code> を打ちます。</p>
 <div class="pt-code"><div class="pt-dev">R1 の CLI</div>
   <div class="pt-line"><code><span class="pr">R1(config)#</span>ip dhcp pool LAN10</code><span>まちがえているプールに入る</span></div>
   <div class="pt-line"><code><span class="pr">R1(dhcp-config)#</span>default-router 192.168.10.1</code><span>正しいゲートウェイに書き換える</span></div>
@@ -131,8 +135,8 @@
     </details></li>
   <li><h3>チケット2：PC2が、営業部のアドレスになっている</h3>
     <p><b>症状</b>：PC2は開発部（VLAN 20）なのに、<code>192.168.10.x</code> を受け取っている。</p>
-    <details><summary>💡 ヒント</summary><p>SW1で <code>show vlan brief</code> を打ち、Fa0/2 がどのVLANにいるかを見ます。</p></details>
-    <details><summary>✅ 原因と直し方</summary><p>Fa0/2 が <b>VLAN 10</b> に入っていました。VLAN 20 に直します。</p>
+    <details class="plain-d"><summary>ヒント</summary><p>SW1で <code>show vlan brief</code> を打ち、Fa0/2 がどのVLANにいるかを見ます。</p></details>
+    <details class="plain-d"><summary>原因と直し方</summary><p>Fa0/2 が <b>VLAN 10</b> に入っていました。VLAN 20 に直します。</p>
 <div class="pt-code"><div class="pt-dev">SW1 の CLI</div>
   <div class="pt-line"><code><span class="pr">SW1(config)#</span>interface FastEthernet0/2</code><span></span></div>
   <div class="pt-line"><code><span class="pr">SW1(config-if)#</span>switchport access vlan 20</code><span>PC2のポートをVLAN 20へ</span></div>
@@ -140,8 +144,8 @@
     </details></li>
   <li><h3>チケット3：今度は、PC2がアドレスをもらえない</h3>
     <p><b>症状</b>：チケット2を直したら、PC2が <code>169.254.x.x</code> になった。PC1は正常。</p>
-    <details><summary>💡 ヒント</summary><p>VLAN 20 だけの問題です。SW1とR1の間を、VLAN 20 が通れるかを <code>show interfaces trunk</code> で見ます。</p></details>
-    <details><summary>✅ 原因と直し方</summary><p>トランクで許可しているのが <b>VLAN 10だけ</b>でした。VLAN 20 を<b>追加</b>します。直したら、PC2で <code>ipconfig /renew</code> を打ちます。</p>
+    <details class="plain-d"><summary>ヒント</summary><p>VLAN 20 だけの問題です。SW1とR1の間を、VLAN 20 が通れるかを <code>show interfaces trunk</code> で見ます。</p></details>
+    <details class="plain-d"><summary>原因と直し方</summary><p>トランクで許可しているのが <b>VLAN 10だけ</b>でした。VLAN 20 を<b>追加</b>します。直したら、PC2で <code>ipconfig /renew</code> を打ちます。</p>
 <div class="pt-code"><div class="pt-dev">SW1 の CLI</div>
   <div class="pt-line"><code><span class="pr">SW1(config)#</span>interface GigabitEthernet0/1</code><span></span></div>
   <div class="pt-line"><code><span class="pr">SW1(config-if)#</span>switchport trunk allowed vlan add 20</code><span>add を忘れるとVLAN 10が止まる</span></div>
@@ -149,8 +153,8 @@
     </details></li>
   <li><h3>チケット4：R1に、サーバー側のルートがない</h3>
     <p><b>症状</b>：R1の <code>show ip route</code> に 192.168.30.0/24 がなく、<code>show ip ospf neighbor</code> も空。<code>ping 10.0.12.2</code> は成功する。</p>
-    <details><summary>💡 ヒント</summary><p>隣までの通信はできるので、OSPFの設定の違いです。両方で <code>show ip protocols</code> か <code>show running-config</code> を見比べます。</p></details>
-    <details><summary>✅ 原因と直し方</summary><p>R2の 10.0.12.0 が <b>エリア1</b> になっていました。両端のエリアが違うと、ネイバーになれません。</p>
+    <details class="plain-d"><summary>ヒント</summary><p>隣までの通信はできるので、OSPFの設定の違いです。両方で <code>show ip protocols</code> か <code>show running-config</code> を見比べます。</p></details>
+    <details class="plain-d"><summary>原因と直し方</summary><p>R2の 10.0.12.0 が <b>エリア1</b> になっていました。両端のエリアが違うと、ネイバーになれません。</p>
 <div class="pt-code"><div class="pt-dev">R2 の CLI</div>
   <div class="pt-line"><code><span class="pr">R2(config)#</span>router ospf 1</code><span></span></div>
   <div class="pt-line"><code><span class="pr">R2(config-router)#</span>no network 10.0.12.0 0.0.0.3 area 1</code><span>間違った行を消す</span></div>
@@ -159,8 +163,8 @@
     </details></li>
   <li><h3>チケット5：ネイバーはできたのに、まだサーバーに届かない</h3>
     <p><b>症状</b>：R1のネイバーは FULL。それでも 192.168.30.0/24 のルートが出てこない。</p>
-    <details><summary>💡 ヒント</summary><p>R2で <code>show ip interface brief</code> を打ち、サーバー側のポートの状態を見ます。</p></details>
-    <details><summary>✅ 原因と直し方</summary><p>R2の G0/0 が <b>administratively down</b> でした。止まっているポートのネットワークは、OSPFでも知らされません。</p>
+    <details class="plain-d"><summary>ヒント</summary><p>R2で <code>show ip interface brief</code> を打ち、サーバー側のポートの状態を見ます。</p></details>
+    <details class="plain-d"><summary>原因と直し方</summary><p>R2の G0/0 が <b>administratively down</b> でした。止まっているポートのネットワークは、OSPFでも知らされません。</p>
 <div class="pt-code"><div class="pt-dev">R2 の CLI</div>
   <div class="pt-line"><code><span class="pr">R2(config)#</span>interface GigabitEthernet0/0</code><span></span></div>
   <div class="pt-line"><code><span class="pr">R2(config-if)#</span>no shutdown</code><span>ポートを起動する</span></div>
@@ -188,6 +192,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

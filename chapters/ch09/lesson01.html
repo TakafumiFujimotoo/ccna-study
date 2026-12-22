@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>9-1 ユーザー認証とAAA（TACACS+/RADIUS） | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="9-1">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-1</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-1</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>9-1 ユーザー認証とAAA（TACACS+/RADIUS）</h1>
 
 <div class="goals">
@@ -57,16 +61,16 @@
 <h2>AAAサーバーで一括管理する</h2>
 <figure class="figure">
 <svg viewBox="0 0 360 180" role="img" aria-label="管理者がルーターにログインすると、ルーターがAAAサーバーに本人確認を問い合わせる図" class="svg-text">
-  <defs><marker id="arr91" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker></defs>
+  <defs><marker id="arr91" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2c2540"/></marker></defs>
   <use href="#ic-laptop" x="10" y="60" width="56" height="40"/>
   <use href="#ic-router" x="150" y="58" width="60" height="42"/>
   <use href="#ic-server" x="290" y="54" width="56" height="50"/>
   <g font-size="13" font-weight="700" text-anchor="middle"><text x="38" y="118">管理者</text><text x="180" y="118">ルーター</text><text x="318" y="118">AAAサーバー</text></g>
-  <path d="M70 70 H146" stroke="#334155" stroke-width="2" marker-end="url(#arr91)"/><text x="108" y="62" font-size="11" text-anchor="middle">① ログイン</text>
-  <path d="M214 70 H286" stroke="#334155" stroke-width="2" marker-end="url(#arr91)"/><text x="250" y="62" font-size="11" text-anchor="middle">② この人いい？</text>
-  <path d="M286 92 H214" stroke="#2e8b57" stroke-width="2" marker-end="url(#arr91)"/><text x="250" y="106" font-size="11" text-anchor="middle" fill="#2e8b57">③ OK・権限15</text>
-  <text x="180" y="150" font-size="12" text-anchor="middle" fill="#5b6475">名簿はAAAサーバーに1つ。機器が100台でも変更は1か所</text>
-  <text x="180" y="170" font-size="12" text-anchor="middle" fill="#5b6475">サーバーが止まったときの予備に、ローカルユーザーも用意</text>
+  <path d="M70 70 H146" stroke="#2c2540" stroke-width="2" marker-end="url(#arr91)"/><text x="108" y="62" font-size="11" text-anchor="middle">① ログイン</text>
+  <path d="M214 70 H286" stroke="#2c2540" stroke-width="2" marker-end="url(#arr91)"/><text x="250" y="62" font-size="11" text-anchor="middle">② この人いい？</text>
+  <path d="M286 92 H214" stroke="#1b7a5c" stroke-width="2" marker-end="url(#arr91)"/><text x="250" y="106" font-size="11" text-anchor="middle" fill="#1b7a5c">③ OK・権限15</text>
+  <text x="180" y="150" font-size="12" text-anchor="middle" fill="#665e7a">名簿はAAAサーバーに1つ。機器が100台でも変更は1か所</text>
+  <text x="180" y="170" font-size="12" text-anchor="middle" fill="#665e7a">サーバーが止まったときの予備に、ローカルユーザーも用意</text>
 </svg>
 <figcaption>図：AAAサーバーで本人確認をする</figcaption>
 </figure>
@@ -119,6 +123,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

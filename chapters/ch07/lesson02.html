@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>7-2 ネイバーと隣接関係 | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="7-2">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-2</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-2</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>7-2 ネイバーと隣接関係</h1>
 
 <div class="goals">
@@ -35,21 +39,21 @@
 
 <h2>ネイバーになるまで</h2>
 <div class="anim" id="anim-nbr">
-  <div class="anim-head">アニメーション：あいさつから地図の交換まで</div>
+  <div class="anim-head">あいさつから地図の交換まで</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 200" role="img" aria-label="R1とR2がHelloを交換し、Init、2-Way、地図の交換を経てFullになるアニメーション" class="svg-text">
-    <path d="M90 80 H270" stroke="#334155" stroke-width="3"/>
+    <path d="M90 80 H270" stroke="#2c2540" stroke-width="3"/>
     <use href="#ic-router" x="34" y="60" width="56" height="40"/>
     <use href="#ic-router" x="270" y="60" width="56" height="40"/>
     <g font-size="14" font-weight="700" text-anchor="middle"><text x="62" y="50">R1</text><text x="298" y="50">R2</text></g>
     <g font-size="13" font-weight="800" text-anchor="middle">
-      <rect x="12" y="112" width="100" height="26" rx="13" fill="#e6ecf6"/><text id="nb-s1" x="62" y="130">Down</text>
-      <rect x="248" y="112" width="100" height="26" rx="13" fill="#e6ecf6"/><text id="nb-s2" x="298" y="130">Down</text>
+      <rect x="12" y="112" width="100" height="26" rx="13" fill="#e9e1fb"/><text id="nb-s1" x="62" y="130">Down</text>
+      <rect x="248" y="112" width="100" height="26" rx="13" fill="#e9e1fb"/><text id="nb-s2" x="298" y="130">Down</text>
     </g>
-    <g id="nb-h1"><rect x="96" y="56" width="74" height="22" rx="5" fill="#fff1cc" stroke="#d4a017"/><text x="133" y="72" font-size="12" text-anchor="middle" font-weight="700">Hello</text></g>
-    <g id="nb-h2"><rect x="190" y="84" width="74" height="22" rx="5" fill="#dbeafe" stroke="#1e88c8"/><text x="227" y="100" font-size="12" text-anchor="middle" font-weight="700">Hello</text></g>
-    <g id="nb-db"><text x="180" y="72" font-size="18" text-anchor="middle">🗺️ ⇄ 🗺️</text></g>
-    <text id="nb-msg" x="180" y="176" font-size="13" text-anchor="middle" font-weight="700" fill="#0f3d91"></text>
+    <g id="nb-h1"><rect x="96" y="56" width="74" height="22" rx="5" fill="#fff0c4" stroke="#e3a200"/><text x="133" y="72" font-size="12" text-anchor="middle" font-weight="700">Hello</text></g>
+    <g id="nb-h2"><rect x="190" y="84" width="74" height="22" rx="5" fill="#e9e1fb" stroke="#8a70d6"/><text x="227" y="100" font-size="12" text-anchor="middle" font-weight="700">Hello</text></g>
+    <g id="nb-db"><text x="180" y="72" font-size="18" text-anchor="middle">地図 ⇄ 地図</text></g>
+    <text id="nb-msg" x="180" y="176" font-size="13" text-anchor="middle" font-weight="700" fill="#6440b8"></text>
   </svg>
   </div>
 </div>
@@ -137,6 +141,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3-3 無線LANの基礎（帯域とチャネル） | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="3-3">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-3</span><span class="badge">⏱ 約20分</span></div>
+<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-3</span><span class="badge">約20分</span></div>
 <h1>3-3 無線LANの基礎（帯域とチャネル）</h1>
 
 <div class="goals">
@@ -73,23 +77,23 @@
 
 <figure class="figure">
 <svg viewBox="0 0 360 170" role="img" aria-label="2.4GHz帯のチャネル1から11の電波の山が重なり合い、1・6・11だけが重ならないことを示す図" class="svg-text">
-  <g fill="none" stroke="#cbd5e1" stroke-width="2">
+  <g fill="none" stroke="#cfc8de" stroke-width="2">
     <path d="M-15 120 Q49 10 113 120"/><path d="M14 120 Q78 10 142 120"/><path d="M43 120 Q107 10 171 120"/>
     <path d="M72 120 Q136 10 200 120"/><path d="M130 120 Q194 10 258 120"/><path d="M159 120 Q223 10 287 120"/>
     <path d="M188 120 Q252 10 316 120"/><path d="M217 120 Q281 10 345 120"/>
   </g>
   <g fill-opacity=".25" stroke-width="3">
-    <path d="M-44 120 Q20 10 84 120 Z" fill="#e0533d" stroke="#e0533d"/>
-    <path d="M101 120 Q165 10 229 120 Z" fill="#2e9e6b" stroke="#2e9e6b"/>
-    <path d="M246 120 Q310 10 374 120 Z" fill="#1e88c8" stroke="#1e88c8"/>
+    <path d="M-44 120 Q20 10 84 120 Z" fill="#bf4a22" stroke="#bf4a22"/>
+    <path d="M101 120 Q165 10 229 120 Z" fill="#1b7a5c" stroke="#1b7a5c"/>
+    <path d="M246 120 Q310 10 374 120 Z" fill="#8a70d6" stroke="#8a70d6"/>
   </g>
-  <line x1="0" y1="120" x2="360" y2="120" stroke="#334155" stroke-width="2"/>
+  <line x1="0" y1="120" x2="360" y2="120" stroke="#2c2540" stroke-width="2"/>
   <g font-size="13" text-anchor="middle">
-    <text x="20" y="138">1</text><text x="49" y="138" fill="#94a3b8">2</text><text x="78" y="138" fill="#94a3b8">3</text><text x="107" y="138" fill="#94a3b8">4</text><text x="136" y="138" fill="#94a3b8">5</text>
-    <text x="165" y="138">6</text><text x="194" y="138" fill="#94a3b8">7</text><text x="223" y="138" fill="#94a3b8">8</text><text x="252" y="138" fill="#94a3b8">9</text><text x="281" y="138" fill="#94a3b8">10</text><text x="310" y="138">11</text>
+    <text x="20" y="138">1</text><text x="49" y="138" fill="#a79fb8">2</text><text x="78" y="138" fill="#a79fb8">3</text><text x="107" y="138" fill="#a79fb8">4</text><text x="136" y="138" fill="#a79fb8">5</text>
+    <text x="165" y="138">6</text><text x="194" y="138" fill="#a79fb8">7</text><text x="223" y="138" fill="#a79fb8">8</text><text x="252" y="138" fill="#a79fb8">9</text><text x="281" y="138" fill="#a79fb8">10</text><text x="310" y="138">11</text>
   </g>
-  <g font-size="15" font-weight="800" text-anchor="middle"><text x="20" y="60" fill="#e0533d">1</text><text x="165" y="60" fill="#2e9e6b">6</text><text x="310" y="60" fill="#1e88c8">11</text></g>
-  <text x="180" y="162" font-size="13" text-anchor="middle" fill="#5b6475">チャネル番号（色付きの3つは互いに重ならない）</text>
+  <g font-size="15" font-weight="800" text-anchor="middle"><text x="20" y="60" fill="#bf4a22">1</text><text x="165" y="60" fill="#1b7a5c">6</text><text x="310" y="60" fill="#8a70d6">11</text></g>
+  <text x="180" y="162" font-size="13" text-anchor="middle" fill="#665e7a">チャネル番号（色付きの3つは互いに重ならない）</text>
 </svg>
 <figcaption>図：2.4GHz帯では 1・6・11 を使う</figcaption>
 </figure>
@@ -113,17 +117,17 @@
 
 <figure class="figure">
 <svg viewBox="0 0 360 190" role="img" aria-label="同じSSIDの2台のAPがそれぞれチャネル1とチャネル6を使い、少し重なるエリアを作ってESSを構成している図" class="svg-text">
-  <circle cx="110" cy="100" r="84" fill="#e0533d" fill-opacity=".12" stroke="#e0533d" stroke-width="2"/>
-  <circle cx="250" cy="100" r="84" fill="#2e9e6b" fill-opacity=".12" stroke="#2e9e6b" stroke-width="2"/>
+  <circle cx="110" cy="100" r="84" fill="#bf4a22" fill-opacity=".12" stroke="#bf4a22" stroke-width="2"/>
+  <circle cx="250" cy="100" r="84" fill="#1b7a5c" fill-opacity=".12" stroke="#1b7a5c" stroke-width="2"/>
   <use href="#ic-ap" x="78" y="62" width="64" height="44"/>
   <use href="#ic-ap" x="218" y="62" width="64" height="44"/>
   <g font-size="13" text-anchor="middle" font-weight="700">
-    <text x="110" y="124">AP1</text><text x="110" y="142" fill="#e0533d">ch 1</text>
-    <text x="250" y="124">AP2</text><text x="250" y="142" fill="#2e9e6b">ch 6</text>
-    <text x="180" y="24" fill="#1f3a6e">SSID：Office-WiFi（ESS）</text>
+    <text x="110" y="124">AP1</text><text x="110" y="142" fill="#bf4a22">ch 1</text>
+    <text x="250" y="124">AP2</text><text x="250" y="142" fill="#1b7a5c">ch 6</text>
+    <text x="180" y="24" fill="#2c2540">SSID：Office-WiFi（ESS）</text>
   </g>
   <use href="#ic-phone" x="160" y="146" width="40" height="28"/>
-  <text x="180" y="188" font-size="12" text-anchor="middle" fill="#5b6475">移動してもAPを乗り換えて通信を続ける（ローミング）</text>
+  <text x="180" y="188" font-size="12" text-anchor="middle" fill="#665e7a">移動してもAPを乗り換えて通信を続ける（ローミング）</text>
 </svg>
 <figcaption>図：同じSSID・違うチャネルのAPでESSを作る（重なりは10〜20%が目安）</figcaption>
 </figure>
@@ -191,6 +195,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

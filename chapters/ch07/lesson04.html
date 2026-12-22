@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>7-4 OSPFv3（IPv6用） | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="7-4">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-4</span><span class="badge">⏱ 約15分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-4</span><span class="badge">約15分</span><span class="badge">CLI演習</span></div>
 <h1>7-4 OSPFv3（IPv6用）</h1>
 
 <div class="goals">
@@ -45,20 +49,20 @@
 <h2>設定の流れ</h2>
 <figure class="figure">
 <svg viewBox="0 0 360 200" role="img" aria-label="OSPFv3の設定の流れ。1 ipv6 unicast-routing、2 ipv6 router ospf 1 と router-id、3 各インターフェースで ipv6 ospf 1 area 0" class="svg-text">
-  <defs><marker id="arr74" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker></defs>
+  <defs><marker id="arr74" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2c2540"/></marker></defs>
   <g font-size="14">
-    <rect x="10" y="8" width="340" height="46" rx="10" fill="#e6ecf6"/>
+    <rect x="10" y="8" width="340" height="46" rx="10" fill="#e9e1fb"/>
     <text x="22" y="28" font-weight="800">① IPv6ルーティングを有効に</text>
-    <text x="22" y="46" font-family="monospace" font-size="13" fill="#0f3d91">ipv6 unicast-routing</text>
-    <path d="M180 54 V68" stroke="#334155" stroke-width="2" marker-end="url(#arr74)"/>
-    <rect x="10" y="72" width="340" height="56" rx="10" fill="#e6ecf6"/>
+    <text x="22" y="46" font-family="monospace" font-size="13" fill="#6440b8">ipv6 unicast-routing</text>
+    <path d="M180 54 V68" stroke="#2c2540" stroke-width="2" marker-end="url(#arr74)"/>
+    <rect x="10" y="72" width="340" height="56" rx="10" fill="#e9e1fb"/>
     <text x="22" y="92" font-weight="800">② プロセスを作り、ルーターIDを決める</text>
-    <text x="22" y="110" font-family="monospace" font-size="13" fill="#0f3d91">ipv6 router ospf 1</text>
-    <text x="22" y="124" font-family="monospace" font-size="13" fill="#0f3d91"> router-id 1.1.1.1</text>
-    <path d="M180 128 V142" stroke="#334155" stroke-width="2" marker-end="url(#arr74)"/>
-    <rect x="10" y="146" width="340" height="46" rx="10" fill="#dcf3e7"/>
+    <text x="22" y="110" font-family="monospace" font-size="13" fill="#6440b8">ipv6 router ospf 1</text>
+    <text x="22" y="124" font-family="monospace" font-size="13" fill="#6440b8"> router-id 1.1.1.1</text>
+    <path d="M180 128 V142" stroke="#2c2540" stroke-width="2" marker-end="url(#arr74)"/>
+    <rect x="10" y="146" width="340" height="46" rx="10" fill="#dcf1e9"/>
     <text x="22" y="166" font-weight="800">③ 使うインターフェースごとに有効に</text>
-    <text x="22" y="184" font-family="monospace" font-size="13" fill="#2e8b57">ipv6 ospf 1 area 0</text>
+    <text x="22" y="184" font-family="monospace" font-size="13" fill="#1b7a5c">ipv6 ospf 1 area 0</text>
   </g>
 </svg>
 <figcaption>図：OSPFv3の設定は3ステップ</figcaption>
@@ -110,6 +114,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

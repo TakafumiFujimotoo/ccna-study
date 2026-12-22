@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>4-4 EtherChannelとLACP | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="4-4">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第4章 スイッチをつなぐ</span><span class="badge">レッスン 4-4</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第4章 スイッチをつなぐ</span><span class="badge">レッスン 4-4</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>4-4 EtherChannelとLACP</h1>
 
 <div class="goals">
@@ -44,10 +48,10 @@
   <use href="#ic-switch" x="10" y="54" width="64" height="44"/>
   <use href="#ic-switch" x="286" y="54" width="64" height="44"/>
   <g font-size="14" font-weight="700" text-anchor="middle"><text x="42" y="46">SW1</text><text x="318" y="46">SW2</text></g>
-  <rect x="96" y="52" width="168" height="48" rx="24" fill="#1e88c8" fill-opacity=".15" stroke="#1e88c8" stroke-width="2"/>
-  <g stroke="#1f3a6e" stroke-width="3"><line x1="74" y1="62" x2="286" y2="62"/><line x1="74" y1="72" x2="286" y2="72"/><line x1="74" y1="82" x2="286" y2="82"/><line x1="74" y1="92" x2="286" y2="92"/></g>
-  <text x="180" y="124" font-size="14" text-anchor="middle" font-weight="800" fill="#0b5a8a">Port-channel 1（1Gbps×4 ＝ 4Gbps分）</text>
-  <text x="180" y="148" font-size="13" text-anchor="middle" fill="#5b6475">STPからは「1本のリンク」に見える</text>
+  <rect x="96" y="52" width="168" height="48" rx="24" fill="#8a70d6" fill-opacity=".15" stroke="#8a70d6" stroke-width="2"/>
+  <g stroke="#2c2540" stroke-width="3"><line x1="74" y1="62" x2="286" y2="62"/><line x1="74" y1="72" x2="286" y2="72"/><line x1="74" y1="82" x2="286" y2="82"/><line x1="74" y1="92" x2="286" y2="92"/></g>
+  <text x="180" y="124" font-size="14" text-anchor="middle" font-weight="800" fill="#6440b8">Port-channel 1（1Gbps×4 ＝ 4Gbps分）</text>
+  <text x="180" y="148" font-size="13" text-anchor="middle" fill="#665e7a">STPからは「1本のリンク」に見える</text>
 </svg>
 <figcaption>図：4本のリンクを1本に束ねる</figcaption>
 </figure>
@@ -82,9 +86,9 @@
 <div class="table-wrap">
 <table style="text-align:center">
   <tr><th>SW1 ＼ SW2</th><th>active</th><th>passive</th><th>on</th></tr>
-  <tr><th>active</th><td>⭕ まとまる</td><td>⭕ まとまる</td><td>✕</td></tr>
-  <tr><th>passive</th><td>⭕ まとまる</td><td><b>✕ どちらも誘わない</b></td><td>✕</td></tr>
-  <tr><th>on</th><td>✕</td><td>✕</td><td>⭕（交渉なし）</td></tr>
+  <tr><th>active</th><td>○ まとまる</td><td>○ まとまる</td><td>✕</td></tr>
+  <tr><th>passive</th><td>○ まとまる</td><td><b>✕ どちらも誘わない</b></td><td>✕</td></tr>
+  <tr><th>on</th><td>✕</td><td>✕</td><td>○（交渉なし）</td></tr>
 </table>
 </div>
 
@@ -125,6 +129,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

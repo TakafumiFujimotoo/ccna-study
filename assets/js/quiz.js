@@ -19,6 +19,7 @@
    ========================================================= */
 (function () {
   "use strict";
+  var ic = function (n) { return Zupen.icon(n); };
   var esc = function (s) { return window.App ? App.esc(s) : String(s); };
 
   function bank() { return window.QUIZ_BANK || []; }
@@ -63,9 +64,9 @@
       h += '<input class="q-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(q.placeholder || "ここに入力") + '">';
     }
     h += '<div class="q-actions"><button type="button" class="btn primary q-check">' + (opts.exam ? "回答して次へ" : "答え合わせ") + "</button>" +
-      (q.hint && !opts.exam ? '<button type="button" class="btn small q-hintbtn">💡 ヒント</button>' : "") +
+      (q.hint && !opts.exam ? '<button type="button" class="btn small q-hintbtn">' + ic("hint") + 'ヒント</button>' : "") +
       (q.type === "order" ? '<button type="button" class="btn small q-reset">やり直す</button>' : "") + "</div>";
-    if (q.hint && !opts.exam) h += '<div class="q-hint">💡 ' + fmt(q.hint) + "</div>";
+    if (q.hint && !opts.exam) h += '<div class="q-hint">' + fmt(q.hint) + "</div>";
     h += '<div class="q-feedback"></div>';
     card.innerHTML = h;
 
@@ -162,11 +163,11 @@
         });
       }
       var fb = card.querySelector(".q-feedback");
-      fb.className = "q-feedback show " + (correct ? "ok" : "ng");
-      fb.innerHTML = '<div class="fb-title">' + (correct ? "⭕ 正解！" : "❌ 不正解") + "</div>" +
+      fb.className = "q-feedback face show " + (correct ? "ok" : "ng");
+      fb.innerHTML = Zupen.pen(correct ? "happy" : "oops", 78) + '<div><div class="fb-title">' + (correct ? "せいかい！" : "おしい！") + "</div>" +
         (correct ? "" : "<div>正解：<b>" + fmt(correctText) + "</b></div>") +
         "<div>" + fmt(q.explain || "") + "</div>" +
-        (q.ref && window.App ? '<div style="margin-top:4px;font-size:.85rem">📖 <a href="' + refLink(q.ref) + '">関連レッスン ' + esc(q.ref) + " を読み直す</a></div>" : "");
+        (q.ref && window.App ? '<div class="fb-ref"><a href="' + refLink(q.ref) + '">関連レッスン ' + esc(q.ref) + " を読み直す</a></div>" : "") + "</div>";
 
       if (window.App && App.autoLink) App.autoLink(fb);
       if (window.Store) Store.recordAnswer(q, correct);
@@ -199,9 +200,9 @@
 
     function showResult() {
       var pct = Math.round(score * 100 / list.length);
-      var h = '<div class="card quiz-result"><div>結果</div><div class="big">' + score + " / " + list.length + "</div><div>正答率 " + pct + "%</div>";
+      var h = '<div class="card quiz-result">' + Zupen.pen(pct >= 80 ? "happy" : "normal", 96) + '<div>結果</div><div class="big">' + score + " / " + list.length + "</div><div>正答率 " + pct + "%</div>";
       if (opts.mode === "test") {
-        h += "<p>" + (pct >= 80 ? "🎉 合格ライン（80%）クリア！次の章に進みましょう。" : "合格ラインは80%です。間違えた問題のレッスンを読み直してから、もう一度挑戦しましょう。") + "</p>";
+        h += "<p>" + (pct >= 80 ? "合格ライン（80%）に届きました。次の章に進みましょう。" : "合格ラインは80%です。間違えた問題のレッスンを読み直してから、もう一度挑戦しましょう。") + "</p>";
         /* 分野別 */
         var byD = {};
         results.forEach(function (r) {
@@ -216,14 +217,14 @@
         h += "</div>";
         if (opts.testId && pct >= 80 && window.Store) {
           Store.setComplete(opts.testId, true);
-          if (App.stampHtml) h += '<div style="margin:10px 0">' + App.stampHtml(opts.testId.replace("ch0", "").replace("ch", "").replace("-test", "章"), "章末テスト合格", Date.now(), true) + "</div>";
+          if (App.cardHtml) h += '<div style="margin:10px 0">' + App.cardHtml(opts.testId.replace("ch0", "").replace("ch", "").replace("-test", "章"), "章末テスト合格", Date.now(), true) + "</div>";
         }
       } else if (opts.mode !== "review") {
         h += "<p>" + (score === list.length ? "全問正解です！" : "間違えた問題は「復習モード」でいつでも解き直せます。") + "</p>";
       }
       h += '<div class="btn-row" style="justify-content:center">' +
         '<button type="button" class="btn q-retry">もう一度解く</button>' +
-        (score < list.length && opts.mode !== "review" ? '<a class="btn" href="' + App.root + 'review.html">🔁 復習モードへ</a>' : "") +
+        (score < list.length && opts.mode !== "review" ? '<a class="btn" href="' + App.root + 'review.html">復習モードへ</a>' : "") +
         "</div></div>";
       resultBox.innerHTML = h;
       resultBox.querySelector(".q-retry").addEventListener("click", function () {

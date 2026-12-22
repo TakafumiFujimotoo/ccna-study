@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>8-4 SFTP/SCPで設定ファイルを扱う | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="8-4">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-4</span><span class="badge">⏱ 約15分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-4</span><span class="badge">約15分</span><span class="badge">CLI演習</span></div>
 <h1>8-4 SFTP/SCPで設定ファイルを扱う</h1>
 
 <div class="goals">
@@ -59,13 +63,13 @@
 <h2>SCP・SFTPでファイルを送る</h2>
 <figure class="figure">
 <svg viewBox="0 0 360 166" role="img" aria-label="ルーターからサーバーへ、SSHで暗号化された通り道を使って設定ファイルをコピーする図" class="svg-text">
-  <rect x="80" y="50" width="200" height="36" rx="18" fill="#e5f4ea" stroke="#2e8b57" stroke-width="2"/>
-  <text x="180" y="73" font-size="13" text-anchor="middle" font-weight="700" fill="#2e8b57">🔒 SSH（TCP 22）で暗号化</text>
+  <rect x="80" y="50" width="200" height="36" rx="18" fill="#dcf1e9" stroke="#1b7a5c" stroke-width="2"/>
+  <text x="180" y="73" font-size="13" text-anchor="middle" font-weight="700" fill="#1b7a5c">SSH（TCP 22）で暗号化</text>
   <use href="#ic-router" x="14" y="48" width="64" height="42"/>
   <use href="#ic-server" x="286" y="44" width="56" height="50"/>
-  <g font-size="13" font-weight="700" text-anchor="middle"><text x="46" y="110">R1</text><text x="314" y="110">ファイルサーバー</text></g>
-  <text x="180" y="40" font-size="12" text-anchor="middle">R1-backup.cfg 📄 →</text>
-  <text x="180" y="138" font-size="12" text-anchor="middle" fill="#0f3d91" font-family="monospace" font-weight="700">copy running-config</text><text x="180" y="156" font-size="12" text-anchor="middle" fill="#0f3d91" font-family="monospace" font-weight="700">scp://admin@192.0.2.10/R1-backup.cfg</text>
+  <g font-size="13" font-weight="700" text-anchor="middle"><text x="46" y="110">R1</text><text x="306" y="110">ファイルサーバー</text></g>
+  <text x="180" y="40" font-size="12" text-anchor="middle">R1-backup.cfg →</text>
+  <text x="180" y="138" font-size="12" text-anchor="middle" fill="#6440b8" font-family="monospace" font-weight="700">copy running-config</text><text x="180" y="156" font-size="12" text-anchor="middle" fill="#6440b8" font-family="monospace" font-weight="700">scp://admin@192.0.2.10/R1-backup.cfg</text>
 </svg>
 <figcaption>図：設定をSCPでサーバーにバックアップ</figcaption>
 </figure>
@@ -113,6 +117,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

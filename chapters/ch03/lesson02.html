@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3-2 ARP ― 宛先のMACアドレスを調べる | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="3-2">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-2</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-2</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>3-2 ARP ― 宛先のMACアドレスを調べる</h1>
 
 <div class="goals">
@@ -41,32 +45,32 @@
 </div>
 
 <div class="anim" id="anim-arp">
-  <div class="anim-head">アニメーション：PC-AがPC-BのMACアドレスを調べる</div>
+  <div class="anim-head">PC-AがPC-BのMACアドレスを調べる</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 320" role="img" aria-label="PC-AがARP要求をブロードキャストし、PC-BだけがARP応答を返し、PC-AがARPテーブルに記録するアニメーション" class="svg-text">
-    <g stroke="#94a3b8" stroke-width="3"><line x1="72" y1="110" x2="150" y2="110"/><line x1="210" y1="104" x2="288" y2="56"/><line x1="210" y1="118" x2="288" y2="168"/></g>
+    <g stroke="#a79fb8" stroke-width="3"><line x1="72" y1="110" x2="150" y2="110"/><line x1="210" y1="104" x2="288" y2="56"/><line x1="210" y1="118" x2="288" y2="168"/></g>
     <use href="#ic-pc" x="8" y="88" width="64" height="44"/>
     <use href="#ic-switch" x="148" y="88" width="64" height="44"/>
     <use href="#ic-pc" x="288" y="30" width="64" height="44"/>
     <use href="#ic-pc" x="288" y="146" width="64" height="44"/>
     <g font-size="13" text-anchor="middle">
       <text x="40" y="148" font-weight="700">PC-A</text><text x="40" y="164" font-family="monospace">.1.10</text>
-      <text x="320" y="24" font-weight="700">PC-B　<tspan font-family="monospace" font-weight="500">.1.20</tspan></text>
-      <text x="320" y="206" font-weight="700">PC-C　<tspan font-family="monospace" font-weight="500">.1.30</tspan></text>
+      <text x="314" y="24" font-weight="700">PC-B　<tspan font-family="monospace" font-weight="500">.1.20</tspan></text>
+      <text x="314" y="206" font-weight="700">PC-C　<tspan font-family="monospace" font-weight="500">.1.30</tspan></text>
     </g>
-    <g id="ar-q1"><rect x="74" y="74" width="72" height="22" rx="4" fill="#e0533d"/><text x="110" y="90" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">ARP要求</text></g>
-    <g id="ar-q2"><rect x="144" y="62" width="72" height="22" rx="4" fill="#e0533d"/><text x="180" y="78" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">ARP要求</text></g>
-    <g id="ar-q3"><rect x="144" y="62" width="72" height="22" rx="4" fill="#e0533d"/><text x="180" y="78" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">ARP要求</text></g>
-    <g id="ar-r"><rect x="214" y="46" width="72" height="22" rx="4" fill="#2e9e6b"/><text x="250" y="62" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">ARP応答</text></g>
+    <g id="ar-q1"><rect x="74" y="74" width="72" height="22" rx="4" fill="#bf4a22"/><text x="110" y="90" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">ARP要求</text></g>
+    <g id="ar-q2"><rect x="144" y="62" width="72" height="22" rx="4" fill="#bf4a22"/><text x="180" y="78" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">ARP要求</text></g>
+    <g id="ar-q3"><rect x="144" y="62" width="72" height="22" rx="4" fill="#bf4a22"/><text x="180" y="78" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">ARP要求</text></g>
+    <g id="ar-r"><rect x="214" y="46" width="72" height="22" rx="4" fill="#1b7a5c"/><text x="250" y="62" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">ARP応答</text></g>
     <g id="ar-say" font-size="13">
-      <rect x="4" y="222" width="352" height="30" rx="15" fill="#fff8e6" stroke="#f0a500"/>
+      <rect x="4" y="222" width="352" height="30" rx="15" fill="#fff0c4" stroke="#e3a200"/>
       <text class="a-text" x="180" y="242" text-anchor="middle" font-weight="700">「192.168.1.20 の人、MACを教えて！」</text>
     </g>
-    <rect x="30" y="262" width="300" height="54" rx="8" fill="#fff" stroke="#1f3a6e" stroke-width="2"/>
-    <rect x="30" y="262" width="300" height="22" rx="8" fill="#1f3a6e"/>
+    <rect x="30" y="262" width="300" height="54" rx="8" fill="#fff" stroke="#2c2540" stroke-width="2"/>
+    <rect x="30" y="262" width="300" height="22" rx="8" fill="#2c2540"/>
     <text x="180" y="278" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">PC-AのARPテーブル</text>
-    <text id="ar-empty" x="180" y="306" font-size="13" text-anchor="middle" fill="#94a3b8">（192.168.1.20 の記録なし）</text>
-    <g id="ar-row"><rect x="38" y="290" width="284" height="22" rx="4" fill="#dcf3e7"/><text x="180" y="306" font-size="13" text-anchor="middle" font-family="monospace" font-weight="700">192.168.1.20 → 0a1b.2c00.0020</text></g>
+    <text id="ar-empty" x="180" y="306" font-size="13" text-anchor="middle" fill="#a79fb8">（192.168.1.20 の記録なし）</text>
+    <g id="ar-row"><rect x="38" y="290" width="284" height="22" rx="4" fill="#dcf1e9"/><text x="180" y="306" font-size="13" text-anchor="middle" font-family="monospace" font-weight="700">192.168.1.20 → 0a1b.2c00.0020</text></g>
   </svg>
   </div>
 </div>
@@ -96,12 +100,12 @@
   <use href="#ic-pc" x="4" y="18" width="64" height="44"/>
   <use href="#ic-router" x="148" y="18" width="64" height="44"/>
   <use href="#ic-server" x="292" y="18" width="64" height="44"/>
-  <path d="M68 40 H148 M212 40 H292" stroke="#94a3b8" stroke-width="3"/>
+  <path d="M68 40 H148 M212 40 H292" stroke="#a79fb8" stroke-width="3"/>
   <g font-size="13" text-anchor="middle" font-weight="700"><text x="36" y="78">PC</text><text x="180" y="78">ルーター（GW）</text><text x="324" y="78">サーバー</text></g>
   <g font-size="13">
-    <rect x="4" y="94" width="352" height="34" rx="6" fill="#dcf3e7"/>
+    <rect x="4" y="94" width="352" height="34" rx="6" fill="#dcf1e9"/>
     <text x="14" y="116">フレームの宛先MAC：<tspan font-weight="800">ルーターのMAC</tspan>（となりまで）</text>
-    <rect x="4" y="136" width="352" height="34" rx="6" fill="#dbeafe"/>
+    <rect x="4" y="136" width="352" height="34" rx="6" fill="#e9e1fb"/>
     <text x="14" y="158">パケットの宛先IP：<tspan font-weight="800">サーバーのIP</tspan>（最後まで同じ）</text>
   </g>
 </svg>
@@ -156,6 +160,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

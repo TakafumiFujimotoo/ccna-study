@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>10-2 Ansibleでコマンドを実行する | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="10-2">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-2</span><span class="badge">⏱ 約20分</span><span class="badge">ターミナル演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-2</span><span class="badge">約20分</span><span class="badge">ターミナル演習</span></div>
 <h1>10-2 Ansibleでコマンドを実行する</h1>
 
 <div class="goals">
@@ -42,16 +46,16 @@
 
 <figure class="figure">
 <svg viewBox="0 0 360 170" role="img" aria-label="管理サーバーのAnsibleが、インベントリーとプレイブックを読み、SSHで複数のスイッチにコマンドを送る図" class="svg-text">
-  <defs><marker id="arr102" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#0f3d91"/></marker></defs>
-  <rect x="4" y="30" width="150" height="110" rx="10" fill="#e8f1ff" stroke="#0f3d91"/>
+  <defs><marker id="arr102" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#6440b8"/></marker></defs>
+  <rect x="4" y="30" width="150" height="110" rx="10" fill="#e9e1fb" stroke="#6440b8"/>
   <text x="79" y="50" font-size="13" text-anchor="middle" font-weight="800">管理サーバー</text>
-  <rect x="16" y="60" width="126" height="30" rx="6" fill="#fff"/><text x="79" y="80" font-size="12" text-anchor="middle">📋 インベントリー</text>
-  <rect x="16" y="98" width="126" height="30" rx="6" fill="#fff"/><text x="79" y="118" font-size="12" text-anchor="middle">📖 プレイブック</text>
-  <g stroke="#0f3d91" stroke-width="2.5"><path d="M158 70 L258 32" marker-end="url(#arr102)"/><path d="M158 85 L258 85" marker-end="url(#arr102)"/><path d="M158 100 L258 138" marker-end="url(#arr102)"/></g>
-  <text x="206" y="74" font-size="12" text-anchor="middle" fill="#0f3d91" font-weight="800">SSH</text>
+  <rect x="16" y="60" width="126" height="30" rx="6" fill="#fff"/><text x="79" y="80" font-size="12" text-anchor="middle">インベントリー</text>
+  <rect x="16" y="98" width="126" height="30" rx="6" fill="#fff"/><text x="79" y="118" font-size="12" text-anchor="middle">プレイブック</text>
+  <g stroke="#6440b8" stroke-width="2.5"><path d="M158 70 L258 32" marker-end="url(#arr102)"/><path d="M158 85 L258 85" marker-end="url(#arr102)"/><path d="M158 100 L258 138" marker-end="url(#arr102)"/></g>
+  <text x="206" y="74" font-size="12" text-anchor="middle" fill="#6440b8" font-weight="800">SSH</text>
   <use href="#ic-switch" x="262" y="14" width="50" height="34"/><use href="#ic-switch" x="262" y="68" width="50" height="34"/><use href="#ic-switch" x="262" y="122" width="50" height="34"/>
   <g font-size="12" font-weight="700"><text x="316" y="36">sw1</text><text x="316" y="90">sw2</text><text x="316" y="144">sw3</text></g>
-  <text x="206" y="166" font-size="12" text-anchor="middle" fill="#5b6475">機器側にはソフト不要（SSHで入れればOK）</text>
+  <text x="206" y="166" font-size="12" text-anchor="middle" fill="#665e7a">機器側にはソフト不要（SSHで入れればOK）</text>
 </svg>
 <figcaption>図：Ansibleは管理サーバーから「押し出す」</figcaption>
 </figure>
@@ -149,6 +153,8 @@ ansible_user=netops</pre>
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

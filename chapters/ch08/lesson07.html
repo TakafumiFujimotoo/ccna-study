@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>8-7 Packet Tracer演習：DHCPとNAT | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="8-7">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-7</span><span class="badge">⏱ 約30分</span><span class="badge">Packet Tracer演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-7</span><span class="badge">約30分</span><span class="badge">Packet Tracer演習</span></div>
 <h1>8-7 Packet Tracer演習：DHCPとNAT</h1>
 
 <div class="goals">
@@ -23,24 +27,24 @@
 
 <div class="talk"><p>今回は、小さな会社のネットワークを作ります。社内のPCには<b>DHCP</b>で自動的にアドレスを配り、プロバイダー（ISP）の先にあるWebサーバーへは<b>PAT</b>で出ていきます。家庭のルーターがやっていることを、自分の手で組み立てるイメージです。</p></div>
 <div class="box caution"><span class="box-label">この演習の前に</span>
-<p>パソコンに Packet Tracer が必要です。まだの人は「<a href="../../guide/packet-tracer.html">🧪 Packet Tracerの準備</a>」を見てください。スマホで読んでいる人は、手順を確認しておき、パソコンで操作するときにこのページを開き直すと便利です（各コマンド欄の「📋 コピー」で、まとめてコピーできます）。</p></div>
+<p>パソコンに Packet Tracer が必要です。まだの人は「<a href="../../guide/packet-tracer.html">Packet Tracerの準備</a>」を見てください。スマホで読んでいる人は、手順を確認しておき、パソコンで操作するときにこのページを開き直すと便利です（各コマンド欄の「コピー」で、まとめてコピーできます）。</p></div>
 
 <h2>完成構成図</h2>
 <figure class="figure">
 <svg viewBox="0 0 360 220" role="img" aria-label="PC1とPC2がSW1を経由してR1につながり、R1はISPルーターに、ISPルーターはWebサーバーにつながる完成構成図" class="svg-text">
-  <rect x="4" y="4" width="196" height="190" rx="10" fill="#e6ecf6"/>
-  <text x="102" y="22" font-size="12" text-anchor="middle" font-weight="800" fill="#0f3d91">社内（inside）192.168.10.0/24</text>
-  <rect x="206" y="4" width="150" height="190" rx="10" fill="#fdf2e9"/>
-  <text x="281" y="22" font-size="12" text-anchor="middle" font-weight="800" fill="#c2410c">外（outside）</text>
-  <path d="M40 150 L80 110 M120 150 L92 110 M112 92 H150 M206 92 H240 M268 112 V140" stroke="#334155" stroke-width="3"/>
+  <rect x="4" y="4" width="196" height="190" rx="10" fill="#e9e1fb"/>
+  <text x="102" y="22" font-size="12" text-anchor="middle" font-weight="800" fill="#6440b8">社内（inside）192.168.10.0/24</text>
+  <rect x="206" y="4" width="150" height="190" rx="10" fill="#fff0c4"/>
+  <text x="281" y="22" font-size="12" text-anchor="middle" font-weight="800" fill="#bf4a22">外（outside）</text>
+  <path d="M40 150 L80 110 M120 150 L92 110 M112 92 H150 M206 92 H240 M268 112 V140" stroke="#2c2540" stroke-width="3"/>
   <use href="#ic-switch" x="64" y="72" width="52" height="38"/>
   <use href="#ic-router" x="150" y="72" width="56" height="40"/>
   <use href="#ic-router" x="240" y="72" width="56" height="40"/>
   <use href="#ic-server" x="246" y="138" width="44" height="42"/>
   <use href="#ic-pc" x="18" y="148" width="44" height="32"/><use href="#ic-pc" x="104" y="148" width="44" height="32"/>
   <g font-size="12" font-weight="700" text-anchor="middle"><text x="90" y="66">SW1</text><text x="178" y="66">R1</text><text x="268" y="66">ISP</text><text x="40" y="192">PC1</text><text x="126" y="192">PC2</text><text x="316" y="164">Web</text><text x="316" y="178">サーバー</text></g>
-  <g font-size="11" fill="#c2410c" text-anchor="middle"><text x="140" y="108">G0/0</text><text x="204" y="124" text-anchor="end">G0/1</text><text x="242" y="124" text-anchor="start">G0/1</text><text x="290" y="128">G0/0</text></g>
-  <g font-size="11" fill="#0f3d91" text-anchor="middle"><text x="224" y="50">203.0.113.0/30</text><text x="300" y="210">198.51.100.0/24</text><text x="84" y="210">DHCPで自動</text></g>
+  <g font-size="11" fill="#bf4a22" text-anchor="middle"><text x="140" y="108">G0/0</text><text x="204" y="124" text-anchor="end">G0/1</text><text x="242" y="124" text-anchor="start">G0/1</text><text x="290" y="128">G0/0</text></g>
+  <g font-size="11" fill="#6440b8" text-anchor="middle"><text x="224" y="50">203.0.113.0/30</text><text x="300" y="210">198.51.100.0/24</text><text x="84" y="210">DHCPで自動</text></g>
 </svg>
 <figcaption>図：この演習で作るネットワーク</figcaption>
 </figure>
@@ -224,6 +228,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>

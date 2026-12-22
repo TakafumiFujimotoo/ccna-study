@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>8-1 DHCP（サーバー・クライアント・リレー） | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="8-1">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-1</span><span class="badge">⏱ 約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-1</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
 <h1>8-1 DHCP（サーバー・クライアント・リレー）</h1>
 
 <div class="goals">
@@ -35,18 +39,18 @@
 
 <h2>アドレスをもらうまで（DORA）</h2>
 <div class="anim" id="anim-dora">
-  <div class="anim-head">アニメーション：DHCPの4つのやり取り</div>
+  <div class="anim-head">DHCPの4つのやり取り</div>
   <div class="anim-stage">
   <svg viewBox="0 0 360 210" role="img" aria-label="PCがDiscoverを送り、サーバーがOffer、PCがRequest、サーバーがAckを返してアドレスが決まるアニメーション" class="svg-text">
-    <path d="M78 90 H282" stroke="#334155" stroke-width="3"/>
+    <path d="M78 90 H282" stroke="#2c2540" stroke-width="3"/>
     <use href="#ic-pc" x="24" y="70" width="54" height="40"/>
     <use href="#ic-server" x="282" y="66" width="54" height="48"/>
     <g font-size="13" font-weight="700" text-anchor="middle"><text x="51" y="130">PC</text><text x="309" y="130">DHCPサーバー</text></g>
-    <text id="dr-ip" x="4" y="148" font-size="12" fill="#c2410c" font-weight="700">IP：なし</text>
-    <g id="dr-msg"><rect x="80" y="40" width="130" height="38" rx="8" fill="#fff1cc" stroke="#d4a017" class="a-fill"/>
+    <text id="dr-ip" x="4" y="148" font-size="12" fill="#bf4a22" font-weight="700">IP：なし</text>
+    <g id="dr-msg"><rect x="80" y="40" width="130" height="38" rx="8" fill="#fff0c4" stroke="#e3a200" class="a-fill"/>
       <text class="a-text" x="145" y="56" font-size="13" text-anchor="middle" font-weight="800">Discover</text>
       <text id="dr-sub" x="145" y="72" font-size="11" text-anchor="middle">誰かいますか？</text></g>
-    <text id="dr-cast" x="180" y="186" font-size="13" text-anchor="middle" font-weight="700" fill="#0f3d91"></text>
+    <text id="dr-cast" x="180" y="186" font-size="13" text-anchor="middle" font-weight="700" fill="#6440b8"></text>
   </svg>
   </div>
 </div>
@@ -79,16 +83,16 @@
 <p>DiscoverはLANの中の「全員への呼びかけ」なので、ルーターを越えられません。別の建物にあるフロント（DHCPサーバー）には声が届かないのです。そこで、ルーターに「<b>呼びかけを聞いたら、フロントに電話で伝えてあげて</b>」と頼みます。これがリレーです。</p></div>
 <figure class="figure">
 <svg viewBox="0 0 360 150" role="img" aria-label="PCのブロードキャストを、ルーターがip helper-addressで別のネットワークのDHCPサーバーへユニキャストで転送する図" class="svg-text">
-  <defs><marker id="arr81" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#c2410c"/></marker></defs>
-  <path d="M66 70 H150 M206 70 H290" stroke="#334155" stroke-width="3"/>
+  <defs><marker id="arr81" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#bf4a22"/></marker></defs>
+  <path d="M66 70 H150 M206 70 H290" stroke="#2c2540" stroke-width="3"/>
   <use href="#ic-pc" x="14" y="52" width="52" height="38"/>
   <use href="#ic-router" x="150" y="50" width="56" height="40"/>
   <use href="#ic-server" x="290" y="46" width="52" height="48"/>
   <g font-size="13" font-weight="700" text-anchor="middle"><text x="40" y="108">PC</text><text x="178" y="108">ルーター</text><text x="316" y="108">DHCPサーバー</text></g>
-  <path d="M70 40 H146" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arr81)"/>
-  <path d="M210 40 H286" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arr81)"/>
-  <g font-size="12" text-anchor="middle" fill="#c2410c" font-weight="700"><text x="108" y="30">ブロードキャスト</text><text x="248" y="30">ユニキャストで転送</text></g>
-  <text x="178" y="136" font-size="12" text-anchor="middle" fill="#0f3d91" font-family="monospace" font-weight="700">ip helper-address 10.0.0.5</text>
+  <path d="M70 40 H146" stroke="#bf4a22" stroke-width="2.5" marker-end="url(#arr81)"/>
+  <path d="M210 40 H286" stroke="#bf4a22" stroke-width="2.5" marker-end="url(#arr81)"/>
+  <g font-size="12" text-anchor="middle" fill="#bf4a22" font-weight="700"><text x="108" y="30">ブロードキャスト</text><text x="248" y="30">ユニキャストで転送</text></g>
+  <text x="178" y="136" font-size="12" text-anchor="middle" fill="#6440b8" font-family="monospace" font-weight="700">ip helper-address 10.0.0.5</text>
 </svg>
 <figcaption>図：PC側のインターフェースに ip helper-address を設定する</figcaption>
 </figure>
@@ -131,6 +135,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>
@@ -142,17 +148,17 @@
   function m(t, sub, fill, x) { return { text: t, fill: fill, x: x, show: true }; }
   Anim.mount("anim-dora", {
     wait: 2600,
-    init: { "dr-msg": { show: false, x: 0, text: "Discover", fill: "#fff1cc" }, "dr-sub": { text: "" }, "dr-ip": { text: "IP：なし" }, "dr-cast": { text: "" } },
+    init: { "dr-msg": { show: false, x: 0, text: "Discover", fill: "#fff0c4" }, "dr-sub": { text: "" }, "dr-ip": { text: "IP：なし" }, "dr-cast": { text: "" } },
     steps: [
       { cap: "PCをネットワークにつなぎました。まだIPアドレスを持っていません。" },
       { cap: "<b>① Discover</b>：PCが「DHCPサーバーはいますか？」と、全員あて（ブロードキャスト）に呼びかけます。",
-        set: { "dr-msg": m("Discover", "", "#fff1cc", 0), "dr-sub": { text: "サーバーいますか？" }, "dr-cast": { text: "宛先：255.255.255.255（全員）" } } },
+        set: { "dr-msg": m("Discover", "", "#fff0c4", 0), "dr-sub": { text: "サーバーいますか？" }, "dr-cast": { text: "宛先：255.255.255.255（全員）" } } },
       { cap: "<b>② Offer</b>：サーバーが「192.168.10.21 はいかがですか？」と提案します。",
-        set: { "dr-msg": m("Offer", "", "#dbeafe", 70), "dr-sub": { text: "192.168.10.21 は？" }, "dr-cast": { text: "サーバー → PC" } } },
+        set: { "dr-msg": m("Offer", "", "#e9e1fb", 70), "dr-sub": { text: "192.168.10.21 は？" }, "dr-cast": { text: "サーバー → PC" } } },
       { cap: "<b>③ Request</b>：PCが「そのアドレスをください」と返します。これもブロードキャストなので、ほかのサーバーにも「この人に決めました」と伝わります。",
-        set: { "dr-msg": m("Request", "", "#fff1cc", 0), "dr-sub": { text: "それをください" }, "dr-cast": { text: "宛先：255.255.255.255（全員）" } } },
+        set: { "dr-msg": m("Request", "", "#fff0c4", 0), "dr-sub": { text: "それをください" }, "dr-cast": { text: "宛先：255.255.255.255（全員）" } } },
       { cap: "<b>④ Ack</b>：サーバーが「確定です」と返し、ゲートウェイやDNSサーバーの情報もいっしょに渡します。PCのアドレスが決まりました！",
-        set: { "dr-msg": m("Ack", "", "#dcf3e7", 70), "dr-sub": { text: "確定！GWとDNSも" }, "dr-cast": { text: "サーバー → PC" }, "dr-ip": { text: "IP：192.168.10.21" } } }
+        set: { "dr-msg": m("Ack", "", "#dcf1e9", 70), "dr-sub": { text: "確定！GWとDNSも" }, "dr-cast": { text: "サーバー → PC" }, "dr-ip": { text: "IP：192.168.10.21" } } }
     ]
   });
 })();

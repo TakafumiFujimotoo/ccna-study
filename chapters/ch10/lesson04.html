@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>10-4 生成AIへの指示（プロンプト）の組み立て方 | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="../../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../brand/icon-180.png">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/series.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-page="lesson" data-lesson="10-4">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-4</span><span class="badge">⏱ 約20分</span><span class="badge">組み立て演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第10章 運用管理とAI</span><span class="badge">レッスン 10-4</span><span class="badge">約20分</span><span class="badge">組み立て演習</span></div>
 <h1>10-4 生成AIへの指示（プロンプト）の組み立て方</h1>
 
 <div class="goals">
@@ -39,10 +43,10 @@
 <p>部品をタップして入れたり外したりすると、下のプロンプトが変わります。全部そろうと、どう変わるかを見てください。</p>
 <div class="pbuild" id="pbuild">
   <div class="pbuild-parts">
-    <label><input type="checkbox" data-k="persona"> 👤 役割（ペルソナ）</label>
-    <label><input type="checkbox" data-k="data"> 🔒 データの分類</label>
-    <label><input type="checkbox" data-k="inst"> 📝 指示</label>
-    <label><input type="checkbox" data-k="format"> 📊 出力形式</label>
+    <label><input type="checkbox" data-k="persona"> 役割（ペルソナ）</label>
+    <label><input type="checkbox" data-k="data"> データの分類</label>
+    <label><input type="checkbox" data-k="inst"> 指示</label>
+    <label><input type="checkbox" data-k="format"> 出力形式</label>
   </div>
   <div class="pbuild-out" id="pbuild-out" aria-live="polite"></div>
   <div class="pbuild-meter" id="pbuild-meter"></div>
@@ -70,9 +74,9 @@
 <p>状況：あるスイッチのポートで、通信がときどき切れる。<code>show interfaces</code> の出力をAIに見てもらいたい。</p>
 <div class="table-wrap"><table>
 <tr><th></th><th>プロンプト</th><th>評価</th></tr>
-<tr><td>A</td><td>「これ見て」＋出力を全部貼る（設定ファイルも、パスワードの行も含めて）</td><td>❌ 指示も形式もない。<b>機密情報を含む</b></td></tr>
+<tr><td>A</td><td>「これ見て」＋出力を全部貼る（設定ファイルも、パスワードの行も含めて）</td><td>✕ 指示も形式もない。<b>機密情報を含む</b></td></tr>
 <tr><td>B</td><td>「ネットワークに詳しい人として、遅い理由を教えて」</td><td>△ 役割はあるが、データがなく、何を・どんな形で答えるかがあいまい</td></tr>
-<tr><td>C</td><td>「あなたはネットワーク運用エンジニアです。以下は社内のスイッチの show interfaces の出力で、ホスト名とIPは置き換え済みです。リンクが不安定になる原因を可能性の高い順に3つ、根拠の行と次に確認するコマンドを付けて、表で答えてください。推測の場合は推測と書いてください。」</td><td>✅ <b>役割・データの分類・指示・出力形式</b>がそろっている</td></tr>
+<tr><td>C</td><td>「あなたはネットワーク運用エンジニアです。以下は社内のスイッチの show interfaces の出力で、ホスト名とIPは置き換え済みです。リンクが不安定になる原因を可能性の高い順に3つ、根拠の行と次に確認するコマンドを付けて、表で答えてください。推測の場合は推測と書いてください。」</td><td>✓ <b>役割・データの分類・指示・出力形式</b>がそろっている</td></tr>
 </table></div>
 
 <div class="box caution"><span class="box-label">答えを受け取ったら</span>
@@ -96,7 +100,7 @@
   <li>AIは便利な相棒。最後の判断と責任は人が持つ</li>
 </ul></div>
 
-<div class="talk"><p>🎉 <b>これで全レッスンが終わりです！</b> 第10章の章末テストに合格したら、「学習の記録」で苦手な分野を確かめて、「復習モード」で間違えた問題に何度でも挑戦しましょう。ここまで本当によくがんばりました。</p></div>
+<div class="talk"><p><b>これで全レッスンが終わりです！</b> 第10章の章末テストに合格したら、「学習の記録」で苦手な分野を確かめて、「復習モード」で間違えた問題に何度でも挑戦しましょう。ここまで本当によくがんばりました。</p></div>
 
 <h2 id="quiz">確認クイズ</h2>
 <div class="quiz" data-set="10-4"></div>
@@ -108,6 +112,8 @@
 
 <script src="../../data/course.js"></script>
 <script src="../../data/glossary.js"></script>
+<script src="../../brand/series.js"></script>
+<script src="../../brand/zupen.js"></script>
 <script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/app.js"></script>
@@ -115,10 +121,10 @@
 <script>
 (function () {
   var P = {
-    persona: { tag: "役割", c: "#7c3aed", t: "あなたは、企業ネットワークの運用を担当する経験豊富なネットワークエンジニアです。" },
-    data:    { tag: "データの分類", c: "#c2410c", t: "以下は社内のスイッチの出力です（社内情報）。ホスト名とIPアドレスは置き換え済みで、パスワードや鍵は含めていません。" },
-    inst:    { tag: "指示", c: "#0f3d91", t: "この出力から、リンクが不安定になる原因として考えられるものを、可能性の高い順に3つ挙げてください。推測の場合は推測と書いてください。" },
-    format:  { tag: "出力形式", c: "#2e8b57", t: "「原因・根拠となる行・次に確認するコマンド」の3列の表で、日本語で答えてください。" }
+    persona: { tag: "役割", c: "#b23f6f", t: "あなたは、企業ネットワークの運用を担当する経験豊富なネットワークエンジニアです。" },
+    data:    { tag: "データの分類", c: "#bf4a22", t: "以下は社内のスイッチの出力です（社内情報）。ホスト名とIPアドレスは置き換え済みで、パスワードや鍵は含めていません。" },
+    inst:    { tag: "指示", c: "#6440b8", t: "この出力から、リンクが不安定になる原因として考えられるものを、可能性の高い順に3つ挙げてください。推測の場合は推測と書いてください。" },
+    format:  { tag: "出力形式", c: "#1b7a5c", t: "「原因・根拠となる行・次に確認するコマンド」の3列の表で、日本語で答えてください。" }
   };
   var order = ["persona", "data", "inst", "format"];
   var tips = {
@@ -133,13 +139,13 @@
     var on = {}, n = 0, html = [];
     box.querySelectorAll("input").forEach(function (i) { on[i.dataset.k] = i.checked; i.parentNode.classList.toggle("on", i.checked); if (i.checked) n++; });
     order.forEach(function (k) { if (on[k]) html.push('<span class="tag" style="background:' + P[k].c + '">' + P[k].tag + "</span>" + esc(P[k].t)); });
-    html.push('<span class="tag" style="background:#64748b">データ</span>' + esc("GigabitEthernet1/0/7 is up, line protocol is up\n  ...\n  1532 input errors, 1498 CRC, 0 frame\n  42 interface resets"));
+    html.push('<span class="tag" style="background:#665e7a">データ</span>' + esc("GigabitEthernet1/0/7 is up, line protocol is up\n  ...\n  1532 input errors, 1498 CRC, 0 frame\n  42 interface resets"));
     if (!n) html.unshift(esc("これ見て。"));
     out.innerHTML = html.join("\n");
     var miss = order.filter(function (k) { return !on[k]; });
     meter.innerHTML = miss.length
-      ? "部品 " + n + " / 4　💡 " + esc(tips[miss[0]])
-      : "部品 4 / 4　✅ 役割・データの分類・指示・出力形式がそろった、よいプロンプトです！";
+      ? "部品 " + n + " / 4　" + esc(tips[miss[0]])
+      : "部品 4 / 4　✓ 役割・データの分類・指示・出力形式がそろった、よいプロンプトです！";
   }
   box.addEventListener("change", render);
   render();
