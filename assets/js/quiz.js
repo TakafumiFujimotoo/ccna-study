@@ -12,10 +12,13 @@
      pre: "（任意）コマンド出力などの表示",
      choices: ["選択肢", ...], // order のときは「正しい順番」で書く
      answer: 0,               // single: 番号 / multi: [番号,...] / input: ["正解の書き方", ...]
+     ev: ["1-1", "本文の一文", "用語の名前（任意）"], // 答えの根拠になる文。tools/check-quiz.js が、本文にあるかを確かめる
      explain: "解説",
      why: ["選択肢1の解説", ...],  // （任意）選択肢ごとの「なぜ正しい／違うか」
      hint: "ヒント"            // （任意）迷ったときのヒント
    }
+   復習・模試・章末テストは、読み終えたレッスンの問題だけを出す（learned）。
+   どのレッスンが必要かは data/scope.js（自動で作る）に入っている。
    ========================================================= */
 (function () {
   "use strict";
@@ -23,6 +26,16 @@
   var esc = function (s) { return window.App ? App.esc(s) : String(s); };
 
   function bank() { return window.QUIZ_BANK || []; }
+  /* その問題に必要なレッスンを、もう読み終えているか */
+  function learned(q) {
+    if (!window.Store) return true;
+    if (!/-test$/.test(q.set)) { if (!Store.isComplete(q.set)) return false; }
+    else if (!window.QUIZ_SCOPE) return !!q.ref && Store.isComplete(q.ref);
+    return missing(q).length === 0;
+  }
+  function missing(q) {
+    return ((window.QUIZ_SCOPE || {})[q.id] || []).filter(function (g) { return !g.some(function (id) { return Store.isComplete(id); }); }).map(function (g) { return g[0]; });
+  }
   function shuffle(a) {
     a = a.slice();
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -167,7 +180,7 @@
       fb.innerHTML = Zupen.pen(correct ? "happy" : "oops", 78) + '<div><div class="fb-title">' + (correct ? "せいかい！" : "おしい！") + "</div>" +
         (correct ? "" : "<div>正解：<b>" + fmt(correctText) + "</b></div>") +
         "<div>" + fmt(q.explain || "") + "</div>" +
-        (q.ref && window.App ? '<div class="fb-ref"><a href="' + refLink(q.ref) + '">関連レッスン ' + esc(q.ref) + " を読み直す</a></div>" : "") + "</div>";
+        evidence(q) + "</div>";
 
       if (window.App && App.autoLink) App.autoLink(fb);
       if (window.Store) Store.recordAnswer(q, correct);
@@ -176,78 +189,153 @@
     return card;
   }
 
+  /* 答えの根拠：本文の一文と、その場所を開くリンク */
+  function evidence(q) {
+    if (!window.App) return "";
+    if (!q.ev) return q.ref ? '<div class="fb-ref"><a href="' + refLink(q.ref) + '">レッスン ' + esc(q.ref) + " を読み直す</a></div>" : "";
+    return '<div class="fb-ev"><small>レッスン ' + esc(q.ev[0]) + " の本文</small><p>" + (q.ev[2] ? "<b>" + esc(q.ev[2]) + "</b>　" : "") + esc(q.ev[1]).replace(/\^(\w)/g, "<sup>$1</sup>") + '</p><a class="ev-link" data-lesson-id="' + esc(q.ev[0]) + '" data-find="' + esc(q.ev[1]) + '" href="' + refLink(q.ev[0]) + '">本文で確認する</a></div>';
+  }
   function refLink(lessonId) {
     var info = App.findLesson(lessonId);
     return info && info.l.file ? App.root + info.l.file : "#";
   }
 
-  /* 問題リストを表示する（opts.title, opts.mode: "lesson" | "test" | "review"） */
+  /* 問題を1問ずつ表示する
+     opts.mode … "lesson" | "test" | "review"
+     opts.next … 結果の下に出す、次の行き先 [{ label, href または fn }]（先頭が主役のボタン）
+     opts.onDone(正解数, 問題数) … 全問に答えたときに1回だけ呼ぶ */
   function mountList(container, list, opts) {
     opts = opts || {};
     container.innerHTML = "";
     if (!list.length) { container.innerHTML = '<p class="quiz-intro">問題がありません。</p>'; return; }
     if (opts.intro) container.appendChild(Object.assign(document.createElement("p"), { className: "quiz-intro", innerHTML: opts.intro }));
-    var answered = 0, score = 0, results = [];
-    var resultBox = document.createElement("div");
-    list.forEach(function (q, i) {
-      container.appendChild(renderQuestion(q, i + 1, opts, function (ok) {
-        answered++; if (ok) score++;
+    var n = list.length, state = [], cur = 0, score = 0, answered = 0, results = [], finished = false;
+    var top = document.createElement("div"), stage = document.createElement("div"), nav = document.createElement("div");
+    top.className = "qz-top"; stage.className = "qz-stage"; nav.className = "qz-nav";
+    top.innerHTML = '<div class="qz-dots">' + list.map(function (_, i) { return '<button type="button"><i></i></button>'; }).join("") + '</div><span class="qz-count"></span>';
+    var dots = top.querySelectorAll("button"), count = top.querySelector(".qz-count");
+    var cards = list.map(function (q, i) {
+      var c = renderQuestion(q, i + 1, opts, function (ok) {
+        state[i] = ok; answered++; if (ok) score++;
         results.push({ q: q, ok: ok });
-        if (answered === list.length) showResult();
-      }));
+        if (answered === n) finish();
+        paint();
+        var f = c.querySelector(".q-feedback");
+        if (f) setTimeout(function () { reveal(f); }, 30);
+      });
+      c.hidden = true; c.tabIndex = -1;
+      stage.appendChild(c);
+      return c;
     });
-    container.appendChild(resultBox);
+    var resultBox = document.createElement("div");
+    resultBox.hidden = true; stage.appendChild(resultBox);
+    container.appendChild(top); container.appendChild(stage); container.appendChild(nav);
+    dots.forEach(function (b, i) { b.addEventListener("click", function () { go(i, true); }); });
 
-    function showResult() {
-      var pct = Math.round(score * 100 / list.length);
-      var h = '<div class="card quiz-result">' + Zupen.pen(pct >= 80 ? "happy" : "normal", 96) + '<div>結果</div><div class="big">' + score + " / " + list.length + "</div><div>正答率 " + pct + "%</div>";
+    /* cur が n のときは結果の画面 */
+    function go(i, move) {
+      cur = i;
+      cards.forEach(function (c, k) { c.hidden = k !== i; });
+      resultBox.hidden = i !== n;
+      paint();
+      if (!move) return;
+      var y = container.getBoundingClientRect().top + window.scrollY - headH() - 14;
+      if (window.scrollY > y || top.getBoundingClientRect().top > window.innerHeight * .5) window.scrollTo(0, y);
+      (i === n ? resultBox : cards[i]).focus && (i === n ? resultBox : cards[i]).focus({ preventScroll: true });
+    }
+    function paint() {
+      dots.forEach(function (b, i) {
+        b.className = (state[i] === true ? "ok" : state[i] === false ? "ng" : "") + (i === cur ? " now" : "");
+        b.setAttribute("aria-label", (i + 1) + "問目" + (state[i] === true ? "（正解）" : state[i] === false ? "（おしい）" : ""));
+      });
+      count.textContent = cur === n ? "結果" : (cur + 1) + " / " + n;
+      nav.innerHTML = "";
+      if (cur === n || state[cur] === undefined) return;
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn primary qz-next";
+      var left = -1;
+      for (var k = 1; k <= n && left < 0; k++) if (state[(cur + k) % n] === undefined) left = (cur + k) % n;
+      b.textContent = left < 0 ? "結果を見る" : "次の問題へ";
+      b.addEventListener("click", function () { go(left < 0 ? n : left, true); });
+      nav.appendChild(b);
+    }
+    function headH() { var h = document.querySelector(".site-header"); return h ? h.offsetHeight : 0; }
+    /* 解説が画面の外にあるときだけ、見えるところまで動かす */
+    function reveal(f) {
+      var r = f.getBoundingClientRect(), room = window.innerHeight - 96;
+      if (r.top > room - 120) window.scrollBy({ top: Math.min(r.top - headH() - 90, r.bottom - room), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+    go(0);
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      var pct = Math.round(score * 100 / n);
+      var h = '<div class="quiz-result">' + Zupen.pen(pct >= 80 ? "happy" : "normal", 112) + '<div class="big">' + score + "<small> / " + n + "</small></div><p>" +
+        (opts.mode === "test" ? (opts.partial ? "ここまでに読んだ範囲の確認です。残りのレッスンを読み終えたら、全問で挑戦しましょう。" : pct >= 80 ? "合格ライン（80%）に届きました。次の章に進みましょう。" : "合格ラインは80%です。まちがえた問題のレッスンを読み直してから、もう一度挑戦しましょう。")
+          : score === n ? "全問正解です。" : "まちがえた問題は、明日の復習にもう一度出ます。") + "</p>";
       if (opts.mode === "test") {
-        h += "<p>" + (pct >= 80 ? "合格ライン（80%）に届きました。次の章に進みましょう。" : "合格ラインは80%です。間違えた問題のレッスンを読み直してから、もう一度挑戦しましょう。") + "</p>";
-        /* 分野別 */
         var byD = {};
         results.forEach(function (r) {
           var d = r.q.domain || "f";
           byD[d] = byD[d] || { a: 0, c: 0 }; byD[d].a++; if (r.ok) byD[d].c++;
         });
-        h += '<div style="text-align:left;max-width:520px;margin:10px auto">';
-        Object.keys(byD).forEach(function (d) {
+        h += '<div class="stat-list">' + Object.keys(byD).map(function (d) {
           var p = Math.round(byD[d].c * 100 / byD[d].a);
-          h += '<div class="stat-row"><div>' + esc(COURSE.domains[d] ? COURSE.domains[d].short : d) + '</div><div class="bar"><div class="' + (p < 70 ? "weak" : "") + '" style="width:' + p + '%"></div></div><div class="val">' + byD[d].c + "/" + byD[d].a + "</div></div>";
-        });
-        h += "</div>";
-        if (opts.testId && pct >= 80 && window.Store) {
+          return '<div class="stat-row"><div>' + esc(COURSE.domains[d] ? COURSE.domains[d].short : d) + '</div><div class="bar"><div class="' + (p < 70 ? "weak" : "") + '" style="width:' + p + '%"></div></div><div class="val">' + byD[d].c + "/" + byD[d].a + "</div></div>";
+        }).join("") + "</div>";
+        if (opts.testId && !opts.partial && pct >= 80 && window.Store) {
           Store.setComplete(opts.testId, true);
-          if (App.cardHtml) h += '<div style="margin:10px 0">' + App.cardHtml(opts.testId.replace("ch0", "").replace("ch", "").replace("-test", "章"), "章末テスト合格", Date.now(), true) + "</div>";
+          if (App.cardHtml) h += '<div style="margin:10px 0 24px">' + App.cardHtml(opts.testId.replace("ch0", "").replace("ch", "").replace("-test", "章"), "章末テスト合格", Date.now(), true) + "</div>";
         }
-      } else if (opts.mode !== "review") {
-        h += "<p>" + (score === list.length ? "全問正解です！" : "間違えた問題は「復習モード」でいつでも解き直せます。") + "</p>";
       }
-      h += '<div class="btn-row" style="justify-content:center">' +
-        '<button type="button" class="btn q-retry">もう一度解く</button>' +
-        (score < list.length && opts.mode !== "review" ? '<a class="btn" href="' + App.root + 'review.html">復習モードへ</a>' : "") +
-        "</div></div>";
-      resultBox.innerHTML = h;
-      resultBox.querySelector(".q-retry").addEventListener("click", function () {
-        mountList(container, opts.reshuffle ? shuffle(list) : list, opts);
-        container.scrollIntoView({ behavior: "smooth", block: "start" });
+      resultBox.innerHTML = h + '<div class="btn-row center"></div></div>';
+      resultBox.tabIndex = -1;
+      var row = resultBox.querySelector(".btn-row");
+      (opts.next || []).forEach(function (x, i) {
+        var a = document.createElement(x.href ? "a" : "button");
+        a.className = "btn" + (i ? "" : " primary"); a.textContent = x.label;
+        if (x.href) a.href = x.href; else a.type = "button";
+        if (x.fn) a.addEventListener("click", x.fn);
+        row.appendChild(a);
       });
-      if (opts.onDone) opts.onDone(score, list.length);
+      var again = document.createElement("button"); again.type = "button"; again.className = "btn q-retry"; again.textContent = "もう一度解く";
+      again.addEventListener("click", function () { mountList(container, opts.reshuffle ? shuffle(list) : list, opts); container.scrollIntoView({ block: "start" }); });
+      row.appendChild(again);
+      if (opts.onDone) opts.onDone(score, n);
     }
   }
 
-  function mountSet(container, setId) {
-    var list = bank().filter(function (q) { return q.set === setId; });
-    var isTest = /-test$/.test(setId);
+  function mountSet(container, setId, all) {
+    var list = bank().filter(function (q) { return q.set === setId; }), full = list.length;
+    var isTest = /-test$/.test(setId), partial = false;
+    if (isTest && !all) {
+      /* 章末テスト：まだ読んでいないレッスンの問題は外す */
+      var ok = list.filter(learned), need = {};
+      list.forEach(function (q) { missing(q).forEach(function (id) { need[id] = 1; }); });
+      partial = ok.length < full; list = ok;
+      if (partial) {
+        var ids = Object.keys(need).sort(function (a, b) { return App.findLesson(a).idx - App.findLesson(b).idx; });
+        var note = document.createElement("div"), box = document.createElement("div");
+        note.className = "card scope-note";
+        note.innerHTML = "<b>読み終えた範囲の" + list.length + "問を出します</b><p>まだ読んでいないレッスンの" + (full - list.length) + "問は外しました。先に読むと、全" + full + '問で合格をめざせます。</p><ul class="link-list">' + ids.slice(0, 4).map(function (id) {
+          var l = App.findLesson(id).l;
+          return '<li><a href="' + App.root + l.file + '"><span>' + esc(id) + "　" + esc(App.shortTitle(l.title)) + "</span></a></li>";
+        }).join("") + "</ul>" + (ids.length > 4 ? "<p>ほか" + (ids.length - 4) + "レッスン</p>" : "") + '<button type="button" class="btn small">全' + full + "問を出す（習っていない内容も出ます）</button>";
+        note.querySelector("button").addEventListener("click", function () { mountSet(container, setId, true); });
+        container.innerHTML = ""; container.appendChild(note);
+        if (!list.length) { note.querySelector("b").textContent = "先に、この章のレッスンを読みましょう"; note.querySelector("p").textContent = "読み終えたレッスンの問題から順に、ここに出ます。"; return; }
+        container.appendChild(box); container = box;
+      }
+    }
     mountList(container, isTest ? shuffle(list) : list, {
       mode: isTest ? "test" : "lesson",
       testId: isTest ? setId : null,
+      partial: partial,
       reshuffle: isTest,
       showSource: false,
-      intro: isTest
-        ? "全" + list.length + "問。本番を意識して、1問ずつ答え合わせしながら進めましょう。最後に分野別の結果が出ます。"
-        : "全" + list.length + "問。選んで「答え合わせ」を押すと、解説が表示されます。"
+      intro: isTest && !partial ? "全" + full + "問。80%で合格です。" : ""
     });
   }
 
-  window.Quiz = { renderQuestion: renderQuestion, fmt: fmt, refLink: refLink, mountSet: mountSet, mountList: mountList, bank: bank, shuffle: shuffle };
+  window.Quiz = { learned: learned, renderQuestion: renderQuestion, fmt: fmt, refLink: refLink, evidence: evidence, mountSet: mountSet, mountList: mountList, bank: bank, shuffle: shuffle };
 })();

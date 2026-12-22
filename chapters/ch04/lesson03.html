@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="4-3">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第4章 スイッチをつなぐ</span><span class="badge">レッスン 4-3</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第4章 スイッチをつなぐ</span><span class="badge">レッスン 4-3</span><span class="badge">約25分</span><span class="badge">CLI演習</span></div>
 <h1>4-3 SVIとVLAN間の通信</h1>
 
 <div class="goals">
@@ -114,6 +114,23 @@
     <li>L3スイッチでVLAN間ルーティングをするには、<code>ip routing</code> でルーティング機能をONにする必要があります（機種によっては初期値OFF）。</li>
     <li>SVIは、<b>そのVLANが存在し、そのVLANのポートが1つ以上 up</b> していないと up になりません。</li>
   </ul>
+</div>
+
+<h2>L2スイッチにもIPアドレスを付ける（管理用）</h2>
+<p>L2スイッチは、IPアドレスがなくてもフレームを運べます。でも、離れた場所からSSHでログインしたり、ログを送ったりするには、<b>スイッチ自身のIPアドレス</b>が必要です。そこで、管理用のVLANにSVIを1つ作ります。</p>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>interface vlan 99</td><td>管理用VLAN 99 のSVIを作る</td></tr>
+<tr><td>ip address 192.168.99.11 255.255.255.0</td><td>スイッチ自身のIPアドレスを付ける</td></tr>
+<tr><td>no shutdown</td><td>SVIを有効にする</td></tr>
+<tr><td>ip default-gateway 192.168.99.1</td><td>（グローバル設定モードで）別のネットワークへ返事をするときの出口を決める</td></tr>
+</table></div>
+<div class="box caution"><span class="box-label">SVIの2つの使い道</span>
+<ul>
+  <li><b>L2スイッチのSVI</b>：スイッチ自身と話すための住所。PCの通信は中継しない</li>
+  <li><b>L3スイッチのSVI</b>：VLANのデフォルトゲートウェイ。PCの通信を中継する</li>
+</ul>
+<p><code>ip default-gateway</code> を忘れると、同じネットワークからは入れるのに、別のネットワークからはスイッチにログインできません。なお、<code>ip routing</code> を有効にしたL3スイッチでは、このコマンドの代わりにデフォルトルート（6-4）を使います。</p>
 </div>
 
 <h2>CLI演習：L3スイッチにSVIを作る</h2>

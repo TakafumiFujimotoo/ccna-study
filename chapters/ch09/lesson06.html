@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="9-6">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-6</span><span class="badge">約20分</span><span class="badge">アニメーション</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第9章 セキュリティ</span><span class="badge">レッスン 9-6</span><span class="badge">約25分</span><span class="badge">アニメーション</span><span class="badge">CLI演習</span></div>
 <h1>9-6 スイッチのセキュリティ②（DHCPスヌーピング・DAI・RAガード）</h1>
 
 <div class="goals">
@@ -100,6 +100,32 @@
 <tr><td>RAガード</td><td>IPv6のニセのルーター</td><td>RAを出してよいポートかどうか</td></tr>
 <tr><td>ポートセキュリティ（9-5）</td><td>知らない機器の接続</td><td>登録したMACアドレス</td></tr>
 </table></div>
+
+<h2>設定コマンド</h2>
+<h3>DHCPスヌーピングとDAI</h3>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>ip dhcp snooping</td><td>スイッチ全体で、DHCPスヌーピングを有効にする</td></tr>
+<tr><td>ip dhcp snooping vlan 10</td><td>VLAN 10 で働かせる（<b>この行も必要</b>）</td></tr>
+<tr><td>ip dhcp snooping trust</td><td>（インターフェースで）信頼ポートにする</td></tr>
+<tr><td>ip arp inspection vlan 10</td><td>VLAN 10 で、DAIを有効にする</td></tr>
+<tr><td>ip arp inspection trust</td><td>（インターフェースで）DAIの信頼ポートにする</td></tr>
+<tr><td>ip arp inspection validate src-mac dst-mac ip</td><td>（追加のチェック）ARPの中身とフレームのMACアドレスが合うか、IPアドレスがおかしくないかも調べる</td></tr>
+<tr><td>show ip dhcp snooping binding</td><td>名簿（バインディングテーブル）を表示</td></tr>
+</table></div>
+<h3>RAガード</h3>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>ipv6 nd raguard policy HOSTS</td><td>HOSTS という名前のルールを作る（グローバル設定モード）</td></tr>
+<tr><td>device-role host</td><td>「この先にいるのは端末だけ」と決める → RAが来たら捨てる</td></tr>
+<tr><td>ipv6 nd raguard attach-policy HOSTS</td><td>（PC用のインターフェースで）ルールを付ける</td></tr>
+</table></div>
+<p class="note">※ ルーターにつながるポートには <code>device-role router</code> のルールを付けます。</p>
+<div class="box caution"><span class="box-label">DHCPスヌーピングを入れたら、だれもアドレスをもらえない</span>
+<ul>
+  <li><b>信頼ポートの設定忘れ</b>：サーバー方向のポートを trust にする</li>
+  <li><b>オプション82</b>：スイッチは、DHCPの要求に「どのポートから来たか」の情報（オプション82）を付け足します。これを受け付けないサーバーや上の機器だと、要求が捨てられます。そのときは <code>no ip dhcp snooping information option</code> で付けないようにします</li>
+</ul></div>
 
 <h2>CLIで練習しよう</h2>
 <p>SW1 の VLAN 10 で、DHCPスヌーピングとDAIを有効にします。本物のDHCPサーバーへは Gi0/24（上のルーター）を通ってつながっています。</p>

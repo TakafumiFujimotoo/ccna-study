@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ふりかえり | CCNA やさしい図解ラボ</title>
+<link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="brand/icon-180.png">
+<link rel="stylesheet" href="brand/brand.css">
+<link rel="stylesheet" href="brand/series.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-root="" data-page="recap">
+<main class="content"><div class="content-inner">
+<div class="page-top"><h1 id="rc-title">昨日のふりかえり</h1><button type="button" class="btn plain" id="rc-skip" aria-label="今日のふりかえりをとばす" hidden>とばす</button></div>
+<p class="lead" id="rc-sub"></p>
+<div class="talk" id="rc-talk"></div>
+
+<section id="rc-points" hidden>
+  <div class="page-top"><h2>要点を思い出す</h2><div class="deck-nav"><button type="button" aria-label="前のカード"></button><button type="button" aria-label="次のカード"></button></div></div>
+  <div class="deck" id="rc-deck" tabindex="0" role="group" aria-label="レッスンの要点"></div>
+</section>
+
+<section id="rc-quiz" hidden>
+  <h2>問題を解く</h2>
+  <div id="rc-area" class="quiz panel"></div>
+</section>
+</div></main>
+<script src="data/course.js"></script>
+<script src="data/plan.js"></script>
+<script src="data/glossary.js"></script>
+<script src="data/recap.js"></script>
+<script src="brand/series.js"></script>
+<script src="brand/zupen.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/quiz.js"></script>
+<script>
+/* ふりかえり：前に学習した日のレッスンの要点と、解いた問題（まちがいが先）。
+   新しい日（日本時間の朝6時から）に初めて開いたとき、app.js がこの画面を最初に出す */
+document.addEventListener("app:ready", function () {
+  var $ = function (id) { return document.getElementById(id); }, MAX = 10, started = false, born = Date.now(), auto = location.hash === "#auto";      // auto：新しい日に、自動で開かれたとき
+  function md(x) { return Number(x.slice(5, 7)) + "月" + Number(x.slice(8)) + "日（" + "日月火水木金土".charAt(Core.toDate(x).getDay()) + "）"; }
+  function hello() { var h = Number(new Date(Date.now() + 9 * 3600000).getUTCHours()); return h >= 4 && h < 11 ? "おはようございます。" : h >= 11 && h < 18 ? "こんにちは。" : "こんばんは。"; }
+  function talk(mood, text) { $("rc-talk").innerHTML = Zupen.pen(mood, 84) + '<div class="talk-body"><p>' + text + "</p></div>"; }
+
+  function draw() {
+    var d = Store.load(), r = Core.recap(d), preview = !r.date;
+    if (preview) r = Core.recap(d, Date.now() + Core.untilNextDay() + 1000);       // 前の日の記録がないときは、明日ここに出るものを見せる
+    var t = Core.today(d, COURSE, PLAN), L = r.lessons.filter(function (id) { return window.RECAP[id]; }), day = r.date ? Core.day(d, r.date) : null;
+    $("rc-skip").hidden = preview || r.done;
+    $("rc-title").textContent = preview ? "ふりかえり" : r.yesterday ? "昨日のふりかえり" : "前回のふりかえり";
+    $("rc-sub").textContent = !r.date ? "" : (preview ? "今日 " : "") + md(r.date) + "　" + [L.length ? L.length + "レッスン" : "", day.min ? day.min + "分" : "", day.q ? "正答率" + Math.round(day.c * 100 / day.q) + "%" : ""].filter(Boolean).join("　");
+    if (!r.date) talk("normal", "まだ記録がありません。レッスンを読むと、次の日の朝、その内容がここに出ます。");
+    else if (preview) talk("happy", "今日やったことは、明日の朝6時からここに出ます。明日アプリを開くと、この画面から始まります。");
+    else if (r.done) talk("happy", "今日のふりかえりは終わっています。もう一度見直しても大丈夫です。");
+    else talk("normal", hello() + (L.length ? "まず要点をながめて、思い出せたら問題へ進みましょう。" : "前に解いた問題を、もう一度解いてみましょう。"));
+
+    /* 要点のカード */
+    $("rc-points").hidden = !L.length;
+    $("rc-deck").innerHTML = L.map(function (id) {
+      var x = App.findLesson(id);
+      return '<article class="dcard"><div class="dc-top"><span class="dc-pic">' + Zupen.fig(x.l.fig) + '</span><h3><span>' + id + "</span>" + App.esc(App.shortTitle(x.l.title)) + "</h3></div><ul>" +
+        RECAP[id].map(function (p) { return "<li>" + p + "</li>"; }).join("") + '</ul><a href="' + x.l.file + '">もう一度読む</a></article>';
+    }).join("");
+    deckNav();
+
+    /* 解いた問題。クイズをしていないときは、読んだレッスンの問題を出す */
+    if (preview) { $("rc-quiz").hidden = true; return; }
+    var ids = r.quiz, chs = {};
+    (ids.length ? ids : L).forEach(function (id) { chs["ch" + ("0" + id.split("-")[0]).slice(-2)] = 1; });
+    App.loadScripts(["data/scope.js"].concat(COURSE.chapters.filter(function (c) { return chs[c.id] && c.quizFile; }).map(function (c) { return c.quizFile; }).filter(function (f) { return !draw["_" + f] && (draw["_" + f] = 1); })), function () {
+      var by = {}, list;
+      Quiz.bank().forEach(function (q) { by[q.id] = q; });
+      list = ids.length ? ids.map(function (i) { return by[i]; }).filter(Boolean)
+        : Quiz.bank().filter(function (q) { return L.indexOf(q.set) >= 0 && !(d.quiz[q.id] && Core.ymd(d.quiz[q.id].t) === r.today); });
+      solve(list, t.next[0]);
+    });
+  }
+
+  function solve(list, lesson) {
+    var area = $("rc-area"), go = lesson ? { label: "今日のレッスンへ", href: lesson.file } : { label: "ホームへ", href: "index.html" }, left = list.length - MAX;
+    $("rc-quiz").hidden = false;
+    if (!list.length) {
+      area.innerHTML = '<div class="empty">' + Zupen.pen("happy", 104) + '<p class="say">この日の問題は、全部解き直しました。</p><a class="btn primary" href="' + go.href + '">' + go.label + "</a></div>";
+      area.querySelector("a").addEventListener("click", function () { Store.setRecapDone(); });
+      return;
+    }
+    Quiz.mountList(area, list.slice(0, MAX), { mode: "review", showSource: true,
+      intro: left > 0 ? "この日に解いた" + list.length + "問から、まちがえた問題を先に" + MAX + "問出します。" : "",
+      next: left > 0 ? [go, { label: "続けて解く（残り" + left + "問）", fn: function () { solve(list.slice(MAX), lesson); area.scrollIntoView({ block: "start" }); } }] : [go],
+      onDone: function () { Store.setRecapDone(); $("rc-skip").hidden = true; } });
+  }
+
+  function deckNav() {
+    var deck = $("rc-deck"), nav = document.querySelector(".deck-nav"), b = nav.children;
+    b[0].innerHTML = Zupen.icon("prev"); b[1].innerHTML = Zupen.icon("next");
+    var step = function (k) { var c = deck.firstElementChild; if (c) deck.scrollBy({ left: k * (c.offsetWidth + 14), behavior: "smooth" }); };
+    b[0].onclick = function () { step(-1); }; b[1].onclick = function () { step(1); };
+    var sync = function () { nav.hidden = deck.scrollWidth <= deck.clientWidth + 4; b[0].disabled = deck.scrollLeft < 8; b[1].disabled = deck.scrollLeft > deck.scrollWidth - deck.clientWidth - 8; };
+    deck.onscroll = sync; sync();
+  }
+
+  /* 自動で開いた直後に、別の端末で終えていたとわかったら、ホームへ進む */
+  function doneElsewhere() {
+    if (!auto || Date.now() - born > 10000 || !Core.recap(Store.load()).done) return false;
+    location.replace("index.html"); return true;
+  }
+  $("rc-skip").addEventListener("click", function () { Store.setRecapDone(); location.href = "index.html"; });
+  window.addEventListener("resize", deckNav);
+  document.querySelector("main").addEventListener("pointerdown", function () { started = true; });
+  document.addEventListener("store:remote", function () {
+    if (started) return;
+    if (!doneElsewhere()) draw();
+  });
+  if (!doneElsewhere()) draw();
+});
+</script>
+</body>
+</html>

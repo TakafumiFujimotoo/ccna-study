@@ -70,6 +70,19 @@
 </table></div>
 <p class="note">どのモードでも、登録した機器の通信はそのまま通ります（shutdown では、ポートが止まるので登録した機器も通信できなくなります）。</p>
 
+<h2>ポートセキュリティの設定コマンド</h2>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>switchport mode access</td><td>先にアクセスポートに固定する</td></tr>
+<tr><td>switchport port-security</td><td>ポートセキュリティを<b>有効にする</b>（この行を忘れると、下の設定は働かない）</td></tr>
+<tr><td>switchport port-security maximum 2</td><td>つないでよい機器を2台までにする（初期値は1台）</td></tr>
+<tr><td>switchport port-security mac-address 0050.7966.6801</td><td>つないでよいMACアドレスを手で決める</td></tr>
+<tr><td>switchport port-security mac-address sticky</td><td>つながった機器のMACアドレスを自動で覚えて、設定に貼り付ける</td></tr>
+<tr><td>switchport port-security violation restrict</td><td>違反したときのモードを決める</td></tr>
+<tr><td>show port-security interface g0/5</td><td>ポートの状態・違反の回数・最後に見たMACアドレスを確認する</td></tr>
+</table></div>
+<p class="note">※ <code>show port-security interface</code> の <b>Port Status</b> は、<code>Secure-up</code> が正常、<code>Secure-shutdown</code> が違反で停止中です。</p>
+
 <h2>err-disabled から戻す</h2>
 <div class="table-wrap"><table class="cmd-table">
 <tr><th>コマンド</th><th>意味</th></tr>

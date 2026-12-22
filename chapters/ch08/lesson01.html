@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="8-1">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-1</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-1</span><span class="badge">約25分</span><span class="badge">CLI演習</span></div>
 <h1>8-1 DHCP（サーバー・クライアント・リレー）</h1>
 
 <div class="goals">
@@ -106,6 +106,21 @@
 <dl>
   <dt>DHCPリレー（DHCP Relay）</dt><dd>別のネットワークにあるDHCPサーバーへ、DHCPのメッセージを中継すること。Ciscoのルーターでは ip helper-address で設定する。</dd>
 </dl></div>
+
+<h2>アドレスをもらえないときの調べ方</h2>
+<p>v2.0では、DHCPの<b>トラブルを直す</b>ことが求められます。PCが 169.254.x.x（2-3）になっていたら、次の順に疑います。</p>
+<div class="table-wrap"><table>
+<tr><th>原因</th><th>確かめ方 → 直し方</th></tr>
+<tr><td>別のネットワークのサーバーなのに、<b>リレーがない</b></td><td>PC側のインターフェースに <code>ip helper-address</code> があるか見る → なければ設定する</td></tr>
+<tr><td>プールの <code>network</code> が、<b>PCのいるネットワークと違う</b></td><td><code>show ip dhcp pool</code> で見る → 正しいネットワークとマスクに直す</td></tr>
+<tr><td>貸せるアドレスが<b>残っていない</b></td><td><code>show ip dhcp pool</code> で使用中の数を見る → 範囲を広げる、リース期間を短くする</td></tr>
+<tr><td><b>除外の範囲</b>が広すぎる</td><td><code>ip dhcp excluded-address</code> の行を見る → 必要な分だけにする</td></tr>
+<tr><td>同じアドレスを、だれかが<b>手で設定</b>している</td><td><code>show ip dhcp conflict</code>（ぶつかって貸せなくなったアドレスの一覧）で見る → そのアドレスを除外し、<code>clear ip dhcp conflict *</code> で一覧を消す</td></tr>
+</table></div>
+<p>アドレスはもらえたのに外へ出られないときは、<b><code>default-router</code>（デフォルトゲートウェイ）のまちがい</b>を疑います。名前だけ引けないなら <code>dns-server</code> です。</p>
+<div class="box formal"><span class="box-label">リースの延長</span>
+<p>PCは、リース期間の<b>半分（50%）</b>が過ぎると、貸してくれたサーバーに延長を申し込みます。返事がなければ、87.5%が過ぎたところで、全員あて（ブロードキャスト）に申し込みます。そのアドレスを使ってはいけないとき、サーバーは <b>NAK</b>（お断り）を返し、PCは Discover からやり直します。</p>
+</div>
 
 <h2>CLIで練習しよう</h2>
 <p>R1を、VLAN 10（192.168.10.0/24）用のDHCPサーバーにします。</p>

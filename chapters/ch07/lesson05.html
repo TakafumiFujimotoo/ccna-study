@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="7-5">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-5</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第7章 OSPFと冗長化</span><span class="badge">レッスン 7-5</span><span class="badge">約25分</span><span class="badge">CLI演習</span></div>
 <h1>7-5 HSRPとVRRP</h1>
 
 <div class="goals">
@@ -102,6 +102,33 @@
 <tr><td>show standby brief</td><td>HSRPの状態の一覧</td></tr>
 </table></div>
 <p>VRRPなら <code>vrrp 1 ip 192.168.1.254</code>、<code>vrrp 1 priority 110</code> のように、<code>standby</code> を <code>vrrp</code> に変えた形で設定します（機器の種類によって書き方が違うこともあります）。</p>
+
+<h2>動いている状態を読み取る</h2>
+<p>v2.0では、HSRPとVRRPの<b>状態を読み取る</b>ことが求められます。VRRPの一覧は <code>show vrrp brief</code> で見ます。</p>
+<pre class="q-pre">R1#show vrrp brief
+Interface  Grp Pri Time  Own Pre State   Master addr   Group addr
+Gi0/0      1   110 3570       Y  Master  192.168.1.1   192.168.1.254</pre>
+<p><b>State＝Master</b> なので、いま転送しているのはR1自身。<b>Pri＝優先度110</b>、<b>Pre＝Y</b> はプリエンプト有効、<b>Group addr</b> が仮想IPです。HSRPの Active にあたるのが、VRRPの Master です。予備のルーターでは <b>Backup</b>（HSRPの Standby にあたる）と表示され、Master addr には、いま転送しているルーターのアドレスが出ます。</p>
+
+<h3>HSRPの状態の移り変わり</h3>
+<div class="table-wrap"><table>
+<tr><th>状態</th><th>意味</th></tr>
+<tr><td>Initial</td><td>始まり。ポートが down のときも、ここで止まる</td></tr>
+<tr><td>Listen</td><td>Helloを聞いているが、まだ役がない</td></tr>
+<tr><td>Speak</td><td>Helloを送り、アクティブ・スタンバイの選出に参加中</td></tr>
+<tr><td>Standby</td><td>予備として待機中</td></tr>
+<tr><td>Active</td><td>仮想IPあての通信を転送中</td></tr>
+</table></div>
+
+<h3>おかしいときの読み方</h3>
+<div class="table-wrap"><table>
+<tr><th>見えること</th><th>考えられる原因</th></tr>
+<tr><td><b>2台とも Active</b>（または Master）</td><td>お互いのHelloが届いていない。間のスイッチのVLAN・トランク、グループ番号の違いを疑う</td></tr>
+<tr><td>優先度が高いのに Standby のまま</td><td>プリエンプトが無効（HSRPの初期値）</td></tr>
+<tr><td>Initial（VRRPでは Init）のまま</td><td>そのポートが down。<code>no shutdown</code> やケーブルを確かめる</td></tr>
+<tr><td>アクティブは生きているのに、外へ出られない</td><td>アクティブの<b>外側の線</b>が切れている。HSRPはLAN側しか見ていない</td></tr>
+</table></div>
+<p class="note">※ 最後の問題は、外側の線を見張って、切れたら自分の優先度を下げる<b>トラッキング</b>（<code>standby 1 track 1 decrement 20</code> など）で防ぎます。</p>
 
 <h2>CLIで練習しよう</h2>
 <p>R1をHSRPのアクティブにします（R2は優先度100で設定済み）。</p>

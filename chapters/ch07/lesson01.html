@@ -76,6 +76,16 @@
   <dt>コスト（Cost）</dt><dd>OSPFのメトリック。通る線のコストの<b>合計</b>が小さい道ほど良い道。</dd>
 </dl></div>
 
+<h3>道の覚え方には2つの型がある</h3>
+<div class="table-wrap"><table>
+<tr><th style="min-width:3.6em"></th><th>リンクステート型</th><th>ディスタンス<wbr>ベクター型</th></tr>
+<tr><td>考え方</td><td>全員で同じ<b>地図</b>を持ち、自分で最短の道を計算する</td><td>隣のルーターから「あちらへは、あと何台」と<b>聞いた話</b>を信じる</td></tr>
+<tr><td>たとえ</td><td>地図アプリ</td><td>道の案内板</td></tr>
+<tr><td>代表</td><td><b>OSPF</b></td><td>RIP（EIGRPは、これを改良したもの）</td></tr>
+<tr><td>切り替え</td><td>速い</td><td>遅め</td></tr>
+</table></div>
+<p class="note">※ OSPF・RIP・EIGRPのように会社の中で使うものを <b>IGP</b>、プロバイダーどうしなどで使うものを <b>EGP</b>（代表は BGP）と呼びます。</p>
+
 <h2>コストの計算</h2>
 <p>OSPFのコストは、インターフェースの<b>速さ（帯域幅）</b>から自動で決まります。</p>
 <div class="box formal"><span class="box-label">計算式</span>

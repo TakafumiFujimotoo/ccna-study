@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="2-9">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-9</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第2章 IPアドレスとサブネット</span><span class="badge">レッスン 2-9</span><span class="badge">約25分</span><span class="badge">CLI演習</span></div>
 <h1>2-9 CLI：インターフェースにIPを設定する</h1>
 
 <div class="goals">
@@ -59,6 +59,9 @@
   <tr><td>ipv6 unicast-routing</td><td>ルーターとしてIPv6パケットを転送する機能をONにする（グローバル設定モード）</td></tr>
   <tr><td>ipv6 address 2001:db8:10::1/64</td><td>インターフェースにIPv6アドレスを設定する（<b>IPv6は「/64」で書く</b>）</td></tr>
   <tr><td>ipv6 address 2001:db8:10::/64 eui-64</td><td>（参考）後半をEUI-64で自動作成する書き方</td></tr>
+  <tr><td>ipv6 enable</td><td>（参考）IPv6アドレスを決めずに、リンクローカルアドレスだけを付けてIPv6を有効にする</td></tr>
+  <tr><td>ipv6 address autoconfig</td><td>（参考）SLAAC（2-8）でアドレスを自動で作る</td></tr>
+  <tr><td>description To-SW1</td><td>ポートにメモ（説明文）を付ける。動きには影響しない</td></tr>
   <tr><td>no shutdown</td><td>インターフェースを有効にする（ルーターのインターフェースは最初は止まっている）</td></tr>
   <tr><td>show ip interface brief</td><td>IPv4アドレスと状態の一覧</td></tr>
   <tr><td>show ipv6 interface brief</td><td>IPv6アドレス（リンクローカル含む）と状態の一覧</td></tr>
@@ -70,6 +73,24 @@
   <span class="box-label">ひとことで言うと</span>
   <dl><dt>ping（ピング）</dt><dd>相手に確認用の小さなパケットを送り、返事が来るかで「通信できるか」を調べるコマンド。返事が来ると「!」、来ないと「.」が表示される。</dd></dl>
 </div>
+
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>ICMP</dt><dd>Internet Control Message Protocol の略。「届きますか？」の確認や、「届けられませんでした」のお知らせに使うL3の連絡用プロトコル。<b>pingはICMPを使っている</b>（くわしくは5-4）。</dd>
+</dl></div>
+
+<h3>show ip interface brief の見方</h3>
+<pre class="q-pre">Interface            IP-Address     OK? Method Status                Protocol
+GigabitEthernet0/0   192.168.10.1   YES manual up                    up
+GigabitEthernet0/1   unassigned     YES unset  administratively down down</pre>
+<div class="table-wrap"><table>
+<tr><th>列</th><th>意味</th></tr>
+<tr><td>IP-Address</td><td>付いているIPv4アドレス。<code>unassigned</code> は未設定</td></tr>
+<tr><td>OK?</td><td>アドレスが有効か（ふつうは YES）</td></tr>
+<tr><td>Method</td><td>付け方。<code>manual</code>＝手で設定、<code>DHCP</code>＝自動でもらった、<code>NVRAM</code>＝保存した設定から</td></tr>
+<tr><td>Status</td><td>L1の状態（線がつながっているか）</td></tr>
+<tr><td>Protocol</td><td>L2の状態（通信の約束ごとが合っているか）</td></tr>
+</table></div>
 
 <h2>演習①：IPv4とIPv6を設定する</h2>
 <p>R1にコンソール接続しています。指示どおりにコマンドを入力してください。</p>
@@ -89,6 +110,14 @@
     <li><code>ping</code> の最初の1つが「.」になるのはよくあること（相手のMACアドレスを調べている間に1つ目が間に合わない）。2つ目以降が「!」ならOKです。</li>
   </ul>
 </div>
+
+<h3>アドレスの設定でよく見るエラー</h3>
+<div class="table-wrap"><table>
+<tr><th>表示</th><th>意味</th><th>直し方</th></tr>
+<tr><td><code>Bad mask /24 for address 192.168.10.0</code></td><td>ネットワークアドレス（またはブロードキャストアドレス）を付けようとした</td><td>使える範囲のアドレスにする</td></tr>
+<tr><td><code>% 192.168.10.0 overlaps with GigabitEthernet0/0</code></td><td>ほかのポートと同じサブネットを付けようとした</td><td>ポートごとに違うサブネットにする</td></tr>
+<tr><td><code>%IP-4-DUPADDR: Duplicate address 192.168.10.1</code></td><td>同じIPアドレスを使っている機器が、ほかにもいる</td><td>どちらかのアドレスを変える</td></tr>
+</table></div>
 
 <div class="box exam-point">
   <span class="box-label">試験のポイント</span>

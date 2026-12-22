@@ -59,12 +59,22 @@
 <div class="table-wrap">
 <table>
   <tr><th>RSTPの状態</th><th>フレームの転送</th><th>MACの学習</th><th>元祖STP（802.1D）でいうと</th></tr>
-  <tr><td><b>破棄</b>（Discarding）</td><td>しない</td><td>しない</td><td>無効（Disabled）・ブロッキング・リスニング</td></tr>
+  <tr><td><b>破棄</b>（Discarding）</td><td>しない</td><td>しない</td><td>無効（Disabled）・ブロッキング（Blocking）・リスニング（Listening）</td></tr>
   <tr><td><b>学習</b>（Learning）</td><td>しない</td><td>する</td><td>ラーニング</td></tr>
   <tr><td><b>転送</b>（Forwarding）</td><td>する</td><td>する</td><td>フォワーディング</td></tr>
 </table>
 </div>
 <p class="note">※ 元祖STPでは、ポートが使えるようになるまでに「リスニング15秒＋ラーニング15秒」の待ち時間（転送遅延）がありました。RSTPは、となりのスイッチと直接「切り替えていい？」と確認し合うので速いのです。</p>
+
+<h3>STPの3つのタイマー</h3>
+<div class="table-wrap"><table>
+<tr><th>タイマー</th><th>初期値</th><th>意味</th></tr>
+<tr><td>Hello</td><td>2秒</td><td>ルートブリッジがBPDU（5-3）を送る間隔</td></tr>
+<tr><td>Forward Delay（転送遅延）</td><td>15秒</td><td>リスニング・ラーニングの、それぞれで待つ時間</td></tr>
+<tr><td>Max Age（最大経過時間）</td><td>20秒</td><td>BPDUが届かなくなってから、「古い情報だ」と判断するまでの時間</td></tr>
+</table></div>
+<p class="note">※ 元祖STPの切り替えに最大50秒かかるのは、20秒（Max Age）＋15秒＋15秒 のためです。RSTPは、Helloが3回（6秒）届かなければ異常と判断します。</p>
+<p><code>show spanning-tree</code> の Type 欄には、リンクの種類も出ます。<b>P2p</b> はスイッチどうしなどの1対1の線、<b>P2p Edge</b> はPortFast（5-3）を設定した端末用のポートです。RSTPの速い切り替えは、この2種類のポートで働きます。</p>
 
 <h2>ルートブリッジを自分で決める</h2>
 
@@ -80,6 +90,9 @@
   <tr><td>show spanning-tree vlan 10</td><td>VLAN 10 のSTPの状態を表示</td></tr>
 </table>
 </div>
+<h3>表示される優先度は「設定した値＋VLAN番号」</h3>
+<p><code>show spanning-tree</code> で見る優先度には、<b>VLAN番号が足されて</b>います。初期値の32768のままなら、VLAN 10 では <b>32778</b>（32768＋10）と出ます。設定した値を知りたいときは、VLAN番号を引きます。</p>
+<p class="note">※ VLAN番号の部分を<b>拡張システムID</b>と呼びます。この分の場所を空けておくため、優先度は4096の倍数でしか設定できません。</p>
 
 <h2>CLI演習：DSW1をVLAN 10のルートにする</h2>
 <p>DSW1（ディストリビューションスイッチ）を VLAN 10 のルートブリッジにします。いまは別のアクセススイッチがルートになっています。</p>

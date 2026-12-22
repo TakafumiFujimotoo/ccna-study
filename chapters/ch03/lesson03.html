@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="3-3">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-3</span><span class="badge">約20分</span></div>
+<div class="lesson-meta"><span class="badge blue">第3章 スイッチ・無線・仮想化の基礎</span><span class="badge">レッスン 3-3</span><span class="badge">約25分</span></div>
 <h1>3-3 無線LANの基礎（帯域とチャネル）</h1>
 
 <div class="goals">
@@ -103,6 +103,23 @@
   <p>となり合うAPには<b>違うチャネル</b>を割り当てます。2.4GHz帯なら 1・6・11 を交互に使うのが基本です。同じチャネルや重なるチャネルを近くで使うと、<b>干渉</b>して遅くなります（3-4）。</p>
 </div>
 
+<h3>チャネル幅 ― 広いほど速いが、空きが減る</h3>
+<p>チャネルは、となりの車線とつなげて幅を広くできます。車線が広いほど一度にたくさん運べますが、使える車線の数は減り、近くのAPとぶつかりやすくなります。</p>
+<div class="table-wrap"><table>
+<tr><th>チャネル幅</th><th>向いている場面</th></tr>
+<tr><td>20MHz</td><td>2.4GHz帯の基本。APがたくさんある場所</td></tr>
+<tr><td>40MHz・80MHz</td><td>5GHz帯で、速さと空きのバランスを取りたいとき</td></tr>
+<tr><td>160MHz（Wi-Fi 7は320MHzも）</td><td>6GHz帯など、チャネルに余裕があるとき</td></tr>
+</table></div>
+
+<h3>送る前に確かめる：CSMA/CA</h3>
+<p>無線は、1つのチャネルを全員で交互に使う<b>半二重</b>です。しかも、自分が送っている間はほかの電波を聞き取れないので、有線のように「ぶつかったら気づく」ことができません。そこで、ぶつかる前によけます。</p>
+<div class="box hitokoto"><span class="box-label">ひとことで言うと</span>
+<dl>
+  <dt>CSMA/CA</dt><dd>送る前に「空いているか」を確かめ、空いていてもランダムな時間だけ待ってから送るルール。届いたら受信側がACKを返す。CA は Collision <b>Avoidance</b>（衝突を<b>避ける</b>）。</dd>
+</dl></div>
+<p class="note">※ 有線の半二重で使うのは CSMA/<b>CD</b>（1-5）。CD は Collision <b>Detection</b>（衝突を<b>見つける</b>）。</p>
+
 <h2>SSID・BSS・ESS</h2>
 
 <div class="box hitokoto">
@@ -112,6 +129,7 @@
     <dt>SSID</dt><dd>無線LANのネットワーク名。スマホのWi-Fi一覧に出てくる名前（例：Office-WiFi）。</dd>
     <dt>BSS</dt><dd>1台のAPと、それにつながる端末のグループ。APは <b>BSSID</b>（APの無線側のMACアドレス）で区別される。</dd>
     <dt>ESS</dt><dd>同じSSIDを持つ<b>複数のAP</b>をまとめた広いエリア。端末は移動しながらAPを乗り換えられる（<b>ローミング</b>）。</dd>
+    <dt>IBSS（アドホック）</dt><dd>APを使わず、端末どうしが直接つながる形。</dd>
   </dl>
 </div>
 
@@ -173,6 +191,8 @@
     <li><b>エンタープライズ（Enterprise）</b>：<b>1人ずつ</b>のユーザー名とパスワード（または証明書）で認証する。<b>802.1X</b>というしくみで、認証サーバー（<b>RADIUS</b>サーバー、第9章）に確認する。会社向け。</li>
   </ul>
 </div>
+
+<p>試験や設定画面では、<b>WPA2-Personal</b>、<b>WPA3-Enterprise</b> のように「方式＋種類」で書かれます。パスワードも認証もない設定は<b>オープン</b>と呼び、だれでもつながってしまいます。また、WPA3では、APと端末の連絡（管理フレーム）を守る <b>PMF</b> という機能が必ず使われます。</p>
 
 <div class="box summary">
   <span class="box-label">まとめ</span>

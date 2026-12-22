@@ -2,6 +2,7 @@
 # クラウド版のファイルを dist/ に作る（入り口＋サイト本体）
 set -euo pipefail
 cd "$(dirname "$0")/.."
+node tools/make-recap.js && node tools/check-quiz.js --write
 rm -rf dist && mkdir -p dist/site/assets
 cp cloud/index.html dist/index.html
 cp ./*.html dist/site/

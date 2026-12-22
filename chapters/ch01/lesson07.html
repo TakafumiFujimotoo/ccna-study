@@ -124,6 +124,16 @@
   <dl><dt>ウィンドウ制御（Windowing）</dt><dd>返事を待たずにまとめて送ってよい量を調整する仕組み。→ <a class="term" data-t="window">用語</a></dd></dl>
 </div>
 
+<h3>TCPの「旗」（フラグ）</h3>
+<p>TCPのヘッダーには、そのパケットの用件を表す「旗」が付いています。5-5のパケットキャプチャで、また出てきます。</p>
+<div class="table-wrap"><table>
+<tr><th>フラグ</th><th>意味</th><th>いつ見る？</th></tr>
+<tr><td><b>SYN</b></td><td>つないでいいですか？</td><td>通信の始まり</td></tr>
+<tr><td><b>ACK</b></td><td>受け取りました</td><td>始まりから終わりまで</td></tr>
+<tr><td><b>FIN</b></td><td>送り終わりました。切断しましょう</td><td>ふつうの終わり方</td></tr>
+<tr><td><b>RST</b></td><td>この通信は受け付けません（すぐに切断）</td><td>相手のポートが開いていないときなど</td></tr>
+</table></div>
+
 <h2>UDP ― 手軽で速い「チラシ配り」</h2>
 
 <div class="box analogy">

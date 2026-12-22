@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="4-4">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第4章 スイッチをつなぐ</span><span class="badge">レッスン 4-4</span><span class="badge">約20分</span><span class="badge">CLI演習</span></div>
+<div class="lesson-meta"><span class="badge blue">第4章 スイッチをつなぐ</span><span class="badge">レッスン 4-4</span><span class="badge">約25分</span><span class="badge">CLI演習</span></div>
 <h1>4-4 EtherChannelとLACP</h1>
 
 <div class="goals">
@@ -97,6 +97,30 @@
   <p>束ねるポートどうしは、<b>速度・デュプレックス・アクセス/トランクのモード・アクセスVLAN・ネイティブVLAN・許可VLAN</b>が同じでなければなりません。1本でも違うと、そのポートは束に入れません（suspended になる）。</p>
 </div>
 
+<h2>L3のEtherChannel</h2>
+<p>ここまでのEtherChannelは、VLANを運ぶ<b>L2</b>の束でした。L3スイッチどうしやルーターとの間では、束ねた線にIPアドレスを付けて、<b>L3（ルーテッドポート）の束</b>としても使えます。v2.0の出題範囲には、L2とL3の両方が入っています。</p>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>コマンド</th><th>意味</th></tr>
+<tr><td>interface port-channel 2</td><td>論理インターフェースを先に作る</td></tr>
+<tr><td>no switchport</td><td>L3のポートにする（4-3）</td></tr>
+<tr><td>ip address 10.0.0.1 255.255.255.252</td><td><b>束のほう</b>にIPアドレスを付ける</td></tr>
+<tr><td>interface range g0/3 - 4</td><td>束ねる物理ポートを選ぶ</td></tr>
+<tr><td>no switchport</td><td>物理ポートも<b>同じL3</b>にそろえる</td></tr>
+<tr><td>channel-group 2 mode active</td><td>LACPで束2に入れる</td></tr>
+</table></div>
+<div class="table-wrap"><table>
+<tr><th style="min-width:4.6em"></th><th>L2の束</th><th>L3の束</th></tr>
+<tr><td>使いどころ</td><td>スイッチどうし（VLANを運ぶ）</td><td>L3スイッチどうし、ルーターとの間</td></tr>
+<tr><td>設定</td><td>束をトランクにする</td><td>束を <code>no switchport</code> にしてIPアドレスを付ける</td></tr>
+<tr><td>正常な表示</td><td>Po1(<b>SU</b>)　S＝L2</td><td>Po2(<b>RU</b>)　R＝L3</td></tr>
+</table></div>
+<div class="box caution"><span class="box-label">つまずきポイント</span>
+<ul>
+  <li>IPアドレスは物理ポートではなく、<b>ポートチャネル</b>に付ける</li>
+  <li>束がL3なのに物理ポートがL2のまま、のように<b>種類が違うと束になれない</b></li>
+</ul></div>
+<p class="note">※ <code>Po1</code> は Port-channel 1 の略です。どのリンクに通信を振り分けるかは <code>port-channel load-balance src-dst-ip</code> のように決め、<code>show etherchannel load-balance</code> で確かめます。</p>
+
 <h2>CLI演習：LACPでEtherChannelを作る</h2>
 <p>SW1 の Gi0/1 と Gi0/2 を SW2 とつなぎ、LACP（active）で束ねます。SW2側は passive で設定済みです。束ねたあとはトランクにします。</p>
 <div id="cli-l44"></div>
@@ -107,7 +131,8 @@
     <li>LACP：active＋active または active＋passive でまとまる。passive＋passive はまとまらない</li>
     <li>PAgP（Cisco独自）は desirable／auto。on は交渉なし</li>
     <li><code>channel-group 番号 mode active</code> で束に入れる</li>
-    <li><code>show etherchannel summary</code>：<b>SU</b>（L2で使用中）・<b>P</b>（束に参加中）が正常</li>
+    <li><code>show etherchannel summary</code>：<b>SU</b>（L2で使用中）・<b>RU</b>（L3で使用中）・<b>P</b>（束に参加中）が正常</li>
+    <li>L3の束は、束とメンバーの両方を <code>no switchport</code> にし、IPアドレスは束に付ける</li>
   </ul>
 </div>
 

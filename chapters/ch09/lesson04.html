@@ -104,9 +104,19 @@
 <tr><td>permit tcp 192.168.1.0 0.0.0.255 host 10.0.0.5 eq 443</td><td>行を追加。番号は自動で 10、20、30…と付く</td></tr>
 <tr><td>15 permit tcp host 192.168.1.50 host 10.0.0.5 eq 22</td><td>行番号を付けると、<b>10 と 20 の間</b>に入れられる</td></tr>
 <tr><td>no 30</td><td>30番の行だけを消す</td></tr>
+<tr><td>remark Web server only</td><td>メモの行を入れる（動きには影響しない）</td></tr>
 <tr><td>ip access-list standard ADMIN</td><td>名前付きの標準ACLも作れる</td></tr>
 <tr><td>ip access-group TO-SERVER in</td><td>（インターフェースで）名前で適用する</td></tr>
 </table></div>
+<h3>知っておくと便利な書き方</h3>
+<div class="table-wrap"><table class="cmd-table">
+<tr><th>書き方</th><th>意味</th></tr>
+<tr><td>permit icmp any any echo</td><td>pingの<b>行き</b>（エコー要求）だけを許可する</td></tr>
+<tr><td>permit icmp any any echo-reply</td><td>pingの<b>返事</b>（エコー応答）だけを許可する</td></tr>
+<tr><td>permit tcp any 192.168.1.0 0.0.0.255 established</td><td><b>内側から始めたTCP通信の返事</b>だけを許可する（ACK か RST の旗が立ったもの）</td></tr>
+<tr><td>show access-lists</td><td>行ごとに、当てはまった回数（matches）も表示される。どの行で止まったかを調べるのに使う</td></tr>
+</table></div>
+
 <div class="box caution"><span class="box-label">番号付きACLで「no」は危険</span>
 <p>番号付きACLで <code>no access-list 110 deny …</code> と1行だけ消そうとすると、古い機器では<b>ACL 110 全体が消えて</b>しまうことがあります。行の修正は名前付きACL（または行番号）で行うのが安全です。</p></div>
 

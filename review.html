@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>復習モード | CCNA やさしい図解ラボ</title>
+<title>復習 | CCNA やさしい図解ラボ</title>
 <link rel="icon" href="brand/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="brand/icon-180.png">
 <link rel="stylesheet" href="brand/brand.css">
@@ -12,17 +12,23 @@
 </head>
 <body data-root="" data-page="review">
 <main class="content"><div class="content-inner">
-<h1>復習モード</h1>
-<p>「<b>今日の復習</b>」は、忘れたころにもう一度出す復習です。まちがえた問題は翌日に、正解した問題は<b>1日→3日→7日→14日→30日後</b>と、間隔を少しずつ広げて出します。毎日ここから始めましょう。</p>
-<div>
-  <div class="btn-row">
-    <button type="button" class="btn primary" id="rv-due">今日の復習</button>
-    <button type="button" class="btn" id="rv-wrong">まちがえた問題を解く</button>
-    <button type="button" class="btn" id="rv-random">ランダムに10問</button>
-  </div>
-  <p class="note">範囲：<select id="rv-scope"></select></p>
+<h1>復習</h1>
+<div class="seg" role="group" aria-label="復習の種類">
+  <button type="button" data-m="due" aria-pressed="true">今日の分</button>
+  <button type="button" data-m="wrong" aria-pressed="false">まちがい</button>
+  <button type="button" data-m="random" aria-pressed="false">ランダム</button>
 </div>
-<div id="rv-area" class="quiz"></div>
+<div class="rv-scope"><label for="rv-scope">範囲</label><select id="rv-scope"></select></div>
+<div id="rv-area" class="quiz panel"></div>
+
+<ul class="group link-list" id="rv-more"><li><a href="recap.html"><span>ふりかえり<small>前に学習した日の要点と問題</small></span></a></li></ul>
+
+<h2 class="gh">復習のしくみ</h2>
+<ul class="notes">
+  <li>まちがえた問題は、次の日に出ます。</li>
+  <li>正解した問題は、1日 → 3日 → 7日 → 14日 → 30日後と、間隔を広げて出ます。</li>
+  <li>「ランダム」は、読み終えたレッスンの問題だけから10問出ます。</li>
+</ul>
 </div></main>
 <script src="data/course.js"></script>
 <script src="data/glossary.js"></script>
@@ -34,38 +40,39 @@
 <script src="assets/js/quiz.js"></script>
 <script>
 document.addEventListener("app:ready", function () {
-  var files = COURSE.chapters.filter(function (c) { return c.quizFile; });
-  var sel = document.getElementById("rv-scope");
-  sel.innerHTML = '<option value="">すべての章</option>' + files.map(function (c) { return '<option value="' + c.id + '">第' + c.no + "章 " + App.esc(c.title) + "</option>"; }).join("");
-  App.loadScripts(files.map(function (c) { return c.quizFile; }), function () {
-    var area = document.getElementById("rv-area");
+  var files = COURSE.chapters.filter(function (c) { return c.quizFile; }), sel = document.getElementById("rv-scope");
+  App.loadScripts(["data/scope.js"].concat(files.map(function (c) { return c.quizFile; })), function () {
+    var area = document.getElementById("rv-area"), mode = "due", MAX = 20;     // 一度に出すのは20問まで
+    function scopes() {
+      var keep = sel.value;
+      sel.innerHTML = '<option value="">すべての章</option>' + files.filter(function (c) {
+        return Quiz.bank().some(function (q) { return q.chapter === c.id && (Store.load().quiz[q.id] || Quiz.learned(q)); });
+      }).map(function (c) { return '<option value="' + c.id + '">第' + c.no + "章 " + App.esc(c.title) + "</option>"; }).join("");
+      sel.value = keep; if (sel.selectedIndex < 0) sel.value = "";
+    }
     function pool() { var s = sel.value; return Quiz.bank().filter(function (q) { return !s || q.chapter === s; }); }
-    function wrong() {
-      var w = Store.wrongIds();
-      var list = pool().filter(function (q) { return w.indexOf(q.id) >= 0; });
-      Quiz.mountList(area, list, { mode: "review", showSource: true,
-        intro: list.length ? "まちがえたままの問題が " + list.length + " 問あります。" : "" });
-      if (!list.length) area.innerHTML = '<div class="talk">' + Zupen.pen("happy", 84) + '<div class="talk-body"><p>まちがえたままの問題はありません。「ランダムに10問」で腕だめしもできますよ。</p></div></div>';
-    }
-    var MAX = 20;                    // 一度に出すのは20問まで
-    function due() {
-      var ids = Store.dueIds(), by = {};
-      pool().forEach(function (q) { by[q.id] = q; });
-      var list = ids.map(function (i) { return by[i]; }).filter(Boolean), n = list.length;
+    function empty(mood, text) { area.innerHTML = '<div class="empty">' + Zupen.pen(mood, 104) + "<p class=\"say\">" + text + "</p></div>"; }
+    function byIds(ids) { var by = {}; pool().forEach(function (q) { by[q.id] = q; }); return ids.map(function (i) { return by[i]; }).filter(Boolean); }
+    var home = { label: "ホームへ", href: "index.html" };
+    function draw() {
+      document.querySelectorAll("[data-m]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-m") === mode)); });
+      var list, n;
+      if (mode === "random") {
+        list = Quiz.shuffle(pool().filter(Quiz.learned)).slice(0, 10);
+        if (!list.length) return empty("normal", "レッスンを1つ読み終えると、ここで腕だめしができます。");
+        return Quiz.mountList(area, list, { mode: "review", showSource: true, next: [{ label: "別の問題を出す", fn: draw }, home] });
+      }
+      list = byIds(mode === "due" ? Store.dueIds() : Store.wrongIds()); n = list.length;
+      if (!n) return mode === "due" ? empty("happy", "今日の復習は終わりです。新しいレッスンに進みましょう。") : empty("happy", "まちがえたままの問題はありません。");
       Quiz.mountList(area, list.slice(0, MAX), { mode: "review", showSource: true,
-        intro: n ? "今日復習する問題が " + n + " 問あります。" + (n > MAX ? "まず " + MAX + " 問を解きましょう。" : "") : "" });
-      if (!n) area.innerHTML = '<div class="talk">' + Zupen.pen("happy", 84) + '<div class="talk-body"><p>今日の復習は終わりです。新しいレッスンに進みましょう。</p></div></div>';
+        intro: (mode === "due" ? "今日の復習は" : "まちがえたままの問題は") + "<b>" + n + "問</b>です。" + (n > MAX ? "まず" + MAX + "問を解きましょう。" : ""),
+        next: n > MAX ? [{ label: "続けて解く", fn: function () { draw(); window.scrollTo(0, 0); } }, home] : [home] });
     }
-    document.getElementById("rv-due").onclick = due;
-    document.getElementById("rv-wrong").onclick = wrong;
-    document.getElementById("rv-random").onclick = function () {
-      var list = Quiz.shuffle(pool()).slice(0, 10);
-      Quiz.mountList(area, list, { mode: "review", showSource: true, intro: "全範囲から10問をランダムに出題します。" });
-    };
-    sel.onchange = due;
-    due();
+    document.querySelectorAll("[data-m]").forEach(function (b) { b.onclick = function () { mode = b.getAttribute("data-m"); draw(); }; });
+    sel.onchange = draw;
+    scopes(); draw();
     /* 別の端末の記録が届いたとき、まだ解き始めていなければ作り直す */
-    document.addEventListener("store:remote", function () { if (!area.querySelector(".answered, input:checked")) due(); });
+    document.addEventListener("store:remote", function () { if (!area.querySelector(".answered, input:checked, .quiz-result")) { scopes(); draw(); } });
   });
 });
 </script>

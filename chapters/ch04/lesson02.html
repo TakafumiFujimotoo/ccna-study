@@ -92,6 +92,7 @@
 </svg>
 <figcaption>図：802.1Qタグ（12ビットなので最大4094個のVLAN）</figcaption>
 </figure>
+<p>タグが入る場所は、宛先MACアドレスと<b>送信元MACアドレスの後ろ</b>です。タグを入れるとフレームの中身が変わるので、最後のFCSは計算し直されます。</p>
 
 <p class="note">※ PRI（優先度）は、音声などを優先して運ぶためのQoSで使います。</p>
 
@@ -128,6 +129,7 @@
   <tr><td>switchport trunk allowed vlan 10,20,99</td><td>トランクで運ぶVLANを10・20・99だけにしぼる</td></tr>
   <tr><td>switchport trunk allowed vlan add 30</td><td>運ぶVLANに30を追加する（add を忘れると置き換わる！）</td></tr>
   <tr><td>show interfaces trunk</td><td>トランクの状態・ネイティブVLAN・運ぶVLANを確認</td></tr>
+  <tr><td>show interfaces g0/1 switchport</td><td>1つのポートをくわしく確認（設定したモードと、実際に動いているモードの両方が出る）</td></tr>
 </table>
 </div>
 <p class="note">※ 機種によっては、先に <code>switchport trunk encapsulation dot1q</code>（タグの方式を802.1Qに指定）が必要です。</p>

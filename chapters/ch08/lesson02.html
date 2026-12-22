@@ -13,7 +13,7 @@
 <body data-root="../../" data-page="lesson" data-lesson="8-2">
 <main class="content"><div class="content-inner">
 
-<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-2</span><span class="badge">約20分</span></div>
+<div class="lesson-meta"><span class="badge blue">第8章 ネットワークサービス</span><span class="badge">レッスン 8-2</span><span class="badge">約25分</span></div>
 <h1>8-2 DNSとレコードの種類</h1>
 
 <div class="goals">
@@ -96,11 +96,30 @@
 <tr><td>nslookup www.example.com</td><td>PC</td><td>名前解決の結果を表示（3-6）</td></tr>
 <tr><td>nslookup -type=mx example.com</td><td>PC</td><td>MXレコードを調べる</td></tr>
 <tr><td>ipconfig /displaydns</td><td>Windows</td><td>PCが覚えているDNSのキャッシュを表示</td></tr>
+<tr><td>ipconfig /flushdns</td><td>Windows</td><td>PCが覚えているDNSのキャッシュを消す</td></tr>
 <tr><td>ip domain-lookup</td><td>ルーター</td><td>ルーターでの名前解決を有効にする（初期値で有効）</td></tr>
 <tr><td>ip name-server 192.0.2.53</td><td>ルーター</td><td>ルーターが使うDNSサーバーを設定</td></tr>
 <tr><td>no ip domain-lookup</td><td>ルーター</td><td>打ち間違えたコマンドを名前と思って調べに行き、待たされるのを防ぐ</td></tr>
 </table></div>
 <p class="note">DNSはふだん <b>UDP 53番</b>を使います。大きな応答や、サーバー同士でデータをまとめてコピーする（ゾーン転送）ときは <b>TCP 53番</b>を使います。</p>
+
+<h2>症状から、あやしいレコードを見つける</h2>
+<p>v2.0では、DNSレコードの問題が<b>「名前でのアクセス」にどう影響するか</b>を考える力が求められます。</p>
+<div class="table-wrap"><table>
+<tr><th>症状</th><th>あやしいレコード</th></tr>
+<tr><td>名前ではつながらないが、IPアドレスならつながる</td><td><b>A</b>（IPv4）・<b>AAAA</b>（IPv6）がない、または古いアドレスのまま</td></tr>
+<tr><td>IPv6だけ、またはIPv4だけつながらない</td><td>つながらないほうのレコード（AAAA か A）</td></tr>
+<tr><td>別名（shop.〜）だけつながらない。本来の名前（www.〜）は大丈夫</td><td><b>CNAME</b> の指す先のまちがい</td></tr>
+<tr><td>Webは見られるのに、メールだけ届かない</td><td><b>MX</b> がない、またはMXが指すサーバーのAレコードがない</td></tr>
+<tr><td>そのドメインの名前が、全部引けない</td><td><b>NS</b> のまちがい、担当のDNSサーバーの停止</td></tr>
+<tr><td>ログにIPアドレスだけが出て、名前が出ない</td><td><b>PTR</b> がない</td></tr>
+</table></div>
+<div class="table-wrap"><table>
+<tr><th>nslookup の返事</th><th>意味</th></tr>
+<tr><td><code>Non-existent domain</code>（NXDOMAIN）</td><td>DNSサーバーは答えたが、<b>その名前は存在しない</b>。打ちまちがいか、レコードの登録もれ</td></tr>
+<tr><td><code>DNS request timed out</code></td><td>DNSサーバーから<b>返事がない</b>。DNSサーバーのアドレス、途中の経路、UDP 53番の拒否を疑う</td></tr>
+<tr><td>古いアドレスが返る</td><td>レコードを直したあとも、<b>キャッシュ（TTL）</b>が残っている</td></tr>
+</table></div>
 
 <div class="box exam-point"><span class="box-label">試験のツボ</span>
 <ul>
