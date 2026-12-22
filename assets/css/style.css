@@ -99,6 +99,7 @@ body:not(.study) .content-inner { max-width: 880px; }
 .goals, .summary { --ckm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M2 8.500l5 5L18 2.500' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .summary ul { list-style: none; padding: 0; } .summary li { position: relative; padding-left: 1.8em; }
 .toc, .vocab { border-bottom: 1px solid var(--rule); }
+.content-inner > .plain-d { border-block: 1px solid var(--rule); margin: 1.2em 0 1.8em; }
 .talk + .vocab, .talk + .toc, .goals + .vocab { border-top: 1px solid var(--rule); }
 .toc > summary, .vocab > summary, .plain-d > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .6em; padding: 14px 2px; font: 700 .95rem/1.5 var(--head); color: var(--main-deep); }
 .toc > summary::-webkit-details-marker, .vocab > summary::-webkit-details-marker, .plain-d > summary::-webkit-details-marker { display: none; }
