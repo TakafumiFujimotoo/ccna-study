@@ -30,7 +30,7 @@
 
   function norm(d) {
     d = obj(d);
-    ["completed", "undone", "quiz", "drill", "labs", "days"].forEach(function (k) { d[k] = obj(d[k]); });
+    ["completed", "undone", "quiz", "drill", "labs", "days", "tests"].forEach(function (k) { d[k] = obj(d[k]); });
     d.mocks = Array.isArray(d.mocks) ? d.mocks : [];
     d.last = d.last || null;
     d.resetAt = d.resetAt || 0;
@@ -80,6 +80,14 @@
     a.mocks.concat(b.mocks).forEach(function (m) { if (m && m.t > R && !seen[m.t]) { seen[m.t] = 1; out.mocks.push(m); } });
     out.mocks.sort(function (x, y) { return x.t - y.t; });
     out.mocks = out.mocks.slice(-40);
+    /* 章末テスト：いちばん新しい結果を残す { c: 正解数, n: 問題数, t: 時刻 } */
+    keys(a.tests, b.tests).forEach(function (id) {
+      var x = a.tests[id], y = b.tests[id];
+      if (x && !(x.t > R)) x = null;
+      if (y && !(y.t > R)) y = null;
+      var r = x && y ? (x.t >= y.t ? x : y) : x || y;
+      if (r) out.tests[id] = { c: r.c, n: r.n, t: r.t };
+    });
     [a, b].forEach(function (s) { if (s.resetAt >= R && s.recap > out.recap) out.recap = s.recap; });
     var la = a.lastT || 0, lb = b.lastT || 0;
     out.last = (la >= lb ? a.last : b.last) || a.last || b.last || null;
