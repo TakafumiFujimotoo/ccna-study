@@ -74,6 +74,8 @@
       this.bump({ q: 1, c: correct ? 1 : 0 });
       this.save();
     },
+    /* 章末テストの結果（全問で受けたときだけ） */
+    addTest: function (id, c, n) { this.load().tests[id] = { c: c, n: n, t: Date.now() }; this.save(); },
     addMock: function (m) { this.load().mocks.push(m); this.save(); },
     /* 最後に間違えた問題のID一覧（復習モード用） */
     wrongIds: function () { return Core.wrongIds(this.load()); },

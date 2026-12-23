@@ -269,10 +269,16 @@
     function finish() {
       if (finished) return;
       finished = true;
-      var pct = Math.round(score * 100 / n);
-      var h = '<div class="quiz-result">' + Zupen.pen(pct >= 80 ? "happy" : "normal", 112) + '<div class="big">' + score + "<small> / " + n + "</small></div><p>" +
-        (opts.mode === "test" ? (opts.partial ? "ここまでに読んだ範囲の確認です。残りのレッスンを読み終えたら、全問で挑戦しましょう。" : pct >= 80 ? "合格ライン（80%）に届きました。次の章に進みましょう。" : "合格ラインは80%です。まちがえた問題のレッスンを読み直してから、もう一度挑戦しましょう。")
-          : score === n ? "全問正解です。" : "まちがえた問題は、明日の復習にもう一度出ます。") + "</p>";
+      var g = grade(score, n), h = '<div class="quiz-result">' + Zupen.pen(g.ok ? "happy" : "normal", 112);
+      if (opts.mode === "test") {
+        /* 章末テスト：正答率を大きく出し、合格ラインとの差を棒で見せる */
+        h += '<div class="verdict' + (g.ok || opts.partial ? "" : " yet") + '">' + (opts.partial ? "ここまでの結果" : g.ok ? "合格" : "不合格") + '</div><div class="big">' + g.pct + "<small>%</small></div><div>" + n + "問中" + score + "問正解</div>" +
+          '<div class="pass-bar' + (g.ok ? "" : " yet") + '" role="img" aria-label="正答率' + g.pct + "%、合格ライン" + PASS + '%"><div><i style="width:' + g.pct + '%"></i></div><span style="left:' + PASS + '%">合格ライン ' + PASS + "%</span></div><p>" +
+          (opts.partial ? "合格かどうかは、全問で受けたときに決まります。残りのレッスンを読み終えたら、挑戦しましょう。"
+            : g.ok ? "合格ラインに届きました。次の章に進みましょう。"
+            : "合格まで、あと" + g.left + "問です。まちがえた問題のレッスンを読み直してから、もう一度挑戦しましょう。") + "</p>";
+        if (opts.testId && !opts.partial && window.Store) Store.addTest(opts.testId, score, n);
+      } else h += '<div class="big">' + score + "<small> / " + n + "</small></div><p>" + (score === n ? "全問正解です。" : "まちがえた問題は、明日の復習にもう一度出ます。") + "</p>";
       if (opts.mode === "test") {
         var byD = {};
         results.forEach(function (r) {
@@ -283,7 +289,7 @@
           var p = Math.round(byD[d].c * 100 / byD[d].a);
           return '<div class="stat-row"><div>' + esc(COURSE.domains[d] ? COURSE.domains[d].short : d) + '</div><div class="bar"><div class="' + (p < 70 ? "weak" : "") + '" style="width:' + p + '%"></div></div><div class="val">' + byD[d].c + "/" + byD[d].a + "</div></div>";
         }).join("") + "</div>";
-        if (opts.testId && !opts.partial && pct >= 80 && window.Store) {
+        if (opts.testId && !opts.partial && g.ok && window.Store) {
           Store.setComplete(opts.testId, true);
           if (App.cardHtml) h += '<div style="margin:10px 0 24px">' + App.cardHtml(opts.testId.replace("ch0", "").replace("ch", "").replace("-test", "章"), "章末テスト合格", Date.now(), true) + "</div>";
         }
@@ -299,15 +305,22 @@
         row.appendChild(a);
       });
       var again = document.createElement("button"); again.type = "button"; again.className = "btn q-retry"; again.textContent = "もう一度解く";
-      again.addEventListener("click", function () { mountList(container, opts.reshuffle ? shuffle(list) : list, opts); container.scrollIntoView({ block: "start" }); });
+      again.addEventListener("click", function () { if (opts.again) opts.again(); else mountList(container, list, opts); container.scrollIntoView({ block: "start" }); });
       row.appendChild(again);
       if (opts.onDone) opts.onDone(score, n);
     }
   }
 
+  /* 章末テストの合格ライン。正答率は四捨五入するが、届いていないのに「80%」とは出さない */
+  var PASS = 80;
+  function grade(c, n) {
+    var need = Math.ceil(n * PASS / 100), ok = c >= need, pct = Math.round(c * 100 / n);
+    return { ok: ok, need: need, left: Math.max(0, need - c), pct: ok ? pct : Math.min(pct, PASS - 1) };
+  }
+
   function mountSet(container, setId, all) {
     var list = bank().filter(function (q) { return q.set === setId; }), full = list.length;
-    var isTest = /-test$/.test(setId), partial = false;
+    var isTest = /-test$/.test(setId), partial = false, host = container;
     if (isTest && !all) {
       /* 章末テスト：まだ読んでいないレッスンの問題は外す */
       var ok = list.filter(learned), need = {};
@@ -327,13 +340,14 @@
         container.appendChild(box); container = box;
       }
     }
+    var last = isTest && !partial && window.Store ? Store.load().tests[setId] : null, lg = last && grade(last.c, last.n);
     mountList(container, isTest ? shuffle(list) : list, {
       mode: isTest ? "test" : "lesson",
       testId: isTest ? setId : null,
       partial: partial,
-      reshuffle: isTest,
+      again: isTest ? function () { mountSet(host, setId, all); } : null,      // 前回の結果を出し直すため、最初から作る
       showSource: false,
-      intro: isTest && !partial ? "全" + full + "問。80%で合格です。" : ""
+      intro: isTest && !partial ? "全" + full + "問のうち、" + grade(0, full).need + "問以上の正解（" + PASS + "%以上）で合格です。" + (lg ? '<span class="last-score">前回の結果　<b>' + lg.pct + "%</b>　" + last.n + "問中" + last.c + "問正解・" + (lg.ok ? "合格" : "不合格") + "</span>" : "") : ""
     });
   }
 
